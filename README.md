@@ -1,6 +1,16 @@
 # Sea Monster Hunter
 
-Game FPS blok dengan Jelajah, Vs Monster, dan Portal Pelangi. Python menangani akun pemain, daftar online, ban dan buka ban. Setiap pemain bermain di dunia sendiri. Progres dunia tersimpan di browser. Akun dan status ban tersimpan di SQLite.
+Satu server Python melayani halaman game, login dan WebSocket /live melalui Caddy. Maksimal 20 sesi game bersamaan termasuk Admin. Jalankan satu proses game per dunia.
+
+## Bermain bersama
+
+- Login langsung membawa pemain ke pulau Jelajah yang sama. Gunakan ⌂ untuk memilih Vs Monster atau Portal Pelangi. Tiap area punya peta dan progres bersama.
+- Klik Teman atau tekan Enter untuk chat global dan Susul. Admin juga bisa memakai Panggil. Posisi karakter, nama dan HP terlihat di area yang sama.
+- Tekan P untuk panel Admin. PvP awalnya nonaktif dan kembali nonaktif saat server dimulai ulang. Dalam PvP, armor mengurangi kerusakan pemain sekitar separuh. Admin mulai dengan kekebalan aktif. Buka panel untuk terbang, membekukan monster di area sendiri, mengalahkan lawan, atau mengelola ban.
+- Server menyimpan perubahan blok (hingga 60.000 koordinat per area), progres musuh dan HP boss di SQLite. Setelah 17 musuh Vs Monster kalah, tim kembali menjelajah tanpa respawn monster. Portal punya 15 musuh dan Raja Spektrum dengan lima lapisan perisai.
+- Dunia bersama dimulai baru. Peta pribadi lama di browser tidak diimpor. Inventaris dan jurnal tetap lokal. Chat, posisi pemain dan sesi pertarungan aktif ada dalam memori. Chat tidak pribadi. Pemain tetap dapat terkena serangan saat membuka tas atau chat.
+- Ditujukan untuk bermain santai. Server memeriksa sesi, peran, jarak dan jeda serangan. Gerakan, bidikan dan sebagian dampak serangan monster masih bergantung pada klien.
+- Untuk VPS Rumahweb yang sudah terpasang, gunakan pembaru multiplayer. Skrip deploy-rumahweb.sh lama hanya untuk instalasi awal versi lama.
 
 ## Login Admin dan Player
 
@@ -10,7 +20,7 @@ Game FPS blok dengan Jelajah, Vs Monster, dan Portal Pelangi. Python menangani a
 
 ## Menjalankan di komputer sendiri
 
-Gunakan Python 3.10 atau lebih baru. Jalankan `python3 server.py` dari direktori ini atau `py -3 server.py` di Windows.
+Gunakan Python 3.10 atau lebih baru. Pasang dependensi dengan `python3 -m pip install -r requirements.txt` atau `py -3 -m pip install -r requirements.txt`. Jalankan `python3 server.py` dari direktori ini atau `py -3 server.py` di Windows.
 
 - Untuk Admin lokal, setel HUNTER_ADMIN_CODE sebelum menjalankan server dan buka http://127.0.0.1:8766/. Tekan P setelah masuk untuk mengelola pemain.
 - Pemain membuka http://127.0.0.1:8765/ di komputer yang sama. Untuk LAN tepercaya, setel HUNTER_BIND ke alamat IP LAN komputer sebelum menjalankan server. Pemain mengganti 127.0.0.1 dengan alamat tersebut.
@@ -30,6 +40,8 @@ Isi dengan `HUNTER_ADMIN_CODE=GANTI_DENGAN_KODE_PRIBADI`. Simpan kode hanya di V
 
 ```sh
 cd /opt/minecraft-papiji
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 sudo install -m 644 hunter.service /etc/systemd/system/hunter.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now hunter

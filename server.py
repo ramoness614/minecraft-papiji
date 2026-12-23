@@ -1,3 +1,4 @@
+import multiplayer
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from http.cookies import SimpleCookie, CookieError
@@ -95,6 +96,7 @@ class Handler(BaseHTTPRequestHandler):
  def is_owner_host(self):
   return getattr(self.server,'owner',False) and self.client_address[0]=='127.0.0.1' and self.headers.get('Host','').split(':')[0] in ('localhost','127.0.0.1')
  def do_GET(self):
+  if self.path=="/live":return multiplayer.connect(self,self.server.world,digest,self.is_owner_host() or PUBLIC_ADMIN)
   if self.path.split('?')[0]!='/':return self.send_error(404)
   self.send_data((ROOT/'game.html').read_bytes(),'text/html')
  def do_POST(self):
@@ -119,6 +121,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve():
  init()
  with ThreadingHTTPServer(('127.0.0.1',8766),Handler) as owner, ThreadingHTTPServer((PUBLIC_HOST,8765),Handler) as players:
+  owner.world=players.world=multiplayer.World(DB)
   owner.owner=True
   threading.Thread(target=owner.serve_forever,daemon=True).start()
   print('Admin http://127.0.0.1:8766/ | Pemain http://'+PUBLIC_HOST+':8765/',flush=True)

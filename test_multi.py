@@ -1,0 +1,115 @@
+import tempfile, unittest, json, threading
+from pathlib import Path
+from unittest.mock import patch
+from websockets.sync.client import connect
+import server
+from multiplayer import World, Player, ORDER
+
+class LiveTest(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db=Path(tmp.name)/'data.sqlite'
+        patcher=patch.object(server,'DB',db)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        server.init()
+        self.w=World(db)
+
+    def test_sockets(self):
+        app=server.ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
+        app.world=self.w
+        self.addCleanup(app.server_close)
+        self.addCleanup(app.shutdown)
+        threading.Thread(target=app.serve_forever,daemon=True).start()
+        addr=f'127.0.0.1:{app.server_port}'
+        clients=[]
+        for n in range(20):
+            token=server.api(dict(op='login',role='player',username='Test'+str(n)),False)['token']
+            ws=connect('ws://'+addr+'/live',origin='http://'+addr,close_timeout=.3)
+            self.addCleanup(ws.close)
+            ws.send(json.dumps(dict(token=token)))
+            clients.append(ws)
+        for ws in clients:
+            for _ in range(15):
+                data=json.loads(ws.recv(timeout=3))
+                if len(data['players'])==20:
+                    break
+            self.assertEqual(len(data['players']),20)
+        clients[0].send(json.dumps(dict(op='chat',text='Hai')))
+        for _ in range(10):
+            if any(e.get('chat')==['Test0','Hai'] for e in json.loads(clients[1].recv(timeout=2))['events']):
+                return
+        self.fail('Chat')
+
+    def team(self):
+        self.a,self.b,self.admin=Player(1,'Laut'),Player(2,'Pasir'),Player(0,'Admin')
+        for p in (self.a,self.b,self.admin):
+            self.assertFalse(self.w.join(p))
+        self.now=self.w.last
+
+    def act(self,p,op,**kw):
+        self.now+=2
+        self.w.handle(p,dict(op=op,epoch=p.epoch,**kw),self.now)
+
+    def test_block_chat_and_roles(self):
+        self.team()
+        a,b,c=self.a,self.b,self.admin
+        self.act(a,'edit',rows=[[1,10,1,3]])
+        self.assertIn({'edit':{'1,10,1':3}},b.events)
+        self.act(b,'edit',rows=[[1,10,1,999]])
+        self.act(a,'edit',rows=[[700,9,700,2]])
+        self.assertEqual(World(self.w.path).blocks['explore'],{'1,10,1':3})
+        self.act(a,'chat',text='<test>')
+        self.assertIn({'chat':['Laut','<test>']},b.events)
+        self.act(b,'pvp',on=True)
+        self.assertFalse(self.w.pvp)
+        self.act(a,'move',pos=a.pos,weapon=1,yaw=0,armor=True,god=True)
+        self.assertFalse(a.god)
+        self.act(a,'duel',id=b.id)
+        self.assertEqual(b.hp,100)
+        self.act(c,'pvp',on=True)
+        self.act(a,'duel',id=b.id)
+        self.assertEqual(b.hp,68)
+        self.act(c,'pvp',on=False)
+        self.act(b,'area',area='prism')
+        self.act(a,'summon',id=b.id)
+        self.assertEqual(b.area,'prism')
+        self.act(a,'follow',id=b.id)
+        self.assertEqual(a.area,'prism')
+        self.act(c,'summon',id=a.id)
+        self.assertEqual(a.area,'explore')
+        self.act(a,'vanish',targets=[2])
+        self.assertIn(2,self.w.mobs['explore'])
+
+    def test_boss_and_persistence(self):
+        self.team()
+        for p in (self.a,self.b):
+            self.act(p,'area',area='prism')
+            self.act(p,'move',pos=p.pos,weapon=1,yaw=0)
+        for k in range(15):
+            self.act((self.a,self.b)[k%2],'hit',targets=[k])
+            self.now+=2; self.w.step(self.now)
+        self.assertEqual(self.w.mobs['prism'][15][4],500)
+        for n in range(5):
+            self.act((self.a,self.b)[n%2],'hit',targets=[15])
+            if n<4:
+                self.assertEqual(World(self.w.path).mobs['prism'][15][4],400-n*100)
+        self.assertEqual(self.w.snapshot(self.b)['slain'],65535)
+        self.assertFalse(World(self.w.path).mobs['prism'])
+
+    def test_team_victory(self):
+        self.team()
+        for p in (self.a,self.b):
+            self.act(p,'area',area='vs')
+            self.act(p,'move',pos=p.pos,weapon=1)
+        for k,monster in enumerate(ORDER):
+            self.assertEqual(self.w.mobs['vs'][k][1],monster)
+            self.act((self.a,self.b)[k%2],'hit',targets=[k])
+            self.now+=2; self.w.step(self.now)
+        for p in (self.a,self.b):
+            self.assertEqual(p.area,'explore')
+            self.assertIn({'note':'Selamat! Anda sudah mengalahkan semua monster!'},p.events)
+        restart=World(self.w.path)
+        self.assertFalse(restart.mobs['explore'])
+        self.assertFalse(restart.mobs['vs'])

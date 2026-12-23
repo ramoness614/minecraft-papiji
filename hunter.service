@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 WorkingDirectory=/opt/minecraft-papiji
-ExecStart=/usr/bin/python3 /opt/minecraft-papiji/server.py
+ExecStart=/opt/minecraft-papiji/.venv/bin/python /opt/minecraft-papiji/server.py
 DynamicUser=yes
 StateDirectory=sea-monster-hunter
 Environment=HUNTER_DB=/var/lib/sea-monster-hunter/players.sqlite
