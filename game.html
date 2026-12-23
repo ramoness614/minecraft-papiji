@@ -1341,7 +1341,7 @@ $('relock').onclick=lockOwner;
 const gate=$('gate');
 let token='',connected=false,revision=0,listing='',checking=false;
 async function api(op,extra={}){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
  let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,token,...extra}),signal:controller.signal});
  if(!r.ok)throw Error();return await r.json()
@@ -1404,9 +1404,9 @@ async function ping(){
  if(r.banned)return block(true);
  if(r.expired||r.error)return block(false,'Sesi berakhir. Masuk kembali.');
  unlocked=!!r.admin;
- if(!connected){connected=true;gate.close();if(unlocked)admin.god=true;renderOwner();joinWorld();$('identity').textContent=(r.name||'Admin')+' · Keluar'}
+ if(!connected){connected=true;if(unlocked)admin.god=true;renderOwner();joinWorld();$('identity').textContent=(r.name||'Admin')+' · Keluar'}
  if(r.players)showPlayers(r.players)
- }catch{if(rev===revision)block(false,'Server terputus. Masuk kembali saat server aktif.')}
+ }catch{if(rev===revision&&(!connected||Date.now()-lastPacket>30000))block(false,'Server terputus. Masuk kembali saat server aktif.')}
  finally{if(checking===rev)checking=false}
 }
 let role='player';
@@ -1436,7 +1436,7 @@ for(const key of ['admin','player']){
 }
 $('gateForm').onsubmit=async e=>{
  e.preventDefault();
- if($('loginGo').disabled)return;
+ if(connected||$('loginGo').disabled)return;
  let rev=++revision;
  const data={role,username:$('loginName').value.trim()};
  if(role==='admin')data.password=$('access').value;
@@ -1447,7 +1447,7 @@ $('gateForm').onsubmit=async e=>{
   const r=await api('login',data);if(rev!==revision)return;
   if(r.banned)return block(true);
   if(!r.token){$('gateNote').textContent=r.error||'Masuk gagal.';$(role==='admin'?'access':'loginName').focus();return}
-  token=r.token;connected=false;await ping()
+  token=r.token;connected=false;$('gateNote').textContent='Menyiapkan sesi…';await ping()
  }catch{if(rev===revision)block(false,'Server belum terhubung. Silakan coba lagi.')}
  finally{actions.forEach(b=>b.disabled=false)}
 };
@@ -1471,7 +1471,14 @@ command('warp',()=>begin(mode));
 command('vanish',()=>{if(spirits.length)send('vanish',{targets:[spirits[0].uid]})});
 let socket=null,me='',epoch=0,crew=[],pvp=false,frozen=false,unread=0,rosterSig='',lastPacket=0;
 const social=$('social'),round=n=>Math.round(n*100)/100;
+let fallbackQueue=null;
 function send(op,data={}){
+ if(fallbackQueue){
+  if(op==='idle')return;
+  if(op==='move'&&fallbackQueue[fallbackQueue.length-1]?.op==='move')fallbackQueue.pop();
+  if(fallbackQueue.length<40)fallbackQueue.push({op,epoch,...data});
+  return
+ }
  if(socket?.readyState===1)socket.send(JSON.stringify({op,epoch,...data}))
 }
 function moveOnline(){
@@ -1479,26 +1486,58 @@ function moveOnline(){
  else send('idle')
 }
 setInterval(()=>{if(me){
- if(Date.now()-lastPacket>16000){socket.close();return}
+ if(socket&&Date.now()-lastPacket>16000){socket.close();return}
  moveOnline()
 }},100);
+function acceptWorld(packet){
+ if(packet.error)return block(false,packet.error);
+ if(!Array.isArray(packet.players))return block(false,'Koneksi game belum tersedia. Muat ulang halaman.');
+ lastPacket=Date.now();
+ try{
+  sync(packet);
+  if(gate.open&&playing){draw();gate.close()}
+ }catch(err){
+  console.error(err);block(false,'Gagal membuka dunia. '+err.message)
+ }
+}
+function useHttps(){
+ if(!connected||fallbackQueue)return;
+ const queue=fallbackQueue=[];
+ const previous=socket;socket=null;previous?.close();
+ $('gateNote').textContent='Menghubungkan lewat HTTPS…';
+ let failures=0,attempts=0;
+ async function poll(){
+  if(queue!==fallbackQueue)return;
+  try{
+   const packet=await api('sync',{commands:queue.splice(0,12)});
+   if(queue!==fallbackQueue)return;
+   if(packet.expired){await ping();if(queue===fallbackQueue)block(false,'Sesi berakhir. Silakan masuk lagi.');return}
+   if(packet.error?.includes('tab lain')&&attempts++<4){setTimeout(poll,600);return}
+   failures=0;acceptWorld(packet)
+  }catch{
+   if(queue!==fallbackQueue)return;
+   if(++failures>=3)return block(false,'Koneksi HTTPS terputus. Periksa jaringan dan coba lagi.')
+  }
+  if(queue===fallbackQueue)setTimeout(poll,failures?700:140)
+ }
+ poll()
+}
 function joinWorld(){
- const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live');
- ws.onopen=()=>ws.send(JSON.stringify({token}));
- ws.onclose=async()=>{
-  if(socket!==ws)return;
-  await ping();
-  if(socket===ws)block(false,'Koneksi multiplayer terputus. Silakan masuk lagi.')
- };
+ $('gateNote').textContent='Menghubungkan ke pulau…';
+ let ws;
+ try{ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}
+ catch{return useHttps()}
+ const timeout=setTimeout(()=>{if(socket===ws)useHttps()},6000);
+ ws.onopen=()=>{if(ws===socket)ws.send(JSON.stringify({token}))};
+ ws.onclose=()=>{clearTimeout(timeout);if(socket===ws)useHttps()};
  ws.onmessage=e=>{
   if(ws!==socket)return;
-  let packet=JSON.parse(e.data);
-  if(packet.error)return block(false,packet.error);
-  lastPacket=Date.now();
-  sync(packet)
+  clearTimeout(timeout);
+  acceptWorld(JSON.parse(e.data))
  }
 }
 function disconnect(){
+ fallbackQueue=null;
  let previous=socket;socket=null;previous?.close();
  me='';crew=[];epoch=unread=0;rosterSig='';social.close();$('messages').replaceChildren();$('friends').replaceChildren()
 }

@@ -72,7 +72,35 @@ class World:
         for a in AREAS:
             self.wave(a)
 
+    def expire_http(self):
+        now=time.monotonic()
+        for key,p in list(self.players.items()):
+            if getattr(p,'http_until',now)<now:
+                self.players.pop(key,None)
+
+    def poll(self,token,admin_allowed,commands):
+        if not isinstance(commands,list) or len(commands)>16 or not all(isinstance(c,dict) for c in commands):
+            return dict(error='Permintaan tidak valid.')
+        with self.lock:
+            self.expire_http()
+            row=identity(self.path,token,admin_allowed)
+            if not row:
+                return dict(expired=True)
+            now=time.monotonic()
+            p=next((p for p in self.players.values() if getattr(p,'http_token',None)==token),None)
+            if not p:
+                p=Player(row[0],row[1] or 'Admin')
+                error=self.join(p)
+                if error:return dict(error=error)
+                p.http_token=token
+            p.http_until=now+20
+            for command in commands:
+                self.handle(p,command,now)
+            self.step(now)
+            return self.snapshot(p)
+
     def join(self, p):
+        self.expire_http()
         if len(self.players)>=LIMIT:
             return 'Server penuh (20 pemain).'
         if any(q.uid==p.uid for q in self.players.values()):
@@ -131,6 +159,7 @@ class World:
             self.mobs[a][k]=[k,i,round(.5+dist*math.sin(angle),2),round(.5-dist*math.cos(angle),2),dead.get(str(k),hp),'']
 
     def step(self,now):
+        self.expire_http()
         if now-self.last<TICK*.85:
             return
         dt=min(.25,now-self.last)

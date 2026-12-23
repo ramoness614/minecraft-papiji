@@ -148,3 +148,19 @@ class LiveTest(unittest.TestCase):
             row=call('ping',admin)['players'][0]
             self.assertEqual(call('delete',admin,**{k:row[k] for k in target})['deleted'],'Laut')
             self.assertTrue(call('ping',new)['expired'])
+
+    def test_http_fallback(self):
+        def call(op,token='',**kw):
+            return server.api(dict(op=op,token=token,**kw),False,world=self.w)
+        self.assertTrue(call('sync','invalid')['expired'])
+        user=call('login',role='player',username='Ombak')['token']
+        hello=call('sync',user)
+        self.assertEqual(hello['events'][1]['area'],'explore')
+        self.assertEqual(len(hello['players']),1)
+        self.assertEqual(hello['players'][0][1],'Ombak')
+        packet=call('sync',user,commands=[dict(op='chat',text='Halo'),dict(op='pvp',on=True)])
+        self.assertFalse(packet['pvp'])
+        self.assertEqual(packet['events'][0]['chat'],['Ombak','Halo'])
+        call('logout',user)
+        self.assertFalse(self.w.players)
+        self.assertTrue(call('sync',user)['expired'])

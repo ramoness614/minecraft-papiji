@@ -20,7 +20,14 @@ def init():
 def api(d,local,guest='',source='local',world=None):
  if world is None:return transact(d,local,guest,source,set())
  # Serialize deletion with WebSocket admission. Always acquire the world lock before SQLite.
+ if d.get('op')=='sync':
+  return world.poll(digest(str(d.get('token',''))),local or PUBLIC_ADMIN,d.get('commands',[]))
  with world.lock:
+  world.expire_http()
+  if d.get('op')=='logout':
+   key=digest(str(d.get('token','')))
+   for p in list(world.players.values()):
+    if getattr(p,'http_token',None)==key:world.players.pop(p.id,None)
   active={p.uid for p in world.players.values()}
   if d.get('op')=='delete':return transact(d,local,guest,source,active)
  return transact(d,local,guest,source,active)
@@ -129,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host',''),'https://'+self.headers.get('Host','')):return self.send_error(403)
   try:
    size=int(self.headers.get('Content-Length',0))
-   if not 0<size<=2048:raise ValueError
+   if not 0<size<=16384:raise ValueError
    data=json.loads(self.rfile.read(size))
    if not isinstance(data,dict):raise ValueError
    cookies=SimpleCookie()
