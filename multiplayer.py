@@ -10,7 +10,9 @@ from collections import deque
 from websockets.frames import Opcode
 from websockets.server import ServerProtocol
 
-AREAS = ('explore', 'vs', 'prism')
+REALMS = ('forest', 'river', 'desert', 'wild', 'snow', 'volcano', 'abyss', 'ancient', 'cosmos', 'sakura', 'temple', 'angel', 'hell', 'eclipse', 'magic', 'alien')
+DUNGEONS = ('prism',) + REALMS
+AREAS = ('explore', 'vs') + DUNGEONS
 ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16)
 DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1)
 RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32)
@@ -153,9 +155,11 @@ class World:
             if str(k) in dead and dead[str(k)]==0:
                 continue
             i=k if a=='explore' else ORDER[k] if a=='vs' else 20 if k==15 else 17+k%3
-            angle=k*2.4 if a=='explore' else (0,-.55,.55,-1.12,1.12)[k%5] if a=='prism' else 0
+            angle=k*2.4 if a=='explore' else (0,-.55,.55,-1.12,1.12)[k%5] if a in DUNGEONS else 0
             dist=15+k%4 if a=='explore' else 12
             hp=100+10*i if a=='explore' else 180+35*i if a=='vs' else 500 if i==20 else 80+30*(k//5)
+            if a in REALMS and i==20:
+                hp=600+100*(REALMS.index(a)%4)
             self.mobs[a][k]=[k,i,round(.5+dist*math.sin(angle),2),round(.5-dist*math.cos(angle),2),dead.get(str(k),hp),'']
 
     def step(self,now):
@@ -181,6 +185,9 @@ class World:
                     m[2],m[3]=q.pos[0]+(m[0]%5-2)*4,q.pos[2]-13
                 elif (a!='explore' and d>5) or (a=='explore' and m[1]==0 and d>10):
                     speed=(1.35+.085*m[1])*dt
+                    if a in REALMS:
+                        if a in ('wild','hell','volcano'):speed*=1.35
+                        if m[1]==20 and m[4]<=300:speed*=1.5
                     m[2]+=(q.pos[0]-m[2])*speed/d
                     m[3]+=(q.pos[2]-m[3])*speed/d
                 elif a=='explore' and m[1] not in (0,8,10,11):
@@ -194,7 +201,8 @@ class World:
         p.events.clear()
         return dict(events=events,players=[q.public() for q in team],pvp=self.pvp,
                     mobs=mobs,frozen=any(q.freeze and q.area==p.area for q in team),
-                    vs=self.killed('vs'),slain=sum(1<<int(k) for k,v in self.state['prism'].items() if not v))
+                    vs=self.killed('vs'),progress={a:self.killed(a) for a in DUNGEONS},
+                    slain=sum(1<<int(k) for k,v in self.state.get(p.area,{}).items() if not v))
 
     def edit(self,p,rows,now):
         if not isinstance(rows,list) or not 1<=len(rows)<=25 or now<p.next_edit:
@@ -267,7 +275,7 @@ class World:
             if op=='reflect' and m[5]!=p.id:
                 continue
             hit=True
-            loss=m[4] if op=='vanish' else 100 if m[1]==20 else 9 if op=='reflect' and a=='prism' else 19+m[1] if op=='reflect' else m[4]
+            loss=m[4] if op=='vanish' else 100 if m[1]==20 else 9 if op=='reflect' and a in DUNGEONS else 19+m[1] if op=='reflect' else m[4]
             m[4]=max(0,m[4]-loss)
             self.state[a][str(k)]=m[4]
             if not m[4]:
@@ -285,10 +293,10 @@ class World:
                     if q.area=='vs':
                         self.travel(q,'explore')
                         q.note('Selamat! Anda sudah mengalahkan semua monster!')
-            elif a=='prism' and self.killed(a)==16:
+            elif a in DUNGEONS and self.killed(a)==16:
                 for q in self.players.values():
                     if q.area==a:
-                        q.note('Raja Spektrum dikalahkan! Bebas menjelajah.')
+                        q.note('Raja Spektrum dikalahkan! Bebas menjelajah.' if a=='prism' else 'Boss dikalahkan! Dunia ini bebas dijelajahi.')
             elif a!='explore':
                 self.respawn[a]=now+1.2
 

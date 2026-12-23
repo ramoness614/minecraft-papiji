@@ -174,7 +174,22 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 #say{min-width:0;flex:1;border:1px solid #528495;background:#0a1629;color:white;font-size:16px;padding:7px;border-radius:9px;user-select:text;touch-action:auto}
 #togglePvp[aria-pressed=true]{background:#924434}
 </style>
-<dialog id="social" aria-labelledby="teamTitle">
+<style>
+#atlas{width:min(860px,96vw);max-height:90dvh;padding:18px;background:#0a1429;color:white}
+#atlas *{touch-action:pan-y}
+#atlas h2{margin:0;font-size:23px}
+#atlasClose{float:right}
+#destinations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px;margin-top:12px;overflow:auto;max-height:62dvh}
+#destinations button{margin:0;text-align:left;height:auto;min-height:86px;padding:10px 12px;color:white;text-shadow:0 1px 3px #000}
+#destinations button:disabled{outline:2px solid white;outline-offset:-3px}
+#destinations strong{font-size:16px}
+#destinations small,#destinations span{display:block;color:#eef4ff;font-size:12px;line-height:1.6}
+#destinations button:hover{box-shadow:inset 0 0 0 2px white}
+@media(max-width:520px){#destinations{grid-template-columns:1fr 1fr}#destinations button{padding:8px}#destinations strong{font-size:14px}}
+</style>
+<dialog id="atlas" aria-labelledby="atlasTitle"><button id="atlasClose" aria-label="Tutup">✕</button>
+<h2 id="atlasTitle">Portal dunia</h2><small>Setiap dunia punya 15 monster dan 1 boss. Pilih tujuan untuk berpindah.</small><div id="destinations"></div></dialog>
+<dialog id="social"  aria-labelledby="teamTitle">
 <button id="closeSocial" aria-label="Tutup">✕</button><h2 id="teamTitle">Teman &amp; chat</h2>
 <small id="online"></small><div id="friends"></div>
 <strong>Chat dunia</strong><div id="messages" role="log"></div>
@@ -231,8 +246,8 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <div id="hint"></div><div id="dock"><button id="switch">Senjata</button><footer id="bar"></footer><div id="arms"><button id="gun1">7 · AWM<small>Zoom 3×</small></button><button id="gun2">8 · RPG<small>Area</small></button><button id="gun3">9 · Glock<small>Cepat</small></button></div></div>
 <dialog id="book"><strong>Jurnal monster</strong><p>Pilih nama untuk mengarahkan kamera. Bidik lalu gali atau tembak untuk mencatat monster.</p><div id="list"></div><button id="done" class="on">Kembali</button></dialog>
 <dialog id="menu"><strong>Sea Monster Hunter</strong>
-<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk berpindah dari mana saja. Di Vs Monster, G meminta konfirmasi keluar dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk berganti palet. Gunakan 1–6 lalu E untuk membangun. Tekan G untuk pulang. Monster yang kalah tidak muncul lagi.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
-<p><b>Pantulkan tembakan</b> • Saat peluru berwarna kuning, hadap ke arahnya dan tekan F, klik kiri, atau ketuk tombol aksi utama. Peluru hijau kebiruan mengejar penembak dan memberikan damage asli saat mengenai monster.</p><p><b>Peralatan Bedrock</b> • F untuk satu blok atau menyerang. E untuk area 3×3 dengan pickaxe atau kapak dan 5×5 dengan sekop. Pedang menyerang dengan F. Setiap aksi yang berhasil memakai satu poin ketahanan. Tampilan UD dibulatkan ke atas. Lihat pemakaian tepatnya di Tas.</p><p><b>Pickaxe Pelangi</b> • F atau klik kiri untuk menggali satu blok atau menyerang monster. E atau klik kanan untuk menggali bidang 3×3. Di layar sentuh, ketuk Gali atau 3×3.</p><p><b>Senjata</b> • Tekan T untuk membuka atau menutup Tas. Pilih slot 7, 8, atau 9 untuk menyimpan senjata. Tekan M untuk kembali ke menu utama. Tekan F, klik kiri, atau ketuk Tembak. Saat memakai AWM, tekan E, klik kanan, atau ketuk 3× untuk zoom. AK474 menembak otomatis saat F, tombol Tembak, atau klik kiri dengan mouse terkunci ditahan. Amunisi tidak terbatas. Pilih Blok atau angka 1–6 untuk membangun.</p><p>Monster yang terkena tembakan masuk jurnal. Setelah menang di Vs Monster, dunia Jelajah tetap bebas monster. Mulai Vs Monster lagi untuk bertarung kembali. Ledakan RPG tidak merusak bangunan.</p>
+<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk memilih 16 dunia baru. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk berganti palet. Gunakan 1–6 lalu E untuk membangun. Tekan G lalu pilih Jelajah untuk pulang. Monster yang kalah tidak muncul lagi.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
+<p><b>Pantulkan tembakan</b> • Saat peluru berwarna kuning, hadap ke arahnya dan tekan F, klik kiri, atau ketuk tombol aksi utama. Peluru hijau kebiruan mengejar penembak dan memberikan damage asli saat mengenai monster.</p><p><b>Peralatan Bedrock</b> • F untuk satu blok atau menyerang. E untuk area 3×3 dengan pickaxe atau kapak dan 5×5 dengan sekop. Pedang menyerang dengan F. Setiap aksi yang berhasil memakai satu poin ketahanan. Tampilan UD dibulatkan ke atas. Lihat pemakaian tepatnya di Tas.</p><p><b>Pickaxe Pelangi</b> • F atau klik kiri untuk menggali satu blok atau menyerang monster. E atau klik kanan untuk menggali bidang 3×3. Di layar sentuh, ketuk Gali atau 3×3.</p><p><b>Senjata</b> • Tekan T untuk membuka atau menutup Tas. Pilih slot 7, 8, atau 9 untuk menyimpan senjata. Tekan M untuk kembali ke menu utama. Tekan F, klik kiri, atau ketuk Tembak. Saat memakai AWM, tekan E, klik kanan, atau ketuk 3× untuk zoom. AK474 menembak otomatis saat F, tombol Tembak, atau klik kiri dengan mouse terkunci ditahan. Amunisi tidak terbatas. Pilih Blok atau angka 1–6 untuk membangun.</p><p>Monster yang terkena tembakan masuk jurnal. Setelah menang di Vs Monster, dunia Jelajah tetap bebas monster. Ledakan RPG tidak merusak bangunan.</p>
 <p><b>Komputer</b> • Klik layar untuk mengunci mouse. WASD atau panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
 <p>Jika mouse tidak terkunci, seret layar untuk menoleh. Gunakan F untuk menggali dan E untuk memasang.</p>
 <p><b>Layar sentuh</b> • Seret layar untuk melihat sekeliling. Tahan panah untuk jalan. Pilih bahan di bawah, lalu ketuk Pasang.</p>
@@ -246,6 +261,7 @@ const names=['','Rumput','Batu','Kayu','Daun','Pasir','Bata','Kristal','Daun jin
 const colors=['','#8bcc59','#91a1ad','#ae713b','#36a078','#ffda83','#dc7050','#db64ff','#ff9d36','#47596c','#a8774d'];
 names.push('Air','Rubi','Jingga','Surya','Limau','Giok','Laguna','Safir','Nila','Ametis','Fuksia','Koral','Opal');
 colors.push('#54dcd5','#ff365f','#ff8736','#ffdb45','#b3ed35','#26db96','#3de6ed','#338aff','#6953e9','#ac58fb','#ff57c8','#ff92a1','#effeff');
+names.push('Tanah dunia','Batuan dunia','Inti portal','Kristal air');
 let slain=0,bank=0;
 const prism=()=>mode==='prism';
 const N=56,H=32,S=N*N,SEA=6,world=new Uint8Array(S*H);
@@ -276,8 +292,10 @@ function height(x,z){
 }
 const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 function generate(cx=0,cz=0){
+ const theme=realm();
  ox=Math.floor(cx)-N/2;oz=Math.floor(cz)-N/2;world.fill(0);
  for(let x=ox-2;x<ox+N+2;x++)for(let z=oz-2;z<oz+N+2;z++){
+ if(theme){regionColumn(theme,x,z);continue}
  let h=height(x,z);
  if(prism()){
  let band=Math.floor(Math.hypot(x,z)*.66+Math.atan2(x,z)*1.91+24);
@@ -292,8 +310,8 @@ function generate(cx=0,cz=0){
  if(h>=7&&(hash(z-63,x+91)>.987||x===-1&&z===-4||x===4&&z===1))set(x,h+1,z,7);
  }
  for(let x=ox-2;x<ox+N+2;x++)for(let z=oz-2;z<oz+N+2;z++){
+ if(expedition())continue;
  let h=height(x,z);
- if(prism())continue;
  if(h<8||hash(z-63,x+91)>.987||x===-1&&z===-4||x===4&&z===1||!(Math.hypot(x,z)>9&&hash(x+41,z)>.954||Math.abs(x)===5&&z===-1))continue;
  let l=4+Math.round(hash(z,x)),t=hash(z+1,x)>.72?8:4;
  for(let j=1;j<=l;j++)set(x,h+j,z,3);
@@ -311,7 +329,7 @@ function generate(cx=0,cz=0){
  rebuild()
 }
 function score(){
- if(prism()){$('score').textContent='✦ '+kills+' / 16 kalah  ·  '+(slain===65535?'Menang':stage===3?'Boss':'Gelombang '+(stage+1));return}
+ if(expedition()){$('score').textContent='✦ '+kills+' / 16 kalah  ·  '+(slain===65535?'Menang':stage===3?'Boss':'Gelombang '+(stage+1));return}
  $('score').textContent='◆ '+collected+' kristal  ·  ◈ '+roster.filter((_,i)=>seen&(1<<i)).length+'/17 monster'
 }
 function rebuild(){
@@ -407,7 +425,7 @@ function journal(){
  for(let e of spirits){
  let b=document.createElement('button'),n=e.id;
  b.textContent=((seen&(1<<n))?'✓ ':'◇ ')+e.name;
- let desc=document.createElement('small');desc.textContent=!e.hp&&mode!=='explore'?'Dikalahkan':e.until>clock?'Kembali dalam '+Math.ceil(e.until-clock)+' dtk':notes[n]+(e.hidden?' · Cari laut':' · '+Math.round(Math.hypot(X-e.x,Z-e.z))+' m');b.append(desc);
+ let desc=document.createElement('small');desc.textContent=!e.hp&&mode!=='explore'?'Dikalahkan':e.until>clock?'Kembali dalam '+Math.ceil(e.until-clock)+' dtk':(realm()?(n===20?'Boss · ':'')+e.hp+' HP':notes[n])+(e.hidden?' · Cari laut':' · '+Math.round(Math.hypot(X-e.x,Z-e.z))+' m');b.append(desc);
  b.onclick=()=>{
  $('book').close();
  if(!e.hp&&mode!=='explore'){toast('Sudah dikalahkan');return}if(e.until>clock){toast('Monster sedang pulih');return}if(e.hidden){toast('Dekati laut di sekitar pulau');return}
@@ -611,6 +629,7 @@ function spiritArt(e){
  let s=F/Math.max(z,sizes[e.id]*.94)/16;
  c.save();c.translate(W/2+a*F/z,B/2-b*F/z);c.scale(s,s);
  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ if(realm()&&e.id>=17){creature(realm(),e);c.restore();return}
  if(e.id>=11){titan(e);c.restore();return}if(e.id>=3){seaArt(e);c.restore();return}
  c.scale(sizes[e.id],sizes[e.id]);let i=e.id,light=['#67f6ff','#ffda62','#ff3156'][i];
  c.fillStyle=light+'24';c.fillRect(-7,-7,14,14);
@@ -655,7 +674,10 @@ function physics(dt){if(grab?.holding)return;
  }else{Y=ny;grounded=false}}
  if(Math.abs(X-ox-N/2)>6||Math.abs(Z-oz-N/2)>6)generate(X,Z);
  if(Y< -4){begin(mode);toast('Kembali ke titik awal')}
- if(atGate()&&performance.now()>portalReady){portalReady=performance.now()+1200;travel();return}
+ if(performance.now()>portalReady){
+ let portal=nearbyGate();
+ if(portal||atGate()){portalReady=performance.now()+1200;if(portal)begin(portal.w.key);else travel();return}
+ }
  if(old[0]!==X||old[1]!==Y||old[2]!==Z)dirty=true
 }
 function ray(){
@@ -850,8 +872,8 @@ function hud(){
  $('hpText').textContent='HP '+life+' / 100';$('hpBar').style.width=life+'%';
  $('shieldText').textContent=armored?'Armor Pelangi · '+fmt(shield):'Tanpa armor';
  $('shieldBar').style.width=(armored?Number(100000n*shield/MAX_ARMOR)/1000:0)+'%';
- $('gateJump').hidden=false;$('gateJump').textContent=prism()?'Pulang · G':'Portal · G';
- $('status').textContent=prism()?(stage===3&&spirits[0]?.hp?'Raja Spektrum · '+Math.ceil(spirits[0].hp/100)+' / 5':'Alam Prisma'):mode==='vs'?'Lawan '+(stage+1)+' / '+roster.length:'Jelajah'
+ $('gateJump').hidden=false;$('gateJump').textContent='Portal · G';
+ $('status').textContent=expedition()?(spirits[0]?.id===20?spirits[0].name+' · '+spirits[0].hp+' HP':labels[mode]):mode==='vs'?'Lawan '+(stage+1)+' / '+roster.length:'Jelajah'
 }
 function release(){keys={};autoFire=false;pointer=null;document.exitPointerLock?.()}
 function home(){spirits=[];releaseHand();$('parry').textContent='';missiles=[];
@@ -865,12 +887,12 @@ function begin(m,pos){
  $('landing').hidden=true;playing=true;stage=kills=0;shield=MAX_ARMOR;
  [X,Y,Z]=pos;vy=yaw=0;pitch=m==='vs'?.35:.11;grounded=false;
  generate(X,Z);while(Y<H&&blocked(X,Y,Z))Y=Math.floor(Y)+1;
- setBank(prism()?1:0);activate(slot);hud();dirty=true;last=performance.now();
- toast(labels[m]+' • Enter untuk chat dan teleport • ⌂ untuk mode lain')
+ setBank(expedition()?1:0);activate(slot);hud();dirty=true;last=performance.now();
+ toast(labels[m]+' • G untuk portal • Enter untuk chat')
 }
 function finish(){
  releaseHand();release();playing=false;missiles=[];$('hurt').style.opacity=0;
- for(let box of [social,owner,menu,bag,$('book')])if(box.open)box.close();
+ for(let box of [atlas,social,owner,menu,bag,$('book')])if(box.open)box.close();
  $('verdict').textContent='Kamu tumbang';$('roundName').textContent=labels[mode];
  $('summary').textContent='Progres tim tetap tersimpan.';
  end.showModal()
@@ -1086,20 +1108,185 @@ function patch(o,x,y,w,h,color,line){
 const shade=(hex,s)=>'rgb('+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*s)).join(',')+')';
 const palette=colors.map(t=>[.78,.86,1,.52,.94,.71].map(l=>shade(t,l)));
 let cached=document.createElement('canvas'),bg=cached.getContext('2d'),cacheValid=false;
+// Key, destination, landscape, sky, ground, foliage, water, glow, local creatures, guardian.
+const worlds=[
+ ['forest','Hutan','grove','124843','60ad51','1b7052','238c87','c5ff76','Kijang Lumut|Burung Pakis|Raksasa Akar','Raja Beringin'],
+ ['river','Sungai','stream','2477aa','93c15d','327b67','1daccb','82ffff','Belut Arus|Ular Delta|Buaya Batu','Naga Hulu'],
+ ['desert','Gurun','dunes','af5436','e6aa54','ab612e','2cbca8','ffed90','Kobra Pasir|Kalajengking Emas|Jin Debu','Sultan Badai'],
+ ['wild','Hutan Berbahaya','thorns','291236','643563','771a43','351448','ff486a','Serigala Duri|Ngengat Racun|Akar Pemangsa','Ratu Belukar'],
+ ['snow','Salju','ice','4378bc','eefafe','76bade','3a88bd','abffff','Rubah Beku|Burung Es|Yeti Kristal','Kaisar Embun Beku'],
+ ['volcano','Gunung Berapi','cone','490f29','4a3945','852938','ff480c','ffb735','Kadal Bara|Elang Abu|Golem Lava','Naga Kaldera'],
+ ['abyss','Laut Jurang','trench','050d30','194465','152549','062049','43f5ef','Pari Hantu|Cumi Lampion|Hiu Jurang','Kraken Palung'],
+ ['ancient','Zaman Prasejarah','ferns','496e58','b1ad4e','387745','2a9082','ffc775','Raptor Liar|Pteranodon|Triceratops','Rex Purba'],
+ ['cosmos','Kosmik','orbit','0e083a','5c488f','452074','1f144c','cda5ff','Serigala Komet|Pari Bintang|Golem Meteor','Pemakan Galaksi'],
+ ['sakura','Cherry Blossom','grove','a35d96','ffaed1','d45497','629aca','fff3d1','Rubah Kelopak|Kupu Sakura|Oni Mekar','Permaisuri Sakura'],
+ ['temple','Candi Titan','ruins','825437','bf9667','7d5943','296973','ffd45c','Singa Arca|Garuda Batu|Perisai Candi','Titan Seribu Pilar'],
+ ['angel','Malaikat','spire','547ad1','f6f4dc','d6b75b','87cfee','fff78a','Singa Fajar|Sayap Perak|Ksatria Awan','Serafim Surya'],
+ ['hell','Iblis','rift','35091a','92302c','461628','df2c15','ff8942','Anjing Bara|Kelelawar Api|Penjaga Neraka','Adipati Tanduk'],
+ ['eclipse','Malaikat dan Iblis','split','301958','ede3ff','b92e43','6c328d','ffcf70','Serigala Senja|Sayap Kembar|Ksatria Gerhana','Penguasa Dua Langit'],
+ ['magic','Hutan Ajaib','mushroom','191244','39847b','8c43c8','35338d','7affd1','Rusa Rune|Peri Kabut|Jamur Raksasa','Penyihir Rimba'],
+ ['alien','Dunia Alien','craters','26134b','7d5ea8','409a64','5fd94a','b5ff48','Pelacak Asam|Drone Spora|Mutan Plasma','Induk Nebula']
+].map(([key,name,form,...v],index)=>{
+ const [sky,soil,leaf,water,light]=v.slice(0,5).map(x=>'#'+x);
+ const shades=[soil,leaf,light,water].map(col=>[.78,.86,1,.52,.94,.71].map(k=>shade(col,k)));
+ return {key,name,form,index,sky,soil,leaf,water,light,shades,foes:[...v[5].split('|'),v[6]]}
+});
+const realm=()=>worlds.find(w=>w.key===mode);
+const expedition=()=>prism()||!!realm();
+let progress={};
+for(const w of worlds)labels[w.key]=w.name;
+function landscape(w,x,z){
+ const r=Math.hypot(x,z),n=noise(x+57*w.index,z,7);
+ if(r<6||(Math.abs(x+2)<2&&z>=-9&&z<=0))return 8;
+ const river=Math.abs(x-6-4*Math.sin(z*.25));
+ switch(w.form){
+ case 'stream':return river<3?3:Math.min(10,7+Math.floor(n*4));
+ case 'dunes':return Math.floor(9+2*Math.sin(x*.35+z*.16)+n*2);
+ case 'cone':{const d=Math.hypot(x,z+19);return d<3||river<1.5?3:Math.floor(8+Math.max(0,12-d)*1.3)}
+ case 'trench':return Math.abs(x)<4&&z<0?3:n>.62?8:3;
+ case 'orbit':return n>.51?Math.floor(7+n*5):2;
+ case 'rift':return Math.sin(x*.77+z*.29)> .6?3:Math.floor(7+4*n);
+ case 'split':return Math.abs(x)<1.5?3:8;
+ case 'ruins':return 8+Math.max(0,5-Math.floor(Math.max(Math.abs(x),Math.abs(z+19))/2));
+ case 'craters':return n<.39?3:Math.floor(7+n*5);
+ case 'spire':return n<.32?3:8;
+ case 'ice':return n<.29?4:Math.floor(7+6*n);
+ default:return Math.floor(7+3*n)
+ }
+}
+function regionColumn(w,x,z){
+ const h=landscape(w,x,z),r=Math.hypot(x,z),kind=w.form;
+ const soil=kind==='split'&&x>0?25:24;
+ for(let y=1;y<=h;y++)set(x,y,z,y===1?9:y===h?soil:25);
+ if(r<8||Math.abs(x+2)<4&&Math.abs(z+8)<4)return;
+ const seed=hash(x+39*w.index,z),l=3+Math.floor(hash(z,x)*5);
+ if(['grove','thorns','ferns','mushroom'].includes(kind)&&seed>.944){
+  for(let j=1;j<=l;j++)set(x,h+j,z,3);
+  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
+   let d=Math.abs(a)+Math.abs(b);
+   if(d>3)continue;
+   set(x+a,h+l,z+b,kind==='mushroom'&&d===2?26:w.index===9?24:25);
+   if(d<2)set(x+a,h+l+1,z+b,kind==='ferns'?24:25)
+  }
+ }else if(['ruins','spire','split'].includes(kind)&&x%6===0&&z%6===0){
+  for(let j=1;j<=8;j++)set(x,h+j,z,j%4===0?26:25);
+  for(let j=-1;j<=1;j++)set(x+j,h+8,z,24)
+ }else if(seed>.971&&kind!=='cone'&&h>=6){
+  for(let j=1;j<=l;j++)set(x,h+j,z,j===l?26:25);
+  if(kind==='dunes'||kind==='craters')set(x+1,h+2,z,26)
+ }
+}
+function creature(w,e){
+ const boss=e.id===20,form=e.id-17,beat=Math.sin(clock*4+e.uid),light=w.light;
+ const shell=form===0?w.soil:form===1?light:w.leaf,dark='#10132c';
+ const box=(x,y,a,b,col)=>{c.fillStyle=col;c.fillRect(x,y,a,b)};
+ c.scale(sizes[e.id],sizes[e.id]);c.translate(0,beat*.36);
+ const motif=w.index%4;
+ if(boss){
+  c.strokeStyle=light;c.lineWidth=.35;c.beginPath();c.arc(0,-1,9,0,Math.PI*2);c.stroke();
+  for(let j=0;j<8;j++){let a=j*.785+clock*.45;box(Math.cos(a)*9-.5,Math.sin(a)*9-1.5,1,1,light)}
+ }
+ for(let sign of [-1,1]){
+  c.save();c.scale(sign,1);
+  if(form===1||boss&&[0,1,5,7,8,9,11,13].includes(w.index)){
+   for(let i=0;i<6;i++){let y=-3-i*.9+beat*i*.55;box(3+i*1.5,y,2,8-i,shell);box(3+i*1.5,y,2,.7,light)}
+  }else if(form===0){
+   box(4,0,5,4,w.leaf);box(6,3+beat*sign,2,4,dark);box(3,3-beat*sign,2,4,shell)
+  }else{
+   box(5,-2+beat,3,7,dark);box(5,-3+beat,3,4,shell);box(5,3+beat,3,1,light);
+   box(1,4,3,4+beat*sign,dark)
+  }
+  if(boss&&[6,8,14,15].includes(w.index))for(let j=0;j<9;j++)box(3+Math.sin(clock+j*.6)*2+j*.5,j,2,2,j%3?shell:light);
+  if(boss&&w.key==='sakura'){
+   for(let i=0;i<6;i++)box(6+Math.cos(i)*2,-4+Math.sin(i)*3,2,2,'#ffb6dd')
+  }
+  if(boss&&['ancient','volcano','river'].includes(w.key)){
+   for(let i=0;i<5;i++)box(3+i,-3+i,3,1.6,i%2?light:shell)
+  }
+  if(boss&&['temple','snow'].includes(w.key)){
+   box(4,-5,5,4,dark);box(5,-5,3,3,light);box(5,-7,3,2,shell)
+  }
+  if(form!==1){
+   for(let j=0;j<4;j++)box(2+(motif+1)*j*.32,-5-j,1.6,2,j===3?light:shell);
+   if(motif===0)box(3,-7,4,1,light)
+  }
+  c.restore()
+ }
+ if(boss&&['angel','eclipse'].includes(w.key)){
+  box(-6,-10,12,1,light);box(-5,-11,10,1,'#fff8d1')
+ }
+ box(-5,-4,10,9,dark);box(-4,-5,8,4,shell);
+ if(w.key==='eclipse')box(0,-5,4,4,'#fff4c3');box(-4,2,8,3,shell);
+ const eyes=w.index===15||w.index===8?[0]:[-2,2];
+ for(let x of eyes){box(x-1,-2,2,2,light);box(x-.5,-1.5,1,1.5,dark)}
+ for(let j=0;j<(boss?5:3);j++)box(-3+j*(boss?1.4:2.5),1,.8,1.6,'#fff5da');
+ if(boss){box(-3,-6,6,1,light);for(let i=-1;i<=1;i++)box(2*i-.5,-8,1,2,light)}
+}
+const atlas=$('atlas');
+function openAtlas(){
+ if(!playing||atlas.open)return;
+ release();let list=$('destinations');list.replaceChildren();
+ for(let w of [{key:'explore',name:'Jelajah',sky:'#145d76',light:'#87ffea'}, {key:'prism',name:'Portal Pelangi',sky:'#592d97',light:'#ffaafb',foes:prismNames},...worlds]){
+  let b=document.createElement('button'),title=document.createElement('strong'),subtitle=document.createElement('small'),status=document.createElement('span');
+  b.style.background='linear-gradient(115deg,'+w.sky+',#101d35 93%)';b.style.borderColor=w.light+'80';
+  title.textContent=w.name;subtitle.textContent=w.foes?.[3]||'Pulau utama';
+  status.textContent=mode===w.key?'Di sini':!w.foes?'⌂':progress[w.key]===16?'✓ Selesai':(progress[w.key]||0)+' / 16';
+  status.style.color=w.light;b.disabled=mode===w.key;
+  b.append(title,subtitle,status);
+  b.onclick=()=>{atlas.close();save();begin(w.key)};
+  list.append(b)
+ }
+ atlas.showModal();list.scrollTop=0
+}
+$('atlasClose').onclick=()=>atlas.close();
+atlas.onclose=()=>{portalReady=performance.now()+1200};
+const prismNames=['Pari Neon','Golem Rubi','Ubur Aurora','Raja Spektrum'];
+// A ring of walkable gates, open toward the center of the island.
+const arches=worlds.map((w,i)=>{
+ const a=(i+.5)*Math.PI/8;
+ return {w,x:.5+12*Math.sin(a),z:.5-12*Math.cos(a),u:Math.cos(a),v:Math.sin(a)}
+});
+function nearbyGate(){
+ if(mode!=='explore')return;
+ return arches.find(g=>Math.hypot(X-g.x,Z-g.z)<1.16&&Y<surface(g.x,g.z)+5)
+}
+function drawArches(){
+ for(const g of arches){
+  const {x,z,u,v,w}=g,distance=Math.hypot(x-X,z-Z);
+  if(distance>21)continue;
+  let y=surface(x,z);
+  const pt=(a,b)=>camera(x+a*u,y+b,z+a*v);
+  let [ax,ay,depth]=pt(0,4.35);
+  if(depth<1||Math.abs(ax)>W*depth/(2*F)+2)continue;
+  function slab(a,b,width,h,color){polygon([pt(a,b),pt(a+width,b),pt(a+width,b+h),pt(a,b+h)],color)}
+  slab(-1.43,-.3,2.86,4.3,'#111b37');slab(-1.22,0,2.44,3.8,w.light);
+  for(let j=0;j<7;j++)slab(-1.1+j*.14,.08+j*.23,2.2-j*.28,3.55-j*.46,j%2?w.sky:w.leaf)
+  for(let j=0;j<12;j++)slab(Math.sin(j*83+clock)*.98,(clock*.67+j*.3)%3.4,.06,.08,w.light);
+  slab(-.28,3.88,.56,.45,w.light);
+  const size=Math.max(10,Math.min(15,F*.26/depth)),cx=W/2+ax*F/depth,cy=Math.max(22,B/2-ay*F/depth);
+  c.save();c.font='bold '+size+'px system-ui';c.textAlign='center';
+  let length=c.measureText(w.name).width+14;c.fillStyle='#09142bea';c.fillRect(cx-length/2,cy-size-3,length,size+9);
+  c.fillStyle=w.light;c.fillText(w.name,cx,cy);c.restore()
+ }
+}
 function draw(){
- let redraw=dirty||!cacheValid;
+ let redraw=dirty||!cacheValid,theme=realm();
  dirty=false;sy=Math.sin(yaw);cy=Math.cos(yaw);sp=Math.sin(pitch);cp=Math.cos(pitch);
  if(redraw){
  let hor=B/2+F*Math.tan(pitch);
  sky=c.createLinearGradient(0,hor-F*.8,0,hor+F*.55);
- if(prism()){['#180949','#6635b8','#f174cf','#ffbd88'].forEach((v,i)=>sky.addColorStop(i/3,v))}else{sky.addColorStop(0,'#419ae8');sky.addColorStop(.55,'#aeeaff');sky.addColorStop(.68,'#fff5ce');sky.addColorStop(1,'#9cdbed')}
+ if(theme){[theme.sky,theme.sky,theme.light,theme.water].forEach((v,i)=>sky.addColorStop(i/3,v))}else if(prism()){['#180949','#6635b8','#f174cf','#ffbd88'].forEach((v,i)=>sky.addColorStop(i/3,v))}else{sky.addColorStop(0,'#419ae8');sky.addColorStop(.55,'#aeeaff');sky.addColorStop(.68,'#fff5ce');sky.addColorStop(1,'#9cdbed')}
  c.fillStyle=sky;c.fillRect(0,0,W,B);
  if(prism()){
  for(let i=0;i<120;i++){let x=hash(i,84)*W,y=hor-hash(71,i)*B;c.fillStyle=i%3?'#ffffffbc':'#ffd683';c.fillRect(x,y,2+i%3,2+i%3)}
  for(let j=0;j<7;j++){c.beginPath();c.strokeStyle=colors[12+j]+'99';c.lineWidth=B*.016;c.arc(W*.73,hor+B*.12,B*(.51-j*.016),Math.PI,Math.PI*2);c.stroke()}
  c.lineWidth=1
  }
- c.fillStyle=prism()?'#ab78db':'#88cddd';c.fillRect(0,Math.max(0,hor),W,B);
+ if(theme){
+ c.fillStyle=theme.light;c.beginPath();c.arc(.74*W,hor-F*.34,F*.084,0,Math.PI*2);c.fill();
+ for(let i=0;i<70;i++)c.fillRect(hash(i,44)*W,hor-hash(i,45)*F*.9,2,2)
+ }
+ c.fillStyle=theme?theme.water:prism()?'#ab78db':'#88cddd';c.fillRect(0,Math.max(0,hor),W,B);
  for(let j=0;j<34;j++){
  let a=j*2.4-yaw,h=.1+hash(j,5)*.48,f=Math.cos(a)*cp+h*sp;
  if(f<.1||Math.cos(a)<0)continue;let x=W/2+F*Math.sin(a)/f,y=B/2-F*(h*cp-Math.cos(a)*sp)/f;
@@ -1136,16 +1323,17 @@ function draw(){
  let h=hash(o.x,o.z),near=get(o.x,5,o.z+1)||get(o.x-1,5,o.z)||get(o.x+1,5,o.z)||get(o.x,5,o.z-1);
  let color=o.dist>22?'#88cddd':o.dist>19?'#73ccdc':o.dist>16?'#5cc4d6':near?'#54dcd5':h>.68?'#1eacc9':'#199fc4';
  if(o.dist>22)continue;
- if(prism())color=h>.6?'#9459e6':'#6e44c1';patch(o,0,0,1,1,color,color);
+ if(theme)color=h>.65?shade(theme.water,1.08):theme.water;else if(prism())color=h>.6?'#9459e6':'#6e44c1';patch(o,0,0,1,1,color,color);
  if(o.dist<15&&h>.48)patch(o,.12+.09*Math.sin(clock*2+o.z),.18+h*.5,.4,.045,'#d0ffffa8');
  
  continue
  }
- let {i,t,x,y,z,dist}=o,side=i!==2&&i!==3,base=palette[t===1&&side?10:t][i];
+ let {i,t,x,y,z,dist}=o,side=i!==2&&i!==3,base=t>=24?theme.shades[t-24][i]:palette[t===1&&side?10:t][i];
  patch(o,0,0,1,1,base,base);
- if(t>=12&&dist<11){patch(o,0,0,1,.045,'#fff6');patch(o,0,0,.045,1,'#fff4');
+ if(t>=12&&t<=23&&dist<11){patch(o,0,0,1,.045,'#fff6');patch(o,0,0,.045,1,'#fff4');
  if(t%3===0){patch(o,.42,.25,.16,.5,'#fff6');patch(o,.25,.42,.5,.16,'#fff6')}
  if(t%3===1)patch(o,.2,.2,.6,.6,'#fff2','#fff5')}
+ if(t===26&&dist<12)patch(o,.2,.2,.6,.6,"#ffffff77");
  if(t===1&&side)patch(o,0,.76,1,.24,palette[1][i]);
  if(t===7){patch(o,.13,.13,.74,.74,'#9842de');patch(o,.25,.25,.5,.5,'#ffa4fa');patch(o,.4,.16,.16,.68,'#fff');patch(o,.2,.42,.58,.16,'white')}
  if(dist<12&&t!==7){
@@ -1171,7 +1359,19 @@ function draw(){
  
  if(clear){c.save();if(e.flash>clock)c.globalAlpha=.48;spiritArt(e);c.restore()}
  }
- if(mode==='explore'||prism())drawPortal();
+ if(theme){
+  const up=['volcano','abyss','magic','hell','alien'].includes(mode);
+  const petal=mode==='sakura';
+  c.fillStyle=(petal?'#ffbfdf':theme.light)+'bc';
+  for(let j=1;j<=46;j++){
+   const t=clock*(.04+hash(j,9)*.1),r=1+j%3;
+   const x=hash(j,61)*W+Math.cos(t*9+j)*18;
+   const y=((hash(j,73)+t)%1)*B;
+   c.fillRect(x,up?B-y:y,petal?r*2:r,r)
+  }
+ }
+ if(mode==='explore')drawArches();
+ if(mode==='explore'||expedition())drawPortal();
  drawTeam();drawBolts();gripArt();weaponArt()
 }
 function choose(t){equip(0);selected=t;[...$('bar').children].forEach((b,i)=>b.className=pageId(i)===t?'on':'')}
@@ -1186,12 +1386,12 @@ let portalReady=0;
 function travel(){
  if(!playing)return;
  if(mode==='vs'&&!confirm('Keluar dari Vs Monster dan masuk ke Alam Prisma? Progres tim disimpan.'))return;
- save();begin(prism()?'explore':'prism')
+ save();begin(expedition()?'explore':'prism')
 }
-function gateX(){return prism()?-2.5:.5}
+function gateX(){return expedition()?-2.5:.5}
 function atGate(){return mode!=='vs'&&Math.abs(X-gateX())<1.33&&Math.abs(Z+7.5)<.65&&Y<13.5}
 
-$('blocks').onclick=cycleBank;$('gateJump').onclick=travel;$('enterPrism').onclick=()=>begin('prism');
+$('blocks').onclick=cycleBank;$('gateJump').onclick=openAtlas;$('enterPrism').onclick=()=>begin('prism');
 function drawPortal(){
  const gx=gateX(),z=-7.5,base=9;
  if(Math.hypot(X-gx,Z-z)>32||camera(gx,11,z)[2]<.1)return;
@@ -1235,7 +1435,7 @@ function drawPortal(){
  let x=W/2+F*a/d,y=Math.max(28,B/2-F*b/d);
  if(x<0||x>W)return;
  c.save();c.font='bold 15px system-ui';c.textAlign='center';c.fillStyle=dark;
- x=Math.max(93,Math.min(W-93,x));c.fillRect(x-91,y-19,182,28);c.fillStyle='#fffabb';c.fillText(prism()?'PULANG  ·  G':'PORTAL PELANGI  ·  G',x,y);c.restore()
+ x=Math.max(93,Math.min(W-93,x));c.fillRect(x-91,y-19,182,28);c.fillStyle='#fffabb';c.fillText(expedition()?'PULANG':'PORTAL PELANGI',x,y);c.restore()
 }
 setBank(0);
 function look(a,b){if(grab?.holding)return;if(zoomed){a/=3;b/=3}yaw+=a;pitch=Math.min(1.48,Math.max(-1.48,pitch-b));dirty=true}
@@ -1280,7 +1480,7 @@ $('back').onclick=()=>send('area',{area:''});
 $('help').onclick=()=>{keys={};menu.showModal()};
 $('resume').onclick=()=>menu.close();
 $('reset').onclick=()=>{menu.close();begin(mode)};
-window.onkeydown=e=>{if(gate.open||!connected||social.open)return;
+window.onkeydown=e=>{if(gate.open||!connected||social.open||atlas.open)return;
  if(e.code==='Enter'&&!e.repeat&&playing&&!owner.open&&!menu.open&&!bag.open&&!$('book').open){e.preventDefault();openFriends();return}
  if(owner.open)return;
  if(e.code==='KeyP'&&!e.repeat&&!bag.open&&!menu.open&&!$('book').open&&!end.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey){openOwner();return}
@@ -1294,7 +1494,7 @@ window.onkeydown=e=>{if(gate.open||!connected||social.open)return;
  keys[e.code]=true;if(e.repeat)return;
  if(/^[7-9]$/.test(e.key))activate(+e.key-7);
  if(/^[1-6]$/.test(e.key))choose(pageId(+e.key-1));
- if(e.code==='KeyB')cycleBank();if(e.code==='KeyG')travel();
+ if(e.code==='KeyB')cycleBank();if(e.code==='KeyG')openAtlas();
  if(e.code==='KeyF'||e.code==='KeyE')action(e.code==='KeyE');
  if(e.code==='KeyI')inventory();if(e.code==='KeyM')send('area',{area:''});if(e.code==='KeyJ'){document.exitPointerLock?.();journal()}
  if(e.code==='KeyH'){document.exitPointerLock?.();$('help').click()}
@@ -1539,7 +1739,7 @@ function joinWorld(){
 function disconnect(){
  fallbackQueue=null;
  let previous=socket;socket=null;previous?.close();
- me='';crew=[];epoch=unread=0;rosterSig='';social.close();$('messages').replaceChildren();$('friends').replaceChildren()
+ me='';crew=[];epoch=unread=0;rosterSig='';social.close();atlas.close();$('messages').replaceChildren();$('friends').replaceChildren()
 }
 function chatLine([name,msg]){
  let line=document.createElement('div'),tag=document.createElement('b');
@@ -1570,7 +1770,7 @@ function sync(data){
   let from=old&&old.area===area?interpolate(old):pos;
   return {id,name,area,pos,hp,boss,angle,gun,from,time:performance.now(),walking:Math.hypot(pos[0]-from[0],pos[2]-from[2])>.06}
  });
- slain=data.slain;cleared=data.vs===17;
+ progress=data.progress||{};slain=data.slain;cleared=data.vs===17;
  let rebuildMap=false;
  for(let ev of data.events){
   if(ev.welcome){me=ev.welcome;ev.history.forEach(chatLine)}
@@ -1580,7 +1780,7 @@ function sync(data){
   }
   if(ev.area!==undefined){
    epoch=ev.epoch;rebuildMap=false;
-   for(let box of [social,menu,owner,bag,$('book'),end])if(box.open)box.close();
+   for(let box of [atlas,social,menu,owner,bag,$('book'),end])if(box.open)box.close();
    if(!ev.area){home();continue}
    changes=ev.blocks;begin(ev.area,ev.pos);yaw=ev.view
   }
@@ -1609,7 +1809,7 @@ function sync(data){
  let next=[];
  for(let [uid,id,x,z,hp,target] of data.mobs){
   let e=spirits.find(s=>s.uid===uid);
-  if(!e)e={uid,id,hp,until:0,hidden:false,attack:clock+(uid%5)*.32,name:roster[id]||['Pari Neon','Golem Rubi','Ubur Aurora','Raja Spektrum'][id-17]};
+  if(!e)e={uid,id,hp,until:0,hidden:false,attack:clock+(uid%5)*.32,name:roster[id]||(realm()?.foes||prismNames)[id-17]};
   if(hp<e.hp)e.flash=clock+.18;
   e.hp=hp;e.x=x;e.z=z;e.target=target;
   e.y=surface(x,z)+sizes[id]*.5+(id===13||id===14?3:id===15?1.5:0);
@@ -1621,11 +1821,11 @@ function sync(data){
  if(spirits.length!==next.length||spirits[0]!==next[0]){
   dirty=true;
   if(mode==='vs'&&next.length&&data.vs)toast('Lawan berikutnya • '+next[0].name);
-  if(prism()&&next[0]?.id===20)toast('Raja Spektrum • Hancurkan 5 lapis perisai')
+  if(expedition()&&next[0]?.id===20)toast('Boss • '+next[0].name+' • '+next[0].hp+' HP')
  }
  spirits=next;
- kills=prism()?slain.toString(2).split('1').length-1:data.vs;
- let s=prism()?Math.min(3,Math.floor(kills/5)):data.vs;
+ kills=expedition()?slain.toString(2).split('1').length-1:data.vs;
+ let s=expedition()?Math.min(3,Math.floor(kills/5)):data.vs;
 
  stage=s;
  hud();score()
@@ -1695,8 +1895,16 @@ function onlineStep(dt){
   }
   if(clock>=e.attack){
    let duration=Math.max(.56,Math.min(1.7,Math.hypot(X-e.x,Z-e.z)/7));
-   missiles.push({source:e,x:e.x,y:e.y,z:e.z,endX:X,endY:Y+1.25,endZ:Z,start:clock,duration,damage:prism()?(e.id===20?35:9):19+e.id});
-   e.attack=clock+(e.id===20?.9:e.id>=17?3.3:1.6+e.id*.065)
+   missiles.push({source:e,x:e.x,y:e.y,z:e.z,endX:X,endY:Y+1.25,endZ:Z,start:clock,duration,damage:expedition()?(e.id===20?35:9):19+e.id});
+   if(realm()&&e.id===20){
+    const attack=realm().index%4;
+    const bolt=missiles[missiles.length-1];
+    if(attack===0)bolt.duration*=.66;
+    if(attack===1)for(const side of [-1,1])missiles.push({...bolt,endX:X+side*1.9,duration:duration+.14});
+    if(attack===2)missiles.push({...bolt,y:e.y+7,duration:duration+.35});
+    if(attack===3)missiles.push({...bolt,duration:duration+.5});
+   }
+   e.attack=clock+(e.id===20?(realm()&&e.hp<=300?.66:.9):e.id>=17?3.3:1.6+e.id*.065)
   }
  }
  for(let i=missiles.length-1;i>=0;i--){
@@ -1712,7 +1920,7 @@ resize();controls();home();
 let last=performance.now(),paint=0;
 function loop(now){
  let dt=Math.min(.24,(now-last)/1000);last=now;
- if(connected&&!gate.open&&playing){onlineStep(dt);if(!social.open&&!owner.open&&!bag.open&&!menu.open&&!$("book").open&&playing&&weapon===AK&&(autoFire||keys.KeyF)&&clock>=ready[AK])fire();while(dt>0){physics(Math.min(dt,.012));dt-=.012}
+ if(connected&&!gate.open&&playing){onlineStep(dt);if(!atlas.open&&!social.open&&!owner.open&&!bag.open&&!menu.open&&!$("book").open&&playing&&weapon===AK&&(autoFire||keys.KeyF)&&clock>=ready[AK])fire();while(dt>0){physics(Math.min(dt,.012));dt-=.012}
  if(dirty||now-paint>70){draw();paint=now}}
  requestAnimationFrame(loop)
 }

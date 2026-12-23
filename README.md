@@ -2,6 +2,12 @@
 
 Satu server Python melayani halaman game, login dan WebSocket /live melalui Caddy. Maksimal 20 sesi game bersamaan termasuk Admin. Jalankan satu proses game per dunia.
 
+## Portal dunia
+
+Tekan G atau ketuk Portal untuk menuju salah satu dari 16 dunia baru. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Pilih Jelajah di menu Portal untuk pulang atau lewati gerbang di kiri depan titik kedatangan.
+
+Setiap dunia baru memiliki tiga gelombang lima monster dan satu boss dengan 600–900 HP. Serangan boss makin cepat ketika HP tersisa 300 atau kurang. Tekan J untuk mengarahkan kamera ke target. Teman bisa menyusul melalui menu Teman. Blok dan progres tiap dunia tersimpan terpisah di server. Setelah menang, pemain bisa terus menjelajah tanpa memunculkan ulang musuh.
+
 ## Bermain bersama
 
 - Login langsung membawa pemain ke pulau Jelajah yang sama. Gunakan ⌂ untuk memilih Vs Monster atau Portal Pelangi. Tiap area punya peta dan progres bersama.
