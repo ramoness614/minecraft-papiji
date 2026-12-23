@@ -310,7 +310,8 @@ class World:
                 self.chat.append(line)
                 for q in self.players.values():
                     q.events.append(dict(chat=line))
-        elif op=='area' and d.get('area') in (*AREAS,'') and now>=p.next_area:
+        elif op=='area' and d.get('area') in (*AREAS,'') and (
+                now>=p.next_area or (p.area in DUNGEONS and d['area']=='explore')):
             p.next_area=now+.16
             self.travel(p,d['area'])
         elif op=='pvp' and not p.uid:

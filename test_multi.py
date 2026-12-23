@@ -198,3 +198,17 @@ class LiveTest(unittest.TestCase):
             self.assertEqual(saved.blocks[area]['1,12,2'],1+idx%6)
         self.assertEqual(len(saved.mobs['prism']),5)
         self.assertFalse(saved.blocks['explore'])
+
+    def test_return_home_from_every_portal(self):
+        from multiplayer import DUNGEONS
+        self.team()
+        for area in DUNGEONS:
+            with self.subTest(area=area):
+                self.act(self.a,'area',area=area)
+                self.assertEqual(self.a.area,area)
+                self.a.pos=[300,10,-500]
+                self.w.handle(self.a,dict(op='area',area='explore'),self.now+.01)
+                self.assertEqual(self.a.area,'explore')
+                self.assertLess(abs(self.a.pos[0]),6)
+                self.assertLess(abs(self.a.pos[2]),6)
+                self.assertEqual(self.b.area,'explore')
