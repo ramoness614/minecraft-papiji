@@ -4,7 +4,7 @@ Satu server Python melayani halaman game, login dan WebSocket /live melalui Cadd
 
 ## Portal dunia
 
-Tekan G atau ketuk Portal untuk menuju salah satu dari 16 dunia baru. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Pilih Jelajah di menu Portal untuk pulang atau lewati gerbang di kiri depan titik kedatangan.
+Tekan G atau ketuk Portal untuk menuju salah satu dari 16 dunia baru. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Tekan P atau ketuk Pulang untuk langsung kembali ke titik awal Jelajah dari semua dunia portal, termasuk Alam Prisma. Progres tim tetap tersimpan.
 
 Setiap dunia baru memiliki tiga gelombang lima monster dan satu boss dengan 600–900 HP. Serangan boss makin cepat ketika HP tersisa 300 atau kurang. Tekan J untuk mengarahkan kamera ke target. Teman bisa menyusul melalui menu Teman. Blok dan progres tiap dunia tersimpan terpisah di server. Setelah menang, pemain bisa terus menjelajah tanpa memunculkan ulang musuh.
 
@@ -12,7 +12,7 @@ Setiap dunia baru memiliki tiga gelombang lima monster dan satu boss dengan 600�
 
 - Login langsung membawa pemain ke pulau Jelajah yang sama. Gunakan ⌂ untuk memilih Vs Monster atau Portal Pelangi. Tiap area punya peta dan progres bersama.
 - Klik Teman atau tekan Enter untuk chat global dan Susul. Admin juga bisa memakai Panggil. Posisi karakter, nama dan HP terlihat di area yang sama.
-- Tekan P untuk panel Admin. PvP awalnya nonaktif dan kembali nonaktif saat server dimulai ulang. Dalam PvP, armor mengurangi kerusakan pemain sekitar separuh. Admin mulai dengan kekebalan aktif. Buka panel untuk terbang, membekukan monster di area sendiri, mengalahkan lawan, atau mengelola ban.
+- Tekan A untuk panel Admin. PvP awalnya nonaktif dan kembali nonaktif saat server dimulai ulang. Dalam PvP, armor mengurangi kerusakan pemain sekitar separuh. Admin mulai dengan kekebalan aktif. Buka panel untuk terbang, membekukan monster di area sendiri, mengalahkan lawan, atau mengelola ban.
 - Server menyimpan perubahan blok (hingga 60.000 koordinat per area), progres musuh dan HP boss di SQLite. Setelah 17 musuh Vs Monster kalah, tim kembali menjelajah tanpa respawn monster. Portal punya 15 musuh dan Raja Spektrum dengan lima lapisan perisai.
 - Dunia bersama dimulai baru. Peta pribadi lama di browser tidak diimpor. Inventaris dan jurnal tetap lokal. Chat, posisi pemain dan sesi pertarungan aktif ada dalam memori. Chat tidak pribadi. Pemain tetap dapat terkena serangan saat membuka tas atau chat.
 - Ditujukan untuk bermain santai. Server memeriksa sesi, peran, jarak dan jeda serangan. Gerakan, bidikan dan sebagian dampak serangan monster masih bergantung pada klien.
@@ -28,7 +28,7 @@ Setiap dunia baru memiliki tiga gelombang lima monster dan satu boss dengan 600�
 
 Gunakan Python 3.10 atau lebih baru. Pasang dependensi dengan `python3 -m pip install -r requirements.txt` atau `py -3 -m pip install -r requirements.txt`. Jalankan `python3 server.py` dari direktori ini atau `py -3 server.py` di Windows.
 
-- Untuk Admin lokal, setel HUNTER_ADMIN_CODE sebelum menjalankan server dan buka http://127.0.0.1:8766/. Tekan P setelah masuk untuk mengelola pemain.
+- Untuk Admin lokal, setel HUNTER_ADMIN_CODE sebelum menjalankan server dan buka http://127.0.0.1:8766/. Tekan A setelah masuk untuk mengelola pemain.
 - Pemain membuka http://127.0.0.1:8765/ di komputer yang sama. Untuk LAN tepercaya, setel HUNTER_BIND ke alamat IP LAN komputer sebelum menjalankan server. Pemain mengganti 127.0.0.1 dengan alamat tersebut.
 - Gunakan alamat server untuk bermain. Membuka game.html langsung tidak menjalankan API.
 
@@ -68,7 +68,7 @@ Data akun layanan berada di /var/lib/sea-monster-hunter/players.sqlite. Untuk me
 
 ## Kontrol
 
-WASD untuk bergerak, F menyerang atau menangkis, E aksi alternatif, T membuka Tas, P panel Admin, J jurnal, G portal, dan B mengganti kelompok blok. Di Jelajah, jalan lurus dari titik awal untuk melewati gerbang.
+Tombol panah ↑ ↓ ← → untuk bergerak, F menyerang atau menangkis, E aksi alternatif, T membuka Tas, P pulang dari portal, A panel Admin, J jurnal, G portal, dan B mengganti kelompok blok. Di Jelajah, jalan lurus dari titik awal untuk melewati gerbang.
 
 ## Pengujian
 

@@ -69,6 +69,7 @@ footer{bottom:9px;gap:3px}footer button{width:clamp(41px,13vw,55px);height:47px;
 #options #enterPrism{background:linear-gradient(105deg,#411d71,#2b3170 52%,#116676);border-color:#c3a0ff}
 #riftUI{position:fixed;right:10px;top:108px;display:grid;gap:6px}
 #riftUI button{background:#261c50e8;border:1px solid #c599ff;font-size:12px;height:34px;padding:0 9px}
+#riftUI #returnHome{background:#074337;border-color:#6decc0;color:#dcfff0}
 #riftUI #gateJump{color:#aaffef}
 #riftUI #blocks{color:#ffda8d}
 #notice{max-width:93vw;text-align:center;white-space:normal}
@@ -238,17 +239,17 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 
 <canvas id="view"></canvas>
 <header><div id="status"></div><div id="health"><span id="hpText"></span><div><b id="hpBar"></b></div><span id="shieldText"></span><div><b id="shieldBar"></b></div></div><small id="score"></small><div id="coords" style="font:11px monospace;margin-top:4px"></div></header>
-<nav><button id="adminNav" title="Panel Admin (P)">Admin</button><button id="quick" title="Tas (T)" aria-keyshortcuts="T">Tas</button><button id="journal" title="Jurnal monster (J)">Jurnal</button><button id="back" title="Menu utama">⌂</button><button id="touch">Sentuh</button><button id="help">?</button></nav>
-<div id="parry"></div><div id="riftUI"><button id="squad">Teman</button><button id="gateJump">Portal · G</button><button id="blocks">Blok · B</button></div><div id="aim">+</div><div id="info"></div><div id="notice" role="status"></div>
-<div id="tips">WASD · Spasi lompat · Klik layar untuk pakai mouse · Esc lepas</div>
-<div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
+<nav><button id="adminNav" title="Panel Admin (A)" aria-keyshortcuts="A">Admin</button><button id="quick" title="Tas (T)" aria-keyshortcuts="T">Tas</button><button id="journal" title="Jurnal monster (J)">Jurnal</button><button id="back" title="Menu utama">⌂</button><button id="touch">Sentuh</button><button id="help">?</button></nav>
+<div id="parry"></div><div id="riftUI"><button id="squad">Teman</button><button id="gateJump">Portal · G</button><button id="returnHome" aria-keyshortcuts="P" hidden>Pulang · P</button><button id="blocks">Blok · B</button></div><div id="aim">+</div><div id="info"></div><div id="notice" role="status"></div>
+<div id="tips">↑ ↓ ← → · Spasi lompat · Klik layar untuk pakai mouse · Esc lepas</div>
+<div id="pad"><span></span><button data-k="ArrowUp">▲</button><span></span><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div>
 <div id="actions"><button id="descend" data-k="KeyC">↓ Turun</button><button data-k="Space">↑ Lompat</button><button id="mine">Gali</button><button id="place">Pasang</button></div>
 <div id="hint"></div><div id="dock"><button id="switch">Senjata</button><footer id="bar"></footer><div id="arms"><button id="gun1">7 · AWM<small>Zoom 3×</small></button><button id="gun2">8 · RPG<small>Area</small></button><button id="gun3">9 · Glock<small>Cepat</small></button></div></div>
 <dialog id="book"><strong>Jurnal monster</strong><p>Pilih nama untuk mengarahkan kamera. Bidik lalu gali atau tembak untuk mencatat monster.</p><div id="list"></div><button id="done" class="on">Kembali</button></dialog>
 <dialog id="menu"><strong>Sea Monster Hunter</strong>
-<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk memilih 16 dunia baru. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk berganti palet. Gunakan 1–6 lalu E untuk membangun. Tekan G lalu pilih Jelajah untuk pulang. Monster yang kalah tidak muncul lagi.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
+<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk memilih 16 dunia baru. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk berganti palet. Gunakan 1–6 lalu E untuk membangun. Tersesat? Tekan P atau ketuk Pulang untuk kembali ke titik awal Jelajah. Tekan A untuk membuka panel Admin. Monster yang kalah tidak muncul lagi.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
 <p><b>Pantulkan tembakan</b> • Saat peluru berwarna kuning, hadap ke arahnya dan tekan F, klik kiri, atau ketuk tombol aksi utama. Peluru hijau kebiruan mengejar penembak dan memberikan damage asli saat mengenai monster.</p><p><b>Peralatan Bedrock</b> • F untuk satu blok atau menyerang. E untuk area 3×3 dengan pickaxe atau kapak dan 5×5 dengan sekop. Pedang menyerang dengan F. Setiap aksi yang berhasil memakai satu poin ketahanan. Tampilan UD dibulatkan ke atas. Lihat pemakaian tepatnya di Tas.</p><p><b>Pickaxe Pelangi</b> • F atau klik kiri untuk menggali satu blok atau menyerang monster. E atau klik kanan untuk menggali bidang 3×3. Di layar sentuh, ketuk Gali atau 3×3.</p><p><b>Senjata</b> • Tekan T untuk membuka atau menutup Tas. Pilih slot 7, 8, atau 9 untuk menyimpan senjata. Tekan M untuk kembali ke menu utama. Tekan F, klik kiri, atau ketuk Tembak. Saat memakai AWM, tekan E, klik kanan, atau ketuk 3× untuk zoom. AK474 menembak otomatis saat F, tombol Tembak, atau klik kiri dengan mouse terkunci ditahan. Amunisi tidak terbatas. Pilih Blok atau angka 1–6 untuk membangun.</p><p>Monster yang terkena tembakan masuk jurnal. Setelah menang di Vs Monster, dunia Jelajah tetap bebas monster. Ledakan RPG tidak merusak bangunan.</p>
-<p><b>Komputer</b> • Klik layar untuk mengunci mouse. WASD atau panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
+<p><b>Komputer</b> • Klik layar untuk mengunci mouse. Tombol panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
 <p>Jika mouse tidak terkunci, seret layar untuk menoleh. Gunakan F untuk menggali dan E untuk memasang.</p>
 <p><b>Layar sentuh</b> • Seret layar untuk melihat sekeliling. Tahan panah untuk jalan. Pilih bahan di bawah, lalu ketuk Pasang.</p>
 <p id="saved">Tekan Enter untuk chat atau menyusul teman. Dunia dan pertarungan disimpan bersama di server. Saat PvP aktif, armor mengurangi separuh kerusakan dari pemain. Tombol ⌂ membuka menu utama. Setelah menang, kamu langsung masuk mode Jelajah.</p>
@@ -654,7 +655,7 @@ function blocked(x,y,z){
  return false
 }
 function physics(dt){if(grab?.holding)return;
- let old=[X,Y,Z],f=+!!(keys.KeyW||keys.ArrowUp)-!!(keys.KeyS||keys.ArrowDown),r=+!!(keys.KeyD||keys.ArrowRight)-!!(keys.KeyA||keys.ArrowLeft);
+ let old=[X,Y,Z],f=+!!keys.ArrowUp-!!keys.ArrowDown,r=+!!keys.ArrowRight-!!keys.ArrowLeft;
  let wet=Y<SEA-.15;let speed=(wet?.62:1)*dt*(keys.ShiftLeft?7:4.6)/Math.max(1,Math.hypot(f,r));
  if(admin.fast)speed*=3;
  let nx=X+(f*Math.sin(yaw)+r*Math.cos(yaw))*speed,nz=Z+(-f*Math.cos(yaw)+r*Math.sin(yaw))*speed;
@@ -872,6 +873,7 @@ function hud(){
  $('hpText').textContent='HP '+life+' / 100';$('hpBar').style.width=life+'%';
  $('shieldText').textContent=armored?'Armor Pelangi · '+fmt(shield):'Tanpa armor';
  $('shieldBar').style.width=(armored?Number(100000n*shield/MAX_ARMOR)/1000:0)+'%';
+ $('returnHome').hidden=!expedition();
  $('gateJump').hidden=false;$('gateJump').textContent='Portal · G';
  $('status').textContent=expedition()?(spirits[0]?.id===20?spirits[0].name+' · '+spirits[0].hp+' HP':labels[mode]):mode==='vs'?'Lawan '+(stage+1)+' / '+roster.length:'Jelajah'
 }
@@ -888,7 +890,7 @@ function begin(m,pos){
  [X,Y,Z]=pos;vy=yaw=0;pitch=m==='vs'?.35:.11;grounded=false;
  generate(X,Z);while(Y<H&&blocked(X,Y,Z))Y=Math.floor(Y)+1;
  setBank(expedition()?1:0);activate(slot);hud();dirty=true;last=performance.now();
- toast(labels[m]+' • G untuk portal • Enter untuk chat')
+ toast(labels[m]+(expedition()?' • Tersesat? Tekan P untuk pulang':' • G untuk portal • Enter untuk chat'))
 }
 function finish(){
  releaseHand();release();playing=false;missiles=[];$('hurt').style.opacity=0;
@@ -1383,6 +1385,11 @@ function setBank(n){
 }
 function cycleBank(){setBank((bank+1)%3);choose(selected)}
 let portalReady=0;
+function returnHome(){
+ if(!playing||!expedition())return;
+ save();release();begin('explore')
+}
+$('returnHome').onclick=returnHome;
 function travel(){
  if(!playing)return;
  if(mode==='vs'&&!confirm('Keluar dari Vs Monster dan masuk ke Alam Prisma? Progres tim disimpan.'))return;
@@ -1442,11 +1449,11 @@ function look(a,b){if(grab?.holding)return;if(zoomed){a/=3;b/=3}yaw+=a;pitch=Mat
 let pointer=null,touchMode=matchMedia('(pointer:coarse)').matches,free=false;
 function controls(){document.body.classList.toggle('touch',touchMode);$('touch').textContent=touchMode?'Mouse':'Sentuh';keys={}}
 $('touch').onclick=()=>{touchMode=!touchMode;controls()};
-function fallback(){free=true;$('tips').textContent='Seret untuk melihat · WASD jalan · F aksi · E alternatif'}
+function fallback(){free=true;$('tips').textContent='Seret untuk melihat · ↑ ↓ ← → jalan · F aksi · E alternatif'}
 document.onpointerlockerror=fallback;
 document.onpointerlockchange=()=>{
  keys={};autoFire=false;pointer=null;
- $('tips').textContent=document.pointerLockElement?'WASD jalan · Spasi lompat · F aksi · E alternatif · 7–9 senjata · Esc lepas':'Klik layar untuk pakai mouse · WASD jalan · Spasi lompat';
+ $('tips').textContent=document.pointerLockElement?'↑ ↓ ← → jalan · Spasi lompat · F aksi · E alternatif · 7–9 senjata · Esc lepas':'Klik layar untuk pakai mouse · ↑ ↓ ← → jalan · Spasi lompat';
 };
 document.onmousemove=e=>{if(document.pointerLockElement===cv)look(e.movementX*.0026,e.movementY*.0026)};
 cv.oncontextmenu=e=>e.preventDefault();
@@ -1483,7 +1490,10 @@ $('reset').onclick=()=>{menu.close();begin(mode)};
 window.onkeydown=e=>{if(gate.open||!connected||social.open||atlas.open)return;
  if(e.code==='Enter'&&!e.repeat&&playing&&!owner.open&&!menu.open&&!bag.open&&!$('book').open){e.preventDefault();openFriends();return}
  if(owner.open)return;
- if(e.code==='KeyP'&&!e.repeat&&!bag.open&&!menu.open&&!$('book').open&&!end.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey){openOwner();return}
+ if(!e.repeat&&!bag.open&&!menu.open&&!$('book').open&&!end.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  if(e.code==='KeyP'||e.key==='p'||e.key==='P'){e.preventDefault();returnHome();return}
+  if(e.code==='KeyA'||e.key==='a'||e.key==='A'){e.preventDefault();if(unlocked)openOwner();return}
+ }
  if((e.code==='KeyT'||e.key==='t'||e.key==='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!menu.open&&!$('book').open&&!end.open){
   e.preventDefault();
   if(!e.repeat){if(bag.open)bag.close();else inventory()}
