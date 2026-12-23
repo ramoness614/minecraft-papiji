@@ -1369,7 +1369,6 @@ function showPlayers(rows){
  label.textContent=p.name+' · '+(p.banned?'Diban':p.online?'Online':'Offline');
  btn.textContent=p.banned?'Buka ban':'Ban';btn.className=p.banned?'undo':'';
  btn.onclick=async()=>{
- if(!confirm(btn.textContent+' '+p.name+'?'))return;
  let rev=++revision;
  try{let r=await api(p.banned?'unban':'ban',{id:p.id});if(rev!==revision)return;
  if(r.players)showPlayers(r.players);else block()}catch{if(rev===revision)$('invite').textContent='Gagal. Periksa server.'}
