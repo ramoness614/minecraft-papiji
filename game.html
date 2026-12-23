@@ -1556,7 +1556,10 @@ function block(ban=false,msg=''){
  if(!gate.open)gate.showModal();selectRole('player');$('gateNote').textContent=msg
 }
 gate.oncancel=e=>e.preventDefault();
-$('other').onclick=()=>block();
+$('other').onclick=()=>{
+ block(false,'Masukkan username lain. Akun yang diban tetap terkunci.');
+ $('loginName').focus()
+};
 function logout(){api('logout').catch(()=>{});block()}
 $('relock').onclick=$('signout').onclick=logout;
 window.onpagehide=()=>{if(token)logout()};
