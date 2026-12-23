@@ -92,7 +92,9 @@ footer{bottom:9px;gap:3px}footer button{width:clamp(41px,13vw,55px);height:47px;
 #gate button{background:#ffcf66;color:#101b35;width:100%;margin:12px 0 0}
 #invite{display:block;color:#75ffe3;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 #people>div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid #ffffff22;overflow-wrap:anywhere}
-#people button{color:#ff9688;min-width:80px}
+#people span{flex:1;min-width:0}
+#people button{color:#ff9688;min-width:54px;margin:0;padding:0 9px;flex-shrink:0}
+#people button.delete{background:#84283d;color:#fff;border-color:#ff8597}
 #people button.undo{color:#73f1c4}
 #adminBox{width:min(94vw,510px)}
 </style>
@@ -1371,7 +1373,28 @@ function showPlayers(rows){
  let rev=++revision;
  try{let r=await api(p.banned?'unban':'ban',{id:p.id});if(rev!==revision)return;
  if(r.players)showPlayers(r.players);else block()}catch{if(rev===revision)$('invite').textContent='Gagal. Periksa server.'}
- };div.append(label,btn);$('people').append(div)
+ };
+ div.append(label,btn);
+ if(!p.online&&!p.banned){
+  let remove=document.createElement('button');
+  remove.textContent='Delete';remove.className='delete';
+  remove.setAttribute('aria-label','Delete '+p.name);
+  remove.onclick=async()=>{
+   if(!confirm('Hapus akun '+p.name+' secara permanen? Nama ini bisa dipakai lagi. Bangunan di dunia bersama tetap ada.'))return;
+   const rev=++revision;
+   remove.disabled=btn.disabled=true;
+   try{
+    const r=await api('delete',{id:p.id,name:p.name,version:p.version});
+    if(rev!==revision)return;
+    if(r.expired)return block(false,'Sesi berakhir. Masuk kembali.');
+    if(r.players)showPlayers(r.players);
+    $('invite').textContent=r.deleted?'Akun '+r.deleted+' dihapus.':r.error||'Akun tidak dihapus.'
+   }catch{if(rev===revision)$('invite').textContent='Periksa koneksi dan daftar pemain.'}
+   finally{remove.disabled=btn.disabled=false}
+  };
+  div.append(remove)
+ }
+ $('people').append(div)
  }
 }
 async function ping(){

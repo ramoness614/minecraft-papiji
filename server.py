@@ -17,7 +17,15 @@ def init():
   db.executescript('''CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY,name TEXT UNIQUE COLLATE NOCASE,secret TEXT UNIQUE,banned INTEGER DEFAULT 0,last INTEGER DEFAULT 0);
   CREATE TABLE IF NOT EXISTS failures(source TEXT PRIMARY KEY,tries INTEGER,until_ts INTEGER);
   CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);''')
-def api(d,local,guest='',source='local'):
+def api(d,local,guest='',source='local',world=None):
+ if world is None:return transact(d,local,guest,source,set())
+ # Serialize deletion with WebSocket admission. Always acquire the world lock before SQLite.
+ with world.lock:
+  active={p.uid for p in world.players.values()}
+  if d.get('op')=='delete':return transact(d,local,guest,source,active)
+ return transact(d,local,guest,source,active)
+
+def transact(d,local,guest,source,active):
  now=int(time.time())
  with sqlite3.connect(DB,timeout=5) as db:
   db.execute('BEGIN IMMEDIATE')
@@ -58,6 +66,7 @@ def api(d,local,guest='',source='local'):
      guest=secrets.token_hex(32)
      uid=db.execute('insert into players(name,secret) values(?,?)',(name,digest('browser:'+guest))).lastrowid
    else:return dict(error='Pilih tab Admin atau Player.')
+   if uid:db.execute('update players set last=? where id=?',(now,uid))
    raw=secrets.token_hex(32)
    db.execute('insert into sessions values(?,?,?)',(digest(raw),uid,now+28800))
    result=dict(token=raw,admin=uid==0)
@@ -79,8 +88,24 @@ def api(d,local,guest='',source='local'):
   if op in ('ban','unban') and type(d.get('id'))==int:
    db.execute('update players set banned=?,last=0 where id=?',(int(op=='ban'),d['id']))
    if op=='unban':db.execute('delete from sessions where uid=? and uid>0',(d['id'],))
-  rows=db.execute('select id,name,banned,last from players order by banned,last desc,name')
-  return dict(admin=True,players=[dict(id=i,name=n,banned=bool(b),online=t>=now-8) for i,n,b,t in rows])
+  result=dict(admin=True)
+  if op=='delete':
+   target=d.get('id')
+   if type(target)!=int or not 0<target<2**63:return dict(error='ID pemain tidak valid.')
+   row=db.execute('select name,banned,last,secret from players where id=?',(target,)).fetchone()
+   if not row or row[0]!=d.get('name') or digest(row[3])!=d.get('version'):
+    result['error']='Data pemain berubah. Periksa daftar lagi.'
+   elif row[1]:
+    result['error']='Pemain yang diban tidak dapat dihapus.'
+   elif target in active or row[2]>=now-8:
+    result['error']='Pemain sudah online. Akun tidak dihapus.'
+   else:
+    db.execute('delete from sessions where uid=?',(target,))
+    db.execute('delete from players where id=?',(target,))
+    result['deleted']=row[0]
+  rows=db.execute('select id,name,banned,last,secret from players order by banned,last desc,name')
+  result['players']=[dict(id=i,name=n,banned=bool(b),online=i in active or t>=now-8,version=digest(secret)) for i,n,b,t,secret in rows]
+  return result
 class Handler(BaseHTTPRequestHandler):
  def send_data(self,data,mime,guest=None):
   self.send_response(200)
@@ -113,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
    source=self.client_address[0]
    if source=='127.0.0.1':
     source=self.headers.get('X-Forwarded-For',source).split(',')[-1].strip()
-   result=api(data,self.is_owner_host(),cookies['hunter_guest'].value if 'hunter_guest' in cookies else '',digest(source))
+   result=api(data,self.is_owner_host(),cookies['hunter_guest'].value if 'hunter_guest' in cookies else '',digest(source),getattr(self.server,'world',None))
    guest=result.pop('_guest',None)
   except ValueError:return self.send_error(400)
   self.send_data(json.dumps(result).encode(),'application/json',guest)

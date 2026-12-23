@@ -118,3 +118,33 @@ class LiveTest(unittest.TestCase):
         restart=World(self.w.path)
         self.assertFalse(restart.mobs['explore'])
         self.assertFalse(restart.mobs['vs'])
+
+    def test_delete_offline_only(self):
+        def call(op,token='',**kw):
+            return server.api(dict(op=op,token=token,**kw),True,world=self.w)
+        with patch.object(server,'ADMIN_CODE','test-only'):
+            admin=call('login',role='admin',username='admin',password='test-only')['token']
+        player=call('login',role='player',username='Laut')['token']
+        row=call('ping',admin)['players'][0]
+        target={k:row[k] for k in ('id','name','version')}
+        self.assertTrue(row['online'])
+        self.assertIn('error',call('delete',player,**target))
+        self.assertIn('error',call('delete',admin,**target))
+        self.assertIn('error',call('delete',admin,id=0))
+        with patch.object(server.time,'time',return_value=server.time.time()+15):
+            p=Player(row['id'],'Laut')
+            self.w.join(p)
+            self.assertIn('error',call('delete',admin,**target))
+            self.w.players.pop(p.id)
+            call('ban',admin,id=row['id'])
+            self.assertIn('error',call('delete',admin,**target))
+            call('unban',admin,id=row['id'])
+            self.assertFalse(call('ping',admin)['players'][0]['online'])
+            self.assertEqual(call('delete',admin,**target)['players'],[])
+            self.assertTrue(call('ping',player)['expired'])
+            new=call('login',role='player',username='Laut')['token']
+        with patch.object(server.time,'time',return_value=server.time.time()+40):
+            self.assertIn('error',call('delete',admin,**target))
+            row=call('ping',admin)['players'][0]
+            self.assertEqual(call('delete',admin,**{k:row[k] for k in target})['deleted'],'Laut')
+            self.assertTrue(call('ping',new)['expired'])

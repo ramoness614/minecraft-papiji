@@ -409,11 +409,11 @@ def connect(handler,world,digest,admin_allowed):
                     return
                 if not p:
                     token=digest(str(d.get('token','')))
-                    row=identity(world.path,token,admin_allowed)
-                    if not row:
-                        return
-                    p=Player(row[0],row[1] or 'Admin')
                     with world.lock:
+                        row=identity(world.path,token,admin_allowed)
+                        if not row:
+                            return
+                        p=Player(row[0],row[1] or 'Admin')
                         error=world.join(p)
                     if error:
                         send(dict(error=error))
