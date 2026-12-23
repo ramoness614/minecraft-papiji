@@ -337,7 +337,14 @@ def connect(handler,world,digest,admin_allowed):
     if not host or handler.headers.get('Origin') not in ('https://'+host,'http://'+host):
         return handler.send_error(403)
     ws=ServerProtocol(max_size=4096)
-    ws.receive_data(handler.raw_requestline+bytes(handler.headers).replace(b'\n',b'\r\n'))
+    # HTTPMessage.__bytes__ folds long browser headers as if they were email.
+    # Preserve HTTP field boundaries and reject embedded line breaks.
+    headers=bytearray(handler.raw_requestline)
+    for name,value in handler.headers.raw_items():
+        if '\r' in value or '\n' in value:
+            return handler.send_error(400)
+        headers.extend(f'{name}: {value}\r\n'.encode('latin-1'))
+    ws.receive_data(bytes(headers)+b'\r\n')
     req=ws.events_received()
     if not req:
         return handler.send_error(400)

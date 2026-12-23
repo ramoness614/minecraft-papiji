@@ -1350,8 +1350,8 @@ function block(ban=false,msg=''){
  for(const x of [bag,menu,$('book'),end,owner])if(x.open)x.close();
  lockOwner();home();listing='';$('people').replaceChildren();$('invite').textContent='';
  $('gateTitle').textContent=ban?'KAMU DIBANNED OLEH ADMIN':'Masuk ke permainan';
- $('gateForm').hidden=ban;$('other').hidden=!ban;$('gateNote').textContent=msg;
- if(!gate.open)gate.showModal();selectRole('player')
+ $('gateForm').hidden=ban;$('other').hidden=!ban;
+ if(!gate.open)gate.showModal();selectRole('player');$('gateNote').textContent=msg
 }
 gate.oncancel=e=>e.preventDefault();
 $('other').onclick=()=>block();

@@ -26,7 +26,12 @@ class LiveTest(unittest.TestCase):
         clients=[]
         for n in range(20):
             token=server.api(dict(op='login',role='player',username='Test'+str(n)),False)['token']
-            ws=connect('ws://'+addr+'/live',origin='http://'+addr,close_timeout=.3)
+            agents=(
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+            )
+            ws=connect('ws://'+addr+'/live',origin='http://'+addr,close_timeout=.3,
+                       user_agent_header=agents[n%2],additional_headers={'Cookie':'session='+'a'*120})
             self.addCleanup(ws.close)
             ws.send(json.dumps(dict(token=token)))
             clients.append(ws)
