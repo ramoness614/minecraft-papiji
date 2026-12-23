@@ -4,7 +4,8 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen, build_opener, HTTPCookieProcessor
+from unittest.mock import patch
 import server
 
 
@@ -29,10 +30,10 @@ class AccessTest(unittest.TestCase):
             threading.Thread(target=app.serve_forever, daemon=True).start()
             return f'http://127.0.0.1:{app.server_port}'
 
-        def api(url, op, token='', **params):
+        def api(url, op, token='', opener=urlopen, **params):
             data = json.dumps(dict(op=op, token=token, **params)).encode()
             req = Request(url + '/api', data, {'Content-Type': 'application/json', 'Origin': url})
-            with urlopen(req, timeout=4) as res:
+            with opener(req, timeout=4) as res:
                 return json.load(res)
 
         owner, public = serve(True), serve(False)
@@ -56,3 +57,24 @@ class AccessTest(unittest.TestCase):
         self.assertTrue(api(public, 'login', code=invite)['banned'])
         api(owner, 'unban', a, id=p['id'])
         self.assertIn('token', api(public, 'login', code=invite))
+
+        with patch.object(server, 'PLAY_PASSWORD', b'example-pass'):
+            first = build_opener(HTTPCookieProcessor()).open
+            second = build_opener(HTTPCookieProcessor()).open
+            def join(client):
+                return api(public, 'login', code='example-pass', opener=client)
+            self.assertIn('error', api(public, 'login', code='wrong-password'))
+            self.assertIn('error', api(public, 'login', code='example-pass', adminOnly=True))
+            guest = join(first)
+            self.assertFalse(guest['admin'])
+            self.assertNotIn('_guest', guest)
+            name = api(public, 'ping', guest['token'])['name']
+            self.assertEqual(name, api(public, 'ping', join(first)['token'])['name'])
+            other = join(second)['token']
+            self.assertNotEqual(name, api(public, 'ping', other)['name'])
+            uid = next(x['id'] for x in api(owner, 'ping', a)['players'] if x['name'] == name)
+            api(owner, 'ban', a, id=uid)
+            self.assertTrue(join(first)['banned'])
+            self.assertIn('token', join(second))
+            api(owner, 'unban', a, id=uid)
+            self.assertIn('token', join(first))

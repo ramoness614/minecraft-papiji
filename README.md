@@ -2,6 +2,12 @@
 
 Game FPS blok dengan Jelajah, Vs Monster, dan Portal Pelangi. Python menangani akun pemain, daftar online, ban dan buka ban. Setiap pemain bermain di dunia sendiri. Progres dunia tersimpan di browser. Akun dan status ban tersimpan di SQLite.
 
+## Password bersama
+
+Atur `HUNTER_PLAY_PASSWORD` di lingkungan proses server atau di bagian environment layanan game pada Compose, lalu buat ulang container game. Untuk systemd, gunakan /etc/sea-monster-hunter.env dan mulai ulang layanan. Jika variabel kosong, hanya kode undangan yang diterima di halaman publik. Jangan simpan nilainya di Git.
+
+Password bersama memberikan akses pemain. Admin tetap memakai port privat 8766. Pemain otomatis mendapat nama per profil browser melalui cookie. Ban untuk pemain bersama berlaku pada profil itu dan bisa dilewati dengan menghapus cookie atau berganti browser. Kode pemain individual yang sudah diterbitkan tetap berlaku.
+
 ## Menjalankan di komputer sendiri
 
 Gunakan Python 3.10 atau lebih baru. Jalankan `python3 server.py` dari direktori ini atau `py -3 server.py` di Windows.

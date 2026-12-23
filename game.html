@@ -74,7 +74,10 @@ footer{bottom:9px;gap:3px}footer button{width:clamp(41px,13vw,55px);height:47px;
 #notice{max-width:93vw;text-align:center;white-space:normal}
 @media(max-height:480px){#riftUI{top:54px;display:flex}}
 #gate{width:min(92vw,430px);background:#101b35;padding:26px;text-align:center}
-#gate::backdrop{background:#050d21ef}
+#gate::backdrop{background:linear-gradient(135deg,#081436de,#251948ad);backdrop-filter:blur(6px)}
+#gate{border-color:#8ef5ea66;box-shadow:0 20px 90px #02071999}
+#gate input:focus{outline:2px solid #84fff0}
+#gateNote:empty{display:none}
 #gate h2{color:#ffcf66;font-size:24px;line-height:1.2}
 #gate input,#newName{background:#07172b;color:white;font:16px system-ui;padding:12px;border:1px solid #6081aa;border-radius:9px;width:100%;user-select:text;touch-action:auto}
 #gate button{background:#ffcf66;color:#101b35;width:100%;margin:12px 0 0}
@@ -148,7 +151,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 </style>
 <div id="hurt"></div><div id="alertHand" role="status"></div>
 <dialog id="gate"><div class="kicker">SEA MONSTER HUNTER</div><h2 id="gateTitle">Masuk ke permainan</h2>
-<form id="gateForm"><p>Masukkan kode pemain dari Admin. Pemilik menggunakan akses khusus Admin.</p><!--OWNER_HINT--><input id="access" type="password" required maxlength="36" autocomplete="off" placeholder="Kode masuk"><button>Masuk</button></form>
+<form id="gateForm"><p>Masukkan password untuk bermain.</p><!--OWNER_HINT--><input id="access" type="password" required maxlength="36" autocomplete="off" placeholder="Password" aria-label="Password" autofocus><button>Masuk dan main</button></form>
 <p id="gateNote" role="alert"></p><button id="other" hidden>Ganti akun</button></dialog>
 <section id="landing" style="z-index:10"><canvas id="poster" width="560" height="320"></canvas>
 <div id="intro"><div class="kicker">RIFT COAST  /  FPS  •  SERVER</div><h1>SEA<br>MONSTER<br><span>HUNTER</span></h1>
@@ -1503,7 +1506,7 @@ async function ping(){
 async function login(code,fromPanel){
  let rev=++revision;
  try{
- let r=await api('login',{code});if(rev!==revision)return;
+ let r=await api('login',{code,adminOnly:fromPanel});if(rev!==revision)return;
  if(r.banned&&!fromPanel)return block(true);
  if(!r.token||fromPanel&&!r.admin){$(fromPanel?'adminError':'gateNote').textContent='masukkan kode lagi!';$(fromPanel?'ownerCode':'access').focus();return}
  if(token)api('logout').catch(()=>{});
