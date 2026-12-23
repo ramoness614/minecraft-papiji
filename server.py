@@ -59,19 +59,18 @@ def transact(d,local,guest,source,active):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,23}',name):
      return dict(error='Gunakan 1–24 karakter. Awali dengan huruf atau angka.')
     if name.lower()=='admin':return dict(error='Nama admin khusus untuk pemilik.')
-    guest_key=digest('browser:'+guest) if re.fullmatch('[0-9a-f]{64}',guest) else None
-    account=db.execute('select id,banned from players where secret=?',(guest_key,)).fetchone()
-    if account and account[1]:return dict(banned=True)
-    taken=db.execute('select id,banned from players where name=?',(name,)).fetchone()
-    if taken and taken[1]:return dict(banned=True)
-    if taken and (not account or taken[0]!=account[0]):
-     return dict(error='Username sudah dipakai. Pilih nama lain.')
+    # A shared browser may own multiple usernames. Never rename a different account.
+    if not re.fullmatch('[0-9a-f]{64}',guest):guest=secrets.token_hex(32)
+    legacy=digest('browser:'+guest)
+    key=hashlib.sha256(('player:'+guest+':'+name.lower()).encode()).hexdigest()
+    account=db.execute('select id,banned,secret from players where name=?',(name,)).fetchone()
     if account:
-     uid=account[0]
-     db.execute('update players set name=? where id=?',(name,uid))
+     uid,banned,owner=account
+     if banned:return dict(banned=True)
+     if owner not in (key,legacy):
+      return dict(error='Username sudah dipakai. Pilih nama lain.')
     else:
-     guest=secrets.token_hex(32)
-     uid=db.execute('insert into players(name,secret) values(?,?)',(name,digest('browser:'+guest))).lastrowid
+     uid=db.execute('insert into players(name,secret) values(?,?)',(name,key)).lastrowid
    else:return dict(error='Pilih tab Admin atau Player.')
    if uid:db.execute('update players set last=? where id=?',(now,uid))
    raw=secrets.token_hex(32)

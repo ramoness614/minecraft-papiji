@@ -20,7 +20,7 @@ Setiap dunia baru memiliki tiga gelombang lima monster dan satu boss dengan 600�
 
 ## Login Admin dan Player
 
-- Player hanya mengisi username unik (1–24 karakter, diawali huruf atau angka). Identitas diingat lewat cookie. Nama yang sudah terdaftar di browser lain tidak bisa diambil. Menghapus cookie lalu memakai nama baru bisa melewati ban.
+- Player hanya mengisi username unik (1–24 karakter, diawali huruf atau angka). Identitas diingat lewat cookie. Nama yang sudah terdaftar di browser lain tidak bisa diambil. Satu browser dapat memakai beberapa akun. Ban berlaku per username tanpa membedakan huruf besar dan kecil. Akun lain dan nama baru tetap dapat bermain di perangkat yang sama.
 - Admin memakai username `admin` dan password dari `HUNTER_ADMIN_CODE`. Atur `HUNTER_PUBLIC_ADMIN=1` untuk mengizinkan login Admin dari situs publik. Tanpa password, login Admin dinonaktifkan. Jangan memasukkan password ke Git. Gunakan password unik dan panjang, terutama jika mengaktifkan akses publik.
 - Kode undangan dan password Player versi lama sudah tidak digunakan.
 
