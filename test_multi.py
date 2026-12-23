@@ -164,3 +164,37 @@ class LiveTest(unittest.TestCase):
         call('logout',user)
         self.assertFalse(self.w.players)
         self.assertTrue(call('sync',user)['expired'])
+
+    def test_portal_campaigns(self):
+        from multiplayer import REALMS
+        self.assertEqual(len(set(REALMS)),16)
+        self.team()
+        for idx,area in enumerate(REALMS):
+            with self.subTest(area=area):
+                for p in (self.a,self.b):
+                    self.act(p,'area',area=area)
+                    self.act(p,'move',pos=p.pos,weapon=1,yaw=0)
+                    self.assertEqual(p.area,area)
+                self.assertEqual(self.w.snapshot(self.a)['slain'],0)
+                self.act(self.a,'edit',rows=[[1,12,2,1+idx%6]])
+                self.assertEqual(self.w.blocks[area]['1,12,2'],1+idx%6)
+                for wave in range(3):
+                    self.assertEqual(len(self.w.mobs[area]),5)
+                    for k in range(wave*5,wave*5+5):
+                        self.act((self.a,self.b)[k%2],'hit',targets=[k])
+                    self.now+=2
+                    self.w.step(self.now)
+                hp=self.w.mobs[area][15][4]
+                self.assertEqual(hp,600+idx%4*100)
+                self.act(self.a,'hit',targets=[15])
+                self.assertEqual(World(self.w.path).mobs[area][15][4],hp-100)
+                for _ in range(hp//100-1):
+                    self.act(self.b,'hit',targets=[15])
+                self.assertEqual(self.w.snapshot(self.a)['slain'],65535)
+                self.assertEqual(self.w.snapshot(self.b)['progress'][area],16)
+        saved=World(self.w.path)
+        for idx,area in enumerate(REALMS):
+            self.assertFalse(saved.mobs[area])
+            self.assertEqual(saved.blocks[area]['1,12,2'],1+idx%6)
+        self.assertEqual(len(saved.mobs['prism']),5)
+        self.assertFalse(saved.blocks['explore'])
