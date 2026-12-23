@@ -1,21 +1,22 @@
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from http.cookies import SimpleCookie, CookieError
-import hashlib,hmac,json,secrets,sqlite3,time,re,os,threading,html
+import hashlib,hmac,json,secrets,sqlite3,time,re,os,threading
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.environ.get('HUNTER_DB',ROOT/'players.sqlite'))
-ADMIN_CODE=os.environ.get('HUNTER_ADMIN_CODE','').strip() or secrets.token_hex(12).upper()
-PLAY_PASSWORD=os.environ.get('HUNTER_PLAY_PASSWORD','').encode()
+ADMIN_CODE=os.environ.get('HUNTER_ADMIN_CODE','')
+PUBLIC_ADMIN=os.environ.get('HUNTER_PUBLIC_ADMIN')=='1'
 PUBLIC_HOST=os.environ.get('HUNTER_BIND','127.0.0.1')
 def code_bytes(data):
- return str(data.get('code','')).strip().encode()
+ return str(data.get('password','')).encode()
 def digest(code):
  return hashlib.sha256(code.replace('-','').strip().upper().encode()).hexdigest()
 def init():
  with sqlite3.connect(DB) as db:
   db.executescript('''CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY,name TEXT UNIQUE COLLATE NOCASE,secret TEXT UNIQUE,banned INTEGER DEFAULT 0,last INTEGER DEFAULT 0);
+  CREATE TABLE IF NOT EXISTS failures(source TEXT PRIMARY KEY,tries INTEGER,until_ts INTEGER);
   CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);''')
-def api(d,local,guest=''):
+def api(d,local,guest='',source='local'):
  now=int(time.time())
  with sqlite3.connect(DB,timeout=5) as db:
   db.execute('BEGIN IMMEDIATE')
@@ -23,31 +24,44 @@ def api(d,local,guest=''):
   token=digest(str(d.get('token','')))
   db.execute('delete from sessions where expires<?',(now,))
   if op=='login':
-   key=digest(str(d.get('code','')))
-   if local and hmac.compare_digest(code_bytes(d),ADMIN_CODE.encode()):uid=0
-   elif d.get('adminOnly'):
-    return dict(error='masukkan kode lagi!')
-   elif PLAY_PASSWORD and hmac.compare_digest(code_bytes(d),PLAY_PASSWORD):
+   role=d.get('role')
+   name=d.get('username')
+   if not isinstance(name,str):return dict(error='Masukkan username.')
+   name=name.strip()
+   if role=='admin':
+    if not ADMIN_CODE or not (local or PUBLIC_ADMIN):
+     return dict(error='Login Admin belum diaktifkan.')
+    db.execute('delete from failures where until_ts<=?',(now,))
+    fail=db.execute('select tries from failures where source=?',(source,)).fetchone()
+    if fail and fail[0]>=6:return dict(error='Terlalu banyak percobaan. Coba lagi dalam satu menit.')
+    if name!='admin' or not hmac.compare_digest(code_bytes(d),ADMIN_CODE.encode()):
+     db.execute('insert or replace into failures values(?,?,?)',(source,1+fail[0] if fail else 1,now+60))
+     return dict(error='masukkan kode lagi!')
+    db.execute('delete from failures where source=?',(source,))
+    uid=0
+   elif role=='player':
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,23}',name):
+     return dict(error='Gunakan 1–24 karakter. Awali dengan huruf atau angka.')
+    if name.lower()=='admin':return dict(error='Nama admin khusus untuk pemilik.')
     guest_key=digest('browser:'+guest) if re.fullmatch('[0-9a-f]{64}',guest) else None
     account=db.execute('select id,banned from players where secret=?',(guest_key,)).fetchone()
+    if account and account[1]:return dict(banned=True)
+    taken=db.execute('select id,banned from players where name=?',(name,)).fetchone()
+    if taken and taken[1]:return dict(banned=True)
+    if taken and (not account or taken[0]!=account[0]):
+     return dict(error='Username sudah dipakai. Pilih nama lain.')
     if account:
-     if account[1]:return dict(banned=True)
      uid=account[0]
+     db.execute('update players set name=? where id=?',(name,uid))
     else:
      guest=secrets.token_hex(32)
-     name='Pemain '+secrets.token_hex(5).upper()
      uid=db.execute('insert into players(name,secret) values(?,?)',(name,digest('browser:'+guest))).lastrowid
-    raw=secrets.token_hex(32)
-    db.execute('insert into sessions values(?,?,?)',(digest(raw),uid,now+28800))
-    return dict(token=raw,admin=False,_guest=guest)
-   else:
-    row=db.execute('select id,banned from players where secret=?',(key,)).fetchone()
-    if not row:return dict(error='masukkan kode lagi!')
-    if row[1]:return dict(banned=True)
-    uid=row[0]
+   else:return dict(error='Pilih tab Admin atau Player.')
    raw=secrets.token_hex(32)
    db.execute('insert into sessions values(?,?,?)',(digest(raw),uid,now+28800))
-   return dict(token=raw,admin=uid==0)
+   result=dict(token=raw,admin=uid==0)
+   if uid:result['_guest']=guest
+   return result
   row=db.execute('select uid from sessions where token=?',(token,)).fetchone()
   if not row:return dict(expired=True)
   uid=row[0]
@@ -60,14 +74,7 @@ def api(d,local,guest=''):
    if op!='ping':return dict(error='Khusus Admin')
    db.execute('update players set last=? where id=?',(now,uid))
    return dict(name=name)
-  if not local:return dict(expired=True)
-  if op=='create':
-   name=str(d.get('name','')).strip()
-   if not re.fullmatch(r'[\w .-]{1,24}',name) or name.lower()=='admin':return dict(error='Gunakan nama lain, maksimal 24 karakter.')
-   raw=secrets.token_hex(10).upper()
-   try:db.execute('insert into players(name,secret) values(?,?)',(name,digest(raw)))
-   except sqlite3.IntegrityError:return dict(error='Nama sudah digunakan.')
-   return dict(invite=raw)
+  if not (local or PUBLIC_ADMIN):return dict(expired=True)
   if op in ('ban','unban') and type(d.get('id'))==int:
    db.execute('update players set banned=?,last=0 where id=?',(int(op=='ban'),d['id']))
    if op=='unban':db.execute('delete from sessions where uid=? and uid>0',(d['id'],))
@@ -89,8 +96,7 @@ class Handler(BaseHTTPRequestHandler):
   return getattr(self.server,'owner',False) and self.client_address[0]=='127.0.0.1' and self.headers.get('Host','').split(':')[0] in ('localhost','127.0.0.1')
  def do_GET(self):
   if self.path.split('?')[0]!='/':return self.send_error(404)
-  hint=('<strong style="color:#ffcf66;margin:12px 0">kodenya adalah '+html.escape(ADMIN_CODE)+'</strong>') if self.is_owner_host() else ''
-  self.send_data((ROOT/'game.html').read_bytes().replace(b'<!--OWNER_HINT-->',hint.encode()),'text/html')
+  self.send_data((ROOT/'game.html').read_bytes(),'text/html')
  def do_POST(self):
   if self.path!='/api' or self.headers.get_content_type()!='application/json':return self.send_error(403)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host',''),'https://'+self.headers.get('Host','')):return self.send_error(403)
@@ -102,7 +108,10 @@ class Handler(BaseHTTPRequestHandler):
    cookies=SimpleCookie()
    try:cookies.load(self.headers.get('Cookie',''))
    except CookieError:cookies.clear()
-   result=api(data,self.is_owner_host(),cookies['hunter_guest'].value if 'hunter_guest' in cookies else '')
+   source=self.client_address[0]
+   if source=='127.0.0.1':
+    source=self.headers.get('X-Forwarded-For',source).split(',')[-1].strip()
+   result=api(data,self.is_owner_host(),cookies['hunter_guest'].value if 'hunter_guest' in cookies else '',digest(source))
    guest=result.pop('_guest',None)
   except ValueError:return self.send_error(400)
   self.send_data(json.dumps(result).encode(),'application/json',guest)

@@ -38,43 +38,43 @@ class AccessTest(unittest.TestCase):
 
         owner, public = serve(True), serve(False)
         code = server.ADMIN_CODE
-        self.assertIn(code, urlopen(owner).read().decode())
-        page = urlopen(public).read().decode()
-        self.assertNotIn(code, page)
-        self.assertNotIn('kodenya adalah', page)
-        self.assertIn('Portal Pelangi', page)
-        self.assertEqual(api(public, 'login', code=code)['error'], 'masukkan kode lagi!')
-        a = api(owner, 'login', code=code)['token']
-        self.assertTrue(api(public, 'ping', a)['expired'])
-        invite = api(owner, 'create', a, name='Laut')['invite']
-        b = api(public, 'login', code=invite)['token']
-        self.assertEqual(api(public, 'ping', b)['name'], 'Laut')
-        p = api(owner, 'ping', a)['players'][0]
-        self.assertTrue(p['online'])
-        self.assertIn('error', api(public, 'ban', b, id=p['id']))
-        api(owner, 'ban', a, id=p['id'])
-        self.assertTrue(api(public, 'ping', b)['banned'])
-        self.assertTrue(api(public, 'login', code=invite)['banned'])
-        api(owner, 'unban', a, id=p['id'])
-        self.assertIn('token', api(public, 'login', code=invite))
-
-        with patch.object(server, 'PLAY_PASSWORD', b'example-pass'):
+        for url in [owner, public]:
+            page = urlopen(url).read().decode()
+            self.assertNotIn(code, page)
+            self.assertIn('id="playerTab"', page)
+            self.assertIn('id="adminTab"', page)
+            self.assertIn('Portal Pelangi', page)
+        def admin(user='admin', password=code):
+            return api(public, 'login', role='admin', username=user, password=password)
+        with patch.object(server, 'PUBLIC_ADMIN', False):
+            self.assertIn('error', admin())
+        with patch.object(server, 'PUBLIC_ADMIN', True):
+            self.assertIn('error', admin('wrong'))
+            self.assertEqual(admin(password='wrong')['error'], 'masukkan kode lagi!')
+            a = admin()['token']
+            self.assertTrue(api(public, 'ping', a)['admin'])
             first = build_opener(HTTPCookieProcessor()).open
             second = build_opener(HTTPCookieProcessor()).open
-            def join(client):
-                return api(public, 'login', code='example-pass', opener=client)
-            self.assertIn('error', api(public, 'login', code='wrong-password'))
-            self.assertIn('error', api(public, 'login', code='example-pass', adminOnly=True))
-            guest = join(first)
+            def join(client, name):
+                return api(public, 'login', role='player', username=name, opener=client)
+            for name in ['Admin', 'ADMIN', ' ', '<bad>', 'a'*25]:
+                self.assertIn('error', join(first, name))
+            guest = join(first, 'Laut')
             self.assertFalse(guest['admin'])
             self.assertNotIn('_guest', guest)
-            name = api(public, 'ping', guest['token'])['name']
-            self.assertEqual(name, api(public, 'ping', join(first)['token'])['name'])
-            other = join(second)['token']
-            self.assertNotEqual(name, api(public, 'ping', other)['name'])
-            uid = next(x['id'] for x in api(owner, 'ping', a)['players'] if x['name'] == name)
-            api(owner, 'ban', a, id=uid)
-            self.assertTrue(join(first)['banned'])
-            self.assertIn('token', join(second))
-            api(owner, 'unban', a, id=uid)
-            self.assertIn('token', join(first))
+            self.assertIn('error', join(second, 'laut'))
+            self.assertEqual(api(public, 'ping', guest['token'])['name'], 'Laut')
+            self.assertIn('error', api(public, 'ban', guest['token'], id=1))
+            uid = api(public, 'ping', a)['players'][0]['id']
+            api(public, 'ban', a, id=uid)
+            self.assertTrue(join(first, 'Lain')['banned'])
+            self.assertTrue(join(second, 'Laut')['banned'])
+            self.assertTrue(api(public, 'ping', guest['token'])['banned'])
+            self.assertIn('token', join(second, 'Ombak'))
+            api(public, 'unban', a, id=uid)
+            self.assertIn('token', join(first, 'Laut'))
+            self.assertIn('error', api(public, 'login', code=code))
+            for _ in range(6):
+                admin(password='wrong')
+            self.assertIn('satu menit', admin()['error'])
+            self.assertIn('token', join(first, 'Laut'))

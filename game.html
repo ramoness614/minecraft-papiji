@@ -78,6 +78,15 @@ footer{bottom:9px;gap:3px}footer button{width:clamp(41px,13vw,55px);height:47px;
 #gate{border-color:#8ef5ea66;box-shadow:0 20px 90px #02071999}
 #gate input:focus{outline:2px solid #84fff0}
 #gateNote:empty{display:none}
+#gate .loginTabs{display:flex;gap:4px;padding:5px;background:#070e23;border-radius:13px;margin:18px 0}
+#gate .loginTabs button{background:transparent;color:#c1cade;margin:0;border:0;box-shadow:none;border-radius:9px;height:40px}
+#gate .loginTabs button[aria-selected=true]{color:#8cfff0;background:#18385a;box-shadow:inset 0 0 0 1px #41849b}
+#gate label{display:block;text-align:left;margin:14px 0 6px;font-size:13px;color:#dce8ff}
+#gate #loginGo{margin-top:20px}
+#gate input{user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#gate button:disabled{opacity:.6}
+#gate h2{margin:10px 0}
+#gate #passRow[hidden],#gateForm[hidden]{display:none}
 #gate h2{color:#ffcf66;font-size:24px;line-height:1.2}
 #gate input,#newName{background:#07172b;color:white;font:16px system-ui;padding:12px;border:1px solid #6081aa;border-radius:9px;width:100%;user-select:text;touch-action:auto}
 #gate button{background:#ffcf66;color:#101b35;width:100%;margin:12px 0 0}
@@ -151,27 +160,32 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 </style>
 <div id="hurt"></div><div id="alertHand" role="status"></div>
 <dialog id="gate"><div class="kicker">SEA MONSTER HUNTER</div><h2 id="gateTitle">Masuk ke permainan</h2>
-<form id="gateForm"><p>Masukkan password untuk bermain.</p><!--OWNER_HINT--><input id="access" type="password" required maxlength="36" autocomplete="off" placeholder="Password" aria-label="Password" autofocus><button>Masuk dan main</button></form>
+<form id="gateForm">
+<div role="tablist" class="loginTabs" aria-label="Jenis akun">
+<button type="button" id="adminTab" role="tab" aria-selected="false" tabindex="-1" aria-controls="loginFields">Admin</button>
+<button type="button" id="playerTab" role="tab" aria-selected="true" aria-controls="loginFields">Player</button>
+</div>
+<div role="tabpanel" id="loginFields" aria-labelledby="playerTab">
+<label for="loginName">Username</label>
+<input id="loginName" name="username" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Nama pemain" autofocus>
+<div id="passRow" hidden><label for="access">Password</label>
+<input id="access" type="password" autocomplete="current-password" disabled placeholder="Password Admin"></div>
+<button id="loginGo" type="submit">Lanjut main →</button>
+</div></form>
 <p id="gateNote" role="alert"></p><button id="other" hidden>Ganti akun</button></dialog>
 <section id="landing" style="z-index:10"><canvas id="poster" width="560" height="320"></canvas>
 <div id="intro"><div class="kicker">RIFT COAST  /  FPS  •  SERVER</div><h1>SEA<br>MONSTER<br><span>HUNTER</span></h1>
 <div id="options">
 <button id="vs"><b>01</b><span><strong>Vs Monster</strong><small>Taklukkan 17 monster satu per satu</small></span><em>→</em></button>
 <button id="explore"><b>02</b><span><strong>Jelajah</strong><small>Bangun dan jelajahi dunia dengan tenang</small></span><em>→</em></button>
-<button id="enterPrism"><b>03</b><span><strong>Portal Pelangi</strong><small>Alam Prisma · 15 monster dan Raja Spektrum</small></span><em>✦</em></button><button id="signout"><b>↩</b><span><strong id="identity">Keluar</strong><small>Ganti akun</small></span></button><button id="ownerEntry"><b>⚿</b><span><strong>Jadi Admin</strong><small id="ownerCaption">cari kode dulu buat membuka ini</small></span><em>→</em></button>
+<button id="enterPrism"><b>03</b><span><strong>Portal Pelangi</strong><small>Alam Prisma · 15 monster dan Raja Spektrum</small></span><em>✦</em></button><button id="signout"><b>↩</b><span><strong id="identity">Keluar</strong><small>Ganti akun</small></span></button><button id="ownerEntry"><b>⚿</b><span><strong>Panel Admin</strong><small id="ownerCaption">Kelola pemain</small></span><em>→</em></button>
 </div><button id="load">▣ &nbsp; Inventaris</button></div></section>
 <dialog id="adminBox" aria-labelledby="ownerTitle">
 <button id="ownerClose" aria-label="Tutup">✕</button><div class="kicker">SEA MONSTER HUNTER</div>
-<h2 id="ownerTitle">Jadi Admin</h2>
-<form id="unlockForm" autocomplete="off">
-<label for="ownerCode">Kode pemilik</label>
-<input id="ownerCode" type="password" autocomplete="off" spellcheck="false" maxlength="36" placeholder="Kode pribadi pemilik" required>
-<button class="gold">Buka kunci</button><p id="adminError" role="alert"></p>
-</form>
+<h2 id="ownerTitle">Panel Admin</h2>
 <div id="ownerPanel" hidden>
 <small id="ownerTip"></small>
-<h3>Kelola pemain</h3><form id="addPlayer"><input id="newName" maxlength="24" required placeholder="Nama pemain"><button class="gold">Buat kode pemain</button></form>
-<output id="invite"></output><div id="people"></div>
+<h3>Kelola pemain</h3><output id="invite"></output><div id="people"></div>
 <h3>Kekuatan Admin</h3><div id="ownerGrid">
 <button id="god">Kebal</button><button id="fly">Terbang</button>
 <button id="fast">Lari cepat</button><button id="freeze">Bekukan monster</button>
@@ -187,7 +201,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 
 <canvas id="view"></canvas>
 <header><div id="status"></div><div id="health"><span id="hpText"></span><div><b id="hpBar"></b></div><span id="shieldText"></span><div><b id="shieldBar"></b></div></div><small id="score"></small><div id="coords" style="font:11px monospace;margin-top:4px"></div></header>
-<nav><button id="adminNav" title="Jadi Admin (P)">Admin</button><button id="quick" title="Tas (T)" aria-keyshortcuts="T">Tas</button><button id="journal" title="Jurnal monster (J)">Jurnal</button><button id="back" title="Menu utama">⌂</button><button id="touch">Sentuh</button><button id="help">?</button></nav>
+<nav><button id="adminNav" title="Panel Admin (P)">Admin</button><button id="quick" title="Tas (T)" aria-keyshortcuts="T">Tas</button><button id="journal" title="Jurnal monster (J)">Jurnal</button><button id="back" title="Menu utama">⌂</button><button id="touch">Sentuh</button><button id="help">?</button></nav>
 <div id="parry"></div><div id="riftUI"><button id="gateJump">Portal · G</button><button id="blocks">Blok · B</button></div><div id="aim">+</div><div id="info"></div><div id="notice" role="status"></div>
 <div id="tips">WASD · Spasi lompat · Klik layar untuk pakai mouse · Esc lepas</div>
 <div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
@@ -1427,10 +1441,10 @@ const owner=$('adminBox'),admin={god:false,fly:false,fast:false,freeze:false};
 let unlocked=false,attempt=0;
 const labelsAdmin={god:'Kebal',fly:'Terbang',fast:'Lari cepat',freeze:'Bekukan monster'};
 function renderOwner(){
- $('ownerTitle').textContent=unlocked?'Panel Admin':'Jadi Admin';
- $('ownerCaption').textContent=unlocked?'Panel terbuka untuk sesi ini':'cari kode dulu buat membuka ini';
+ $('ownerTitle').textContent=unlocked?'Panel Admin':'Panel Admin';
+ $('ownerCaption').textContent=unlocked?'Panel terbuka untuk sesi ini':'Kelola pemain';
  $('adminNav').textContent=unlocked?'Admin ✓':'Admin';
- $('unlockForm').hidden=unlocked;$('ownerPanel').hidden=!unlocked;
+ $('adminNav').hidden=$('ownerEntry').hidden=!unlocked;$('ownerPanel').hidden=!unlocked;
  $('ownerTip').textContent=playing?'Tutup panel untuk melanjutkan permainan.':'Pilih kekuatan, lalu masuk ke Vs Monster atau Jelajah.';
  for(const id in admin){
  $(id).textContent=labelsAdmin[id]+(admin[id]?' ✓':'');
@@ -1441,16 +1455,16 @@ function renderOwner(){
  $('vanish').disabled=!playing||mode==='explore'||!!pending||!spirits.some(e=>e.hp>0)
 }
 function openOwner(){
- release();renderOwner();$('adminError').textContent='';$('ownerCode').value='';owner.showModal();
- if(!unlocked)$('ownerCode').focus()
+ if(!unlocked)return;
+ release();renderOwner();owner.showModal()
 }
 function lockOwner(){
  attempt++;unlocked=false;for(const id in admin)admin[id]=false;
- $('ownerCode').value='';renderOwner();owner.close()
+ renderOwner();owner.close()
 }
 $('adminNav').onclick=$('ownerEntry').onclick=openOwner;
 $('ownerClose').onclick=()=>owner.close();
-owner.onclose=()=>{attempt++;$('ownerCode').value='';release()};
+owner.onclose=()=>{attempt++;release()};
 $('relock').onclick=lockOwner;
 const gate=$('gate');
 let token='',connected=false,revision=0,listing='',checking=false;
@@ -1464,10 +1478,10 @@ async function api(op,extra={}){
 function block(ban=false,msg=''){
  revision++;connected=false;token='';release();playing=false;
  for(const x of [bag,menu,$('book'),end,owner])if(x.open)x.close();
- lockOwner();home();listing='';$('people').replaceChildren();$('invite').textContent='';$('newName').value='';
+ lockOwner();home();listing='';$('people').replaceChildren();$('invite').textContent='';
  $('gateTitle').textContent=ban?'KAMU DIBANNED OLEH ADMIN':'Masuk ke permainan';
  $('gateForm').hidden=ban;$('other').hidden=!ban;$('gateNote').textContent=msg;
- if(!gate.open)gate.showModal()
+ if(!gate.open)gate.showModal();selectRole('player')
 }
 gate.oncancel=e=>e.preventDefault();
 $('other').onclick=()=>block();
@@ -1491,8 +1505,8 @@ function showPlayers(rows){
  }
 }
 async function ping(){
- if(!token||checking)return;
- checking=true;let rev=revision;
+ if(!token||checking===revision)return;
+ let rev=revision;checking=rev;
  try{
  let r=await api('ping');if(rev!==revision)return;
  if(r.banned)return block(true);
@@ -1501,28 +1515,51 @@ async function ping(){
  if(!connected){connected=true;gate.close();renderOwner();$('identity').textContent=(r.name||'Admin')+' · Keluar'}
  if(r.players)showPlayers(r.players)
  }catch{if(rev===revision)block(false,'Server terputus. Masuk kembali saat server aktif.')}
- finally{checking=false}
+ finally{if(checking===rev)checking=false}
 }
-async function login(code,fromPanel){
+let role='player';
+function selectRole(next){
+ role=next;
+ const isAdmin=role==='admin';
+ for(const key of ['admin','player']){
+  const tab=$(key+'Tab');
+  tab.setAttribute('aria-selected',String(role===key));tab.tabIndex=role===key?0:-1;
+ }
+ $('loginFields').setAttribute('aria-labelledby',role+'Tab');
+ $('passRow').hidden=!isAdmin;
+ $('access').disabled=!isAdmin;$('access').required=isAdmin;$('access').value='';
+ $('loginName').value='';$('loginName').placeholder=isAdmin?'Username Admin':'Nama pemain';
+ $('loginName').autocomplete=isAdmin?'username':'off';
+ $('loginGo').textContent=isAdmin?'Masuk sebagai Admin':'Lanjut main →';
+ $('gateNote').textContent='';
+}
+for(const key of ['admin','player']){
+ const button=$(key+'Tab');
+ button.onclick=()=>{selectRole(key);$('loginName').focus()};
+ button.onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+   e.preventDefault();selectRole(e.key==='Home'?'admin':e.key==='End'?'player':role==='player'?'admin':'player');$(role+'Tab').focus()
+  }
+ }
+}
+$('gateForm').onsubmit=async e=>{
+ e.preventDefault();
+ if($('loginGo').disabled)return;
  let rev=++revision;
+ const data={role,username:$('loginName').value.trim()};
+ if(role==='admin')data.password=$('access').value;
+ $('access').value='';$('gateNote').textContent='';
+ const actions=[$('loginGo'),$('adminTab'),$('playerTab')];
+ actions.forEach(b=>b.disabled=true);
  try{
- let r=await api('login',{code,adminOnly:fromPanel});if(rev!==revision)return;
- if(r.banned&&!fromPanel)return block(true);
- if(!r.token||fromPanel&&!r.admin){$(fromPanel?'adminError':'gateNote').textContent='masukkan kode lagi!';$(fromPanel?'ownerCode':'access').focus();return}
- if(token)api('logout').catch(()=>{});
- token=r.token;connected=false;await ping()
- }catch{if(rev===revision)block(false,'Server tidak terhubung. Jalankan server.py dan buka alamat server.')}
-}
-$('gateForm').onsubmit=e=>{e.preventDefault();login($('access').value,false);$('access').value=''};
-$('unlockForm').onsubmit=e=>{e.preventDefault();login($('ownerCode').value,true);$('ownerCode').value=''};
-$('addPlayer').onsubmit=async e=>{
- e.preventDefault();let name=$('newName').value.trim(),rev=revision;
- try{let r=await api('create',{name});if(rev!==revision)return;
- $('invite').textContent=r.invite?name+' · '+r.invite+' — Salin kode ini sekarang.':r.error||'Sesi berakhir';
- if(r.invite){$('newName').value='';ping()}
- }catch{$('invite').textContent='Tidak terhubung'}
+  const r=await api('login',data);if(rev!==revision)return;
+  if(r.banned)return block(true);
+  if(!r.token){$('gateNote').textContent=r.error||'Masuk gagal.';$(role==='admin'?'access':'loginName').focus();return}
+  token=r.token;connected=false;await ping()
+ }catch{if(rev===revision)block(false,'Server belum terhubung. Silakan coba lagi.')}
+ finally{actions.forEach(b=>b.disabled=false)}
 };
-gate.showModal();setInterval(ping,2000);document.onvisibilitychange=()=>{if(!document.hidden)ping()};
+selectRole('player');gate.showModal();setInterval(ping,2000);document.onvisibilitychange=()=>{if(!document.hidden)ping()};
 for(const id in admin)$(id).onclick=()=>{
  if(!unlocked||!owner.open)return;
  admin[id]=!admin[id];
