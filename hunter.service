@@ -1,0 +1,18 @@
+[Unit]
+Description=Sea Monster Hunter
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/minecraft-papiji
+ExecStart=/usr/bin/python3 /opt/minecraft-papiji/server.py
+DynamicUser=yes
+StateDirectory=sea-monster-hunter
+Environment=HUNTER_DB=/var/lib/sea-monster-hunter/players.sqlite
+EnvironmentFile=-/etc/sea-monster-hunter.env
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
