@@ -48,11 +48,17 @@ class AccessTest(unittest.TestCase):
             return api(public, 'login', role='admin', username=user, password=password)
         with patch.object(server, 'PUBLIC_ADMIN', False):
             self.assertIn('error', admin())
-        with patch.object(server, 'PUBLIC_ADMIN', True):
+        panel=str(1000+secrets.randbelow(9000))
+        with patch.object(server, 'PUBLIC_ADMIN', True), patch.object(server,'PANEL_CODE',panel):
             self.assertIn('error', admin('wrong'))
             self.assertEqual(admin(password='wrong')['error'], 'masukkan kode lagi!')
             a = admin()['token']
             self.assertTrue(api(public, 'ping', a)['admin'])
+            self.assertEqual(api(public, 'ping', a)['panelHint'],'Kodenya adalah '+panel)
+            for wrong in ('',panel+'0',' '+panel,int(panel)):
+                self.assertFalse(api(public, 'panel', a, code=wrong)['granted'])
+            self.assertTrue(api(public, 'panel', a, code=panel)['granted'])
+            self.assertTrue(api(public, 'panel', code=panel)['expired'])
             first = build_opener(HTTPCookieProcessor()).open
             second = build_opener(HTTPCookieProcessor()).open
             def join(client, name):
@@ -61,6 +67,8 @@ class AccessTest(unittest.TestCase):
                 self.assertIn('error', join(first, name))
             guest = join(first, 'Laut')
             self.assertFalse(guest['admin'])
+            self.assertNotIn('panelHint',api(public,'ping',guest['token']))
+            self.assertIn('error',api(public,'panel',guest['token'],code=panel))
             self.assertNotIn('_guest', guest)
             self.assertIn('error', join(second, 'laut'))
             self.assertEqual(api(public, 'ping', guest['token'])['name'], 'Laut')

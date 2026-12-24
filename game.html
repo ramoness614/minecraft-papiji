@@ -221,6 +221,12 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <dialog id="adminBox" aria-labelledby="ownerTitle">
 <button id="ownerClose" aria-label="Tutup">✕</button><div class="kicker">SEA MONSTER HUNTER</div>
 <h2 id="ownerTitle">Panel Admin</h2>
+<form id="panelForm" hidden>
+<label for="panelCode">Masukkan kode panel Admin</label>
+<input id="panelCode" type="password" inputmode="numeric" autocomplete="off" aria-describedby="panelHint">
+<p id="panelHint"></p>
+<button class="gold" id="panelGo" type="submit">Buka panel</button>
+</form>
 <div id="ownerPanel" hidden>
 <small id="ownerTip"></small>
 <h3>Kelola pemain</h3><button id="togglePvp">Aktifkan PvP</button><p>Buka Teman untuk memanggil atau menyusul pemain.</p><output id="invite"></output><div id="people"></div>
@@ -1520,13 +1526,14 @@ $('retry').onclick=()=>{end.close();begin(mode)};
 $('exit').onclick=()=>{end.close();send('area',{area:''})};
 end.oncancel=e=>e.preventDefault();
 const owner=$('adminBox'),admin={god:false,fly:false,fast:false,freeze:false};
-let unlocked=false,attempt=0;
+let unlocked=false,attempt=0,panelOpen=false;
 const labelsAdmin={god:'Kebal',fly:'Terbang',fast:'Lari cepat',freeze:'Bekukan monster'};
 function renderOwner(){
- $('ownerTitle').textContent=unlocked?'Panel Admin':'Panel Admin';
- $('ownerCaption').textContent=unlocked?'Panel terbuka untuk sesi ini':'Kelola pemain';
+ $('ownerTitle').textContent='Panel Admin';
+ $('ownerCaption').textContent='Masukkan kode untuk mengelola pemain';
  $('adminNav').textContent=unlocked?'Admin ✓':'Admin';
- $('adminNav').hidden=$('ownerEntry').hidden=!unlocked;$('ownerPanel').hidden=!unlocked;
+ $('adminNav').hidden=$('ownerEntry').hidden=!unlocked;$('ownerPanel').hidden=!unlocked||!panelOpen;
+ $('panelForm').hidden=!unlocked||panelOpen;
  $('ownerTip').textContent=playing?'Tutup panel untuk melanjutkan permainan.':'Pilih kekuatan, lalu masuk ke Vs Monster atau Jelajah.';
  for(const id in admin){
  $(id).textContent=labelsAdmin[id]+(admin[id]?' ✓':'');
@@ -1537,16 +1544,33 @@ function renderOwner(){
  $('vanish').disabled=!playing||!spirits.some(e=>e.hp>0)
 }
 function openOwner(){
- if(!unlocked)return;
- release();renderOwner();owner.showModal()
+ if(!unlocked||owner.open)return;
+ release();attempt++;panelOpen=false;
+ $('panelCode').value='';$('panelGo').disabled=false;
+ renderOwner();owner.showModal();$('panelCode').focus()
 }
+$('panelForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!unlocked||!owner.open||panelOpen||$('panelGo').disabled)return;
+ const id=attempt,input=$('panelCode'),code=input.value;
+ input.value='';$('panelGo').disabled=true;
+ try{
+  const r=await api('panel',{code});
+  if(id!==attempt||!owner.open||!unlocked)return;
+  if(r.expired)return block(false,'Sesi berakhir. Masuk kembali.');
+  if(!r.granted){window.alert('Kode salah! Coba lagi');input.focus();return}
+  panelOpen=true;renderOwner();$('ownerClose').focus()
+ }catch{
+  if(id===attempt&&owner.open){window.alert('Koneksi terputus. Coba lagi.');input.focus()}
+ }finally{if(id===attempt)$('panelGo').disabled=false}
+};
 function lockOwner(){
- attempt++;unlocked=false;for(const id in admin)admin[id]=false;
+ attempt++;unlocked=false;panelOpen=false;$('panelHint').textContent='';for(const id in admin)admin[id]=false;
  renderOwner();owner.close()
 }
 $('adminNav').onclick=$('ownerEntry').onclick=openOwner;
 $('ownerClose').onclick=()=>owner.close();
-owner.onclose=()=>{attempt++;release()};
+owner.onclose=()=>{attempt++;panelOpen=false;$('panelCode').value='';renderOwner();release()};
 $('relock').onclick=lockOwner;
 const gate=$('gate');
 let token='',connected=false,revision=0,listing='',checking=false;
@@ -1617,6 +1641,7 @@ async function ping(){
  if(r.banned)return block(true);
  if(r.expired||r.error)return block(false,'Sesi berakhir. Masuk kembali.');
  unlocked=!!r.admin;
+ $('panelHint').textContent=r.panelHint||'';
  if(!connected){connected=true;if(unlocked)admin.god=true;renderOwner();joinWorld();$('identity').textContent=(r.name||'Admin')+' · Keluar'}
  if(r.players)showPlayers(r.players)
  }catch{if(rev===revision&&(!connected||Date.now()-lastPacket>30000))block(false,'Server terputus. Masuk kembali saat server aktif.')}
@@ -1666,7 +1691,7 @@ $('gateForm').onsubmit=async e=>{
 };
 selectRole('player');gate.showModal();setInterval(ping,2000);document.onvisibilitychange=()=>{if(!document.hidden)ping()};
 for(const id in admin)$(id).onclick=()=>{
- if(!unlocked||!owner.open)return;
+ if(!unlocked||!panelOpen||!owner.open)return;
  admin[id]=!admin[id];
  if(admin.god||admin.freeze)releaseHand();moveOnline();
  if(id==='fly')vy=0;
@@ -1674,7 +1699,7 @@ for(const id in admin)$(id).onclick=()=>{
 };
 function command(id,run){
  $(id).onclick=()=>{
- if(!unlocked||!owner.open||$(id).disabled)return;
+ if(!unlocked||!panelOpen||!owner.open||$(id).disabled)return;
  run();owner.close();dirty=true
  }
 }

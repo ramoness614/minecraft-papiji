@@ -6,6 +6,7 @@ import hashlib,hmac,json,secrets,sqlite3,time,re,os,threading
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.environ.get('HUNTER_DB',ROOT/'players.sqlite'))
 ADMIN_CODE=os.environ.get('HUNTER_ADMIN_CODE','')
+PANEL_CODE=os.environ.get('HUNTER_PANEL_CODE','')
 PUBLIC_ADMIN=os.environ.get('HUNTER_PUBLIC_ADMIN')=='1'
 PUBLIC_HOST=os.environ.get('HUNTER_BIND','127.0.0.1')
 def code_bytes(data):
@@ -91,10 +92,12 @@ def transact(d,local,guest,source,active):
    db.execute('update players set last=? where id=?',(now,uid))
    return dict(name=name)
   if not (local or PUBLIC_ADMIN):return dict(expired=True)
+  if op=='panel':
+   return dict(granted=bool(PANEL_CODE) and d.get('code')==PANEL_CODE)
   if op in ('ban','unban') and type(d.get('id'))==int:
    db.execute('update players set banned=?,last=0 where id=?',(int(op=='ban'),d['id']))
    if op=='unban':db.execute('delete from sessions where uid=? and uid>0',(d['id'],))
-  result=dict(admin=True)
+  result=dict(admin=True,panelHint='Kodenya adalah '+PANEL_CODE if PANEL_CODE else 'Kode panel belum diatur di server.')
   if op=='delete':
    target=d.get('id')
    if type(target)!=int or not 0<target<2**63:return dict(error='ID pemain tidak valid.')
