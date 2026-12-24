@@ -57,6 +57,42 @@ class LiveTest(unittest.TestCase):
         self.now+=2
         self.w.handle(p,dict(op=op,epoch=p.epoch,**kw),self.now)
 
+    def test_daily_exploration(self):
+        from multiplayer import DUNGEONS, daily_tools, loot_day
+        boundary=21000*86400-8*3600
+        with patch('multiplayer.time.time',return_value=boundary-1):
+            self.assertEqual(loot_day(),20999)
+        with patch('multiplayer.time.time',return_value=boundary):
+            self.team()
+            for area in DUNGEONS:
+                self.act(self.a,'area',area=area,roaming=True)
+                self.act(self.b,'area',area=area)
+                self.assertFalse(self.w.snapshot(self.a)['mobs'])
+                self.assertEqual(len(self.w.snapshot(self.b)['mobs']),5)
+                self.w.step(self.now)
+                self.assertTrue(all(m[5]==self.b.id for m in self.w.mobs[area].values()))
+                today=list(daily_tools(area,21000))
+                self.assertEqual(len(set(k for k,x,z in today)),3)
+                for k,x,z in today:
+                    for _ in range(2):
+                        self.act(self.a,'move',pos=[x,9,z])
+                    self.assertEqual(self.a.finds[area,k],(21000,1))
+                self.assertFalse(self.b.finds)
+                self.assertEqual(self.w.snapshot(self.a)['events'][-1]['remaining'],[])
+                self.act(self.a,'area',area='explore')
+                self.assertFalse(self.a.roaming)
+            restored=World(self.w.path)
+            user=Player(self.a.uid,'Laut')
+            restored.join(user)
+            self.assertEqual(len(user.finds),57)
+            restored.travel(user,'forest',roaming=True)
+            self.assertEqual(restored.snapshot(user)['events'][-1]['remaining'],[])
+        with patch('multiplayer.time.time',return_value=boundary+86400):
+            new=restored.snapshot(user)['events'][-1]['remaining']
+            self.assertEqual(len(new),3)
+            self.assertFalse(any(('forest',k) in user.finds for k,x,z in new))
+            self.assertEqual(len(user.finds),57)
+
     def test_shared_portal_blocks(self):
         from multiplayer import DUNGEONS
         self.team()

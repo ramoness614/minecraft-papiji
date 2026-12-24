@@ -37,33 +37,33 @@ unset panel
 fi
 step=2
 echo "[2/5] Memeriksa paket dan mencadangkan data"
-base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/de28eb820d1c0e27d6fd9ef092c19d37a5a6ffc6
+base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/c74d1a38a971db16a0757847972cc8b16c01aae7
 (
  cd "$backup/new"
  for f in "${files[@]}"; do
   curl -fSsL --retry 2 --max-time 45 "$base/$f" -o "$f"
  done
  sha256sum -c <<'CHECK'
-7705c725a10a7b191fccf83bf7617d873271ccfa1c774a00973d21f113167f3b  game.html
-095ce6297518bf625fcbd2cfba71f5bf4ec9ae61aa9f0bea1d6f27accf3f157f  server.py
-5b76886af21e12969284e8b045f62bb66cbd319c8d925823151eb75d5df9ed13  multiplayer.py
-378f7a4f6b79d935d819e4f4811103cd61e103dca22adbb4ef6b4873cf2868df  test_multi.py
+ac49e790a515f1e940c73a27c323ed1c2aad613b18db1f757179b3660282a6da  game.html
+4b47da0ded2e7b3876ea9464d3b59d5e7e9c8f70c9c805ddcb0eccaca09c5e7f  server.py
+2565b7284c15522951cb497a550e8f0853ab0d6783f65395cbc9039ff3a12a06  multiplayer.py
+a70f5b1555984c94a51e70e551083fe9172ad5ca661d6513f6b1057efa81e92b  test_multi.py
 1bfa2cbeebffc398bb06610d474b88d2391bf5b533d6aa11709a029e12b09bb2  test_server.py
 CHECK
 )
 dc exec -T game python -c 'import server,sqlite3,tempfile,sys,shutil; tmp=tempfile.TemporaryDirectory(dir="/data"); path=server.Path(tmp.name)/"copy.sqlite"; db=sqlite3.connect(path); sqlite3.connect(server.DB).backup(db); db.close(); shutil.copyfileobj(path.open("rb"),sys.stdout.buffer)' > "$backup/players.sqlite"
 test -s "$backup/players.sqlite"
 step=3
-echo "[3/5] Menyiapkan versi baru dan menguji koleksi blok"
+echo "[3/5] Menyiapkan versi baru dan menguji alat harian"
 key=$(basename "$backup" | tr '[:upper:]' '[:lower:]')
 base="local-hunter:$key-old"
 next="local-hunter:$key-new"
 docker tag "$old" "$base"
 printf 'FROM %s\nCOPY --chown=10001:10001 game.html server.py multiplayer.py test_multi.py test_server.py /game/\n' "$base" > "$backup/new/Dockerfile"
 docker build --pull=false --network=none -t "$next" "$backup/new"
-docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
+docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
 step=4
-echo "[4/5] Mengaktifkan koleksi blok"
+echo "[4/5] Mengaktifkan alat harian"
 restore(){
  result=$?
  trap - ERR EXIT
@@ -91,9 +91,9 @@ done
 test "$ok" = 1
 dc exec -T game python -c 'import server; from websockets.sync.client import connect; assert server.ADMIN_CODE and server.PUBLIC_ADMIN and server.PANEL_CODE; ws=connect("ws://127.0.0.1:8765/live",origin="http://127.0.0.1:8765",open_timeout=5,close_timeout=1); assert ws.ping().wait(4); ws.close()'
 trap - EXIT ERR
-echo 'BLOK PORTAL SIAP'
+echo 'JELAJAH SIAP'
 if curl -fsS --max-time 8 --resolve minecraft14.cloud:443:127.0.0.1 https://minecraft14.cloud/ -o "$backup/https" && cmp -s "$backup/new/game.html" "$backup/https";then
- echo 'HTTPS OK - Blok 19 portal aktif'
+ echo 'HTTPS OK - Jelajah dan alat harian aktif'
 else
  echo 'Halaman HTTPS belum terverifikasi. Kirim foto pesan ini jika login gagal.'
 fi

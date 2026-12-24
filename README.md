@@ -4,7 +4,11 @@ Satu server Python melayani halaman game, login dan WebSocket /live melalui Cadd
 
 ## Portal dunia
 
-Tekan G atau ketuk Portal untuk menuju salah satu dari 18 dunia. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Tekan P atau ketuk Pulang untuk langsung kembali ke titik awal Jelajah dari semua dunia portal, termasuk Alam Prisma. Progres tim tetap tersimpan.
+Tekan G atau ketuk Portal untuk memilih antara Jelajah dan Bertarung di 19 portal. Dalam Jelajah, pemain tetap bertemu dan berbagi bangunan, tanpa serangan monster atau PvP. Masuk lewat gerbang fisik memulai mode Bertarung.
+
+Setiap portal menyediakan tiga alat bertema per hari. Ikuti panah dan jarak di layar, lalu dekati cahaya emas untuk mengambilnya otomatis. Buka T → Alat portal dan pilih alat untuk memakainya. Alat portal menggunakan fungsi dan ketahanan alat dasarnya. Setiap pukul 00.00 WITA, tiga jenis alat dan lokasinya berganti. Koleksi disimpan per akun di SQLite. Jenis yang kembali pada hari lain menambah jumlah koleksi. Tekan P untuk pulang.
+
+Pulau utama memiliki 18 gerbang dunia dan satu gerbang Pelangi. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Tekan P atau ketuk Pulang untuk langsung kembali ke titik awal Jelajah dari semua dunia portal, termasuk Alam Prisma. Progres tim tetap tersimpan.
 
 Stormlands berada sebelum Kosmik dan dijaga Naga Halilintar. Tundra berada setelah Malaikat dan dijaga Raja Aurora.
 
