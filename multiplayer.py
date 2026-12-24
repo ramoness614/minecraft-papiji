@@ -13,6 +13,8 @@ from websockets.server import ServerProtocol
 # Append new keys to preserve existing boss HP. Display order lives in the client.
 REALMS = ('forest', 'river', 'desert', 'wild', 'snow', 'volcano', 'abyss', 'ancient', 'cosmos', 'sakura', 'temple', 'angel', 'hell', 'eclipse', 'magic', 'alien', 'stormlands', 'tundra')
 DUNGEONS = ('prism',) + REALMS
+# 0 removes a block, 11 is simulated water. Each realm adds four solid blocks.
+BUILDABLE = frozenset(range(11)) | frozenset(range(12,24+4*len(REALMS)))
 AREAS = ('explore', 'vs') + DUNGEONS
 ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16)
 DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1)
@@ -227,7 +229,7 @@ class World:
             if not isinstance(row,list) or len(row)!=4 or not all(type(v)==int for v in row):
                 return
             x,y,z,t=row
-            if not (abs(x)<10000020 and abs(z)<10000020 and 6<=y<32 and t in (0,1,2,3,4,5,6,*range(12,24)) and math.dist(p.pos,[x,y,z])<=17):
+            if not (abs(x)<10000020 and abs(z)<10000020 and 6<=y<32 and t in BUILDABLE and math.dist(p.pos,[x,y,z])<=17):
                 return
             if t and a=='explore' and x==0 and -9<=z<=0 and y in range(9,13):
                 p.note('Jaga jalan menuju portal tetap terbuka.')

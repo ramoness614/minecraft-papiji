@@ -57,6 +57,28 @@ class LiveTest(unittest.TestCase):
         self.now+=2
         self.w.handle(p,dict(op=op,epoch=p.epoch,**kw),self.now)
 
+    def test_shared_portal_blocks(self):
+        from multiplayer import DUNGEONS
+        self.team()
+        tiles=[*range(1,11),*range(12,96)]
+        rows=[[i%10-5,12,i//10-5,t] for i,t in enumerate(tiles)]
+        expected={f'{x},{y},{z}':t for x,y,z,t in rows}
+        for area in DUNGEONS:
+            for p in (self.a,self.b):
+                self.act(p,'area',area=area)
+                self.assertEqual(p.area,area)
+            self.b.events.clear()
+            for i in range(0,len(rows),25):
+                self.act(self.a,'edit',rows=rows[i:i+25])
+            received={k:v for e in self.b.events for k,v in e.get('edit',{}).items()}
+            self.assertEqual(received,expected)
+            for invalid in (11,96,-1):
+                self.act(self.a,'edit',rows=[[2,12,2,invalid]])
+            self.assertEqual(self.w.blocks[area],expected)
+        restored=World(self.w.path)
+        for area in DUNGEONS:
+            self.assertEqual(restored.blocks[area],expected)
+
     def test_block_chat_and_roles(self):
         self.team()
         a,b,c=self.a,self.b,self.admin
