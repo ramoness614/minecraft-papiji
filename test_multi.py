@@ -212,3 +212,37 @@ class LiveTest(unittest.TestCase):
                 self.assertLess(abs(self.a.pos[0]),6)
                 self.assertLess(abs(self.a.pos[2]),6)
                 self.assertEqual(self.b.area,'explore')
+
+    def test_portal_reentry(self):
+        from multiplayer import DUNGEONS
+        self.team()
+        for area in DUNGEONS:
+            with self.subTest(area=area):
+                self.act(self.a,'area',area=area)
+                self.act(self.a,'move',pos=self.a.pos,weapon=1)
+                self.act(self.a,'edit',rows=[[1,12,2,3]])
+                for run in range(2):
+                    self.assertEqual(self.w.snapshot(self.a)['slain'],0)
+                    for k in range(15):
+                        self.assertIn(k,self.w.mobs[area])
+                        self.act(self.a,'hit',targets=[k])
+                        self.now+=2
+                        self.w.step(self.now)
+                    hp=self.w.mobs[area][15][4]
+                    self.act(self.a,'hit',targets=[15])
+                    self.act(self.b,'area',area=area)
+                    self.assertEqual(self.w.mobs[area][15][4],hp-100)
+                    for _ in range(hp//100-1):
+                        self.act(self.a,'hit',targets=[15])
+                    self.assertEqual(self.w.snapshot(self.b)['slain'],65535)
+                    self.act(self.a,'area',area=area)
+                    self.assertFalse(self.w.mobs[area])
+                    self.act(self.a,'area',area='explore')
+                    self.act(self.a,'area',area=area)
+                    self.assertEqual(len(self.w.mobs[area]),5)
+                    self.assertEqual(self.w.snapshot(self.b)['slain'],0)
+                    self.assertEqual(self.w.blocks[area]['1,12,2'],3)
+                    self.act(self.b,'area',area='explore')
+        restored=World(self.w.path)
+        for area in DUNGEONS:
+            self.assertEqual(len(restored.mobs[area]),5)

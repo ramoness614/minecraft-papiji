@@ -116,6 +116,14 @@ class World:
         if a=='vs' and self.killed(a)==17:
             p.note('Semua monster Vs Monster sudah dikalahkan!')
             a,friend='explore',None
+        # Only a new arrival can restart a completed fight. Keep terrain and active waves.
+        replay=a in DUNGEONS and p.area!=a and self.killed(a)==16
+        if replay:
+            with sqlite3.connect(self.path) as db:
+                db.execute('DELETE FROM campaign WHERE area=?',(a,))
+            self.state[a].clear()
+            self.respawn[a]=0
+            self.wave(a)
         p.epoch+=1
         p.area=a
         if not a:
@@ -135,6 +143,11 @@ class World:
         if a=='explore' and not friend and p.pos[2]<0:
             view=math.atan2(.5-p.pos[0],p.pos[2]-.5)
         p.events.append(dict(area=a,pos=p.pos,view=view,epoch=p.epoch,blocks=self.blocks[a].copy()))
+
+        if replay:
+            for q in self.players.values():
+                if q.area==a:
+                    q.note('Pertarungan dimulai lagi! Gelombang 1 dari 3.')
 
     def killed(self,a):
         return sum(v==0 for v in self.state[a].values())
@@ -296,7 +309,7 @@ class World:
             elif a in DUNGEONS and self.killed(a)==16:
                 for q in self.players.values():
                     if q.area==a:
-                        q.note('Raja Spektrum dikalahkan! Bebas menjelajah.' if a=='prism' else 'Boss dikalahkan! Dunia ini bebas dijelajahi.')
+                        q.note('Boss dikalahkan! Tekan P lalu masuk lagi untuk mengulang.')
             elif a!='explore':
                 self.respawn[a]=now+1.2
 
