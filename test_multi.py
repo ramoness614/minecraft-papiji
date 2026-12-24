@@ -57,6 +57,26 @@ class LiveTest(unittest.TestCase):
         self.now+=2
         self.w.handle(p,dict(op=op,epoch=p.epoch,**kw),self.now)
 
+    def test_rainbow_armor(self):
+        self.team()
+        a,b=self.a,self.b
+        self.act(self.admin,'pvp',on=True)
+        self.act(a,'move',pos=a.pos,weapon=1,yaw=0)
+        for mask in range(16):
+            b.hp=100
+            self.act(b,'move',pos=b.pos,armorMask=mask)
+            row=next(row for row in self.w.snapshot(a)['players'] if row[0]==b.id)
+            self.assertEqual(row[-1],mask)
+            self.act(a,'duel',id=b.id)
+            damage=[65,56,48,40,32][bin(mask).count('1')]
+            self.assertEqual(b.hp,100-damage)
+        for legacy,expected in [(True,15),(False,0)]:
+            self.act(b,'move',pos=b.pos,armor=legacy)
+            self.assertEqual(b.armor_mask,expected)
+        for bad in (16,-1,False,'15'):
+            self.act(b,'move',pos=b.pos,armorMask=bad)
+            self.assertEqual(b.armor_mask,0)
+
     def test_daily_exploration(self):
         from multiplayer import DUNGEONS, daily_tools, loot_day
         boundary=21000*86400-8*3600

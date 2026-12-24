@@ -199,6 +199,42 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 #destinations small,#destinations span{display:block;color:#eef4ff;font-size:12px;line-height:1.6}
 #destinations button:hover{box-shadow:inset 0 0 0 2px white}
 @media(max-width:520px){#destinations{grid-template-columns:1fr 1fr}#destinations button{padding:8px}#destinations strong{font-size:14px}}
+#bag,#bag *{box-sizing:border-box}
+#armorParts button,#character #armor{margin:0}
+#outfit>section{min-width:0}
+#bag{width:min(1010px,96vw);background:linear-gradient(125deg,#102139,#091326 60%);border-radius:20px}
+#bag .line:first-child{background:#101e34;margin:-5px 0 12px;border-radius:8px}
+#outfit{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px}
+#character{padding:12px;background:#09142a;border:1px solid #2c4864;border-radius:15px;text-align:center;align-self:start}
+#playerName{color:#f6fcff;overflow-wrap:anywhere;font-size:17px}
+#avatar{display:block;position:static;width:100%;height:clamp(160px,32dvh,280px);object-fit:contain;cursor:default;background:radial-gradient(ellipse at center,#21547466,transparent 72%)}
+#armorParts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+#armorParts button{font-size:11px;padding:4px 0 7px;min-width:0;height:auto;background:#131e30;color:#9aabc0;border:1px dashed #455974;border-radius:9px}
+#armorParts button.active{color:#a8fff1;border:1px solid #4bdccd;background:#113244}
+#armorParts canvas{position:static;display:block;width:100%;height:39px;object-fit:contain;cursor:pointer}
+#armorParts button:not(.active) canvas{filter:grayscale(1);opacity:.42}
+#character #armor{width:100%;height:38px;background:#97f3cf;color:#0d2631;font-size:13px}
+#character #armor.active{color:white;background:linear-gradient(#142139,#142139) padding-box,linear-gradient(110deg,#f76785,#ffe565,#58ff98,#4adfff,#f779ff) border-box}
+#armorInfo{display:block;margin-top:9px;color:#b4cede;line-height:1.5;overflow-wrap:anywhere}
+#bag #slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#bag .slot{margin:0;min-width:0;height:auto;min-height:44px;padding:6px;overflow-wrap:anywhere}
+#bag #grid{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));max-height:50dvh;overflow:auto;padding:2px 5px 5px 0;scrollbar-color:#446580 transparent}
+#bag #grid button{min-width:0;overflow-wrap:anywhere}
+#bag #grid button:hover,#armorParts button:hover{border-color:#fff}
+@media(max-width:735px){
+ #bag{padding:12px}
+ #bag .line:first-child{top:-12px;margin-bottom:7px}
+ #outfit{grid-template-columns:1fr;gap:6px}
+ #character{display:grid;grid-template-columns:36% minmax(0,1fr);column-gap:8px;align-items:center;padding:8px}
+ #avatar{grid-column:1;grid-row:1/5;height:165px}
+ #armorParts{margin:5px 0;gap:3px}
+ #armorParts button{font-size:10px}
+ #armorParts canvas{height:29px}
+ #armorInfo{margin-top:4px;font-size:10px}
+ #character #armor{padding:2px;font-size:12px}
+ #bag #grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible;padding:0}
+ #bag .slot{font-size:11px}
+}
 </style>
 <dialog id="atlas" aria-labelledby="atlasTitle"><button id="atlasClose" aria-label="Tutup">✕</button>
 <h2 id="atlasTitle">Portal dunia</h2><div id="portalModes"><button id="tour">Jelajah</button><button id="fight">Bertarung</button></div><small id="atlasHint">Setiap dunia punya 15 monster dan 1 boss. Pilih tujuan untuk berpindah.</small><div id="destinations"></div></dialog>
@@ -250,10 +286,16 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 </div><p>Terbang dengan Spasi untuk naik dan C untuk turun. Di layar sentuh, gunakan Lompat dan Turun.</p>
 <button id="relock" class="gold">Keluar dari akun Admin</button></div></dialog>
 <dialog id="bag"><div class="line"><h2>Inventaris</h2><button class="on" id="closeBag">Selesai</button></div>
-<p>Semua senjata dan alat tersedia. Pilih slot, lalu pilih senjata untuk menyimpan dan memakainya.</p>
+<div id="outfit"><section id="character">
+<strong id="playerName"></strong><canvas id="avatar" width="520" height="560" aria-label="Karakter dan perlengkapan aktif"></canvas>
+<div id="armorParts" role="group" aria-label="Bagian Armor Pelangi"></div>
+<button id="armor"></button><small id="armorInfo" aria-live="polite"></small>
+</section><section>
+<div id="slots"></div>
+<p>Pilih slot, lalu pilih senjata atau alat di bawah.</p>
 <details id="finds"><summary id="lootTitle">Alat portal</summary><p>Alat berganti pukul 00.00 WITA. Pilih alat untuk memakainya di slot aktif.</p><div id="lootList"></div></details>
-<div id="slots"></div><div class="line"><button id="armor"></button><small id="armorInfo"></small></div>
-<div id="grid"></div><p id="mem">Susunan alat dan pemakaian Bedrock tersimpan di browser ini.</p></dialog>
+
+<div id="grid"></div><p id="mem">Susunan alat, armor, dan pemakaian Bedrock tersimpan di browser ini.</p></section></div></dialog>
 <dialog id="result"><div class="kicker" id="roundName"></div><h2 id="verdict"></h2><p id="summary"></p><button id="retry">Main lagi</button><button id="exit">Menu utama</button></dialog>
 
 <canvas id="view"></canvas>
@@ -271,7 +313,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <p><b>Komputer</b> • Klik layar untuk mengunci mouse. Tombol panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
 <p>Jika mouse tidak terkunci, seret layar untuk menoleh. Gunakan F untuk menggali dan E untuk memasang.</p>
 <p><b>Layar sentuh</b> • Seret layar untuk melihat sekeliling. Tahan panah untuk jalan. Pilih bahan di bawah, lalu ketuk Pasang.</p>
-<p id="saved">Tekan Enter untuk chat atau menyusul teman. Dunia dan pertarungan disimpan bersama di server. Saat PvP aktif, armor mengurangi separuh kerusakan dari pemain. Tombol ⌂ membuka menu utama. Setelah menang, kamu langsung masuk mode Jelajah.</p>
+<p id="saved">Tekan Enter untuk chat atau menyusul teman. Dunia dan pertarungan disimpan bersama di server. Di Tas (T), ketuk bagian armor untuk memasang atau melepasnya. Armor lengkap mengurangi separuh kerusakan PvP. Tombol ⌂ membuka menu utama. Setelah menang, kamu langsung masuk mode Jelajah.</p>
 <button id="resume" class="on">Lanjut</button><button id="reset">Ke titik awal</button></dialog>
 <script>
 (()=>{
@@ -721,7 +763,8 @@ const TRILLION=1000000000000n,POWER=999999999999n*TRILLION;
 const QI=10n**18n;
 function fmt(v){if(v>=QI&&v%QI===0n)return (v/QI)+"QI";return v>=TRILLION?((v+TRILLION/2n)/TRILLION)+'T':String(v)}
 function absorbDamage(n){
- if(!armored)return 0;
+ if(!armorMask)return 0;
+ n=Math.floor(n*armorCount()/4);
  const used=shield<BigInt(n)?shield:BigInt(n);
  shield-=used;return Number(used)
 }
@@ -788,12 +831,12 @@ guns.push({name:'AK474',damage:POWER,range:0,delay:.1,color:'#ffab48',desc:'Taha
 let autoFire=false;
 ready=Array(guns.length).fill(0);
 const MAX_ARMOR=POWER;
-let mode='',playing=false,life=100,shield=MAX_ARMOR,armored=true,stage=0,missiles=[],hitTime=0,loadout=[4,1,11],slot=0;
+let mode='',playing=false,life=100,shield=MAX_ARMOR,armorMask=15,stage=0,missiles=[],hitTime=0,loadout=[4,1,11],slot=0;
 const bag=$('bag'),end=$('result'),labels={prism:'Alam Prisma',vs:'Vs Monster',explore:'Jelajah'},gearKey='samudra.gear.v1';
-try{let g=JSON.parse(localStorage.getItem(gearKey));if(g&&g.slots.length===3&&g.slots.every(n=>Number.isInteger(n)&&guns[n])&&[0,1,2].includes(g.slot)){loadout=g.slots;slot=g.slot;armored=g.armored;
+try{let g=JSON.parse(localStorage.getItem(gearKey));if(g&&g.slots.length===3&&g.slots.every(n=>Number.isInteger(n)&&guns[n])&&[0,1,2].includes(g.slot)){loadout=g.slots;slot=g.slot;armorMask=Number.isInteger(g.armorMask)&&g.armorMask>=0&&g.armorMask<=15?g.armorMask:g.armored===false?0:15;
  guns.slice(ROCK,BLADE+1).forEach((item,i)=>{let v=g.used?.[i];if(typeof v==='string'&&/^\d{1,48}$/.test(v)&&BigInt(v)<=item.max)item.used=BigInt(v)})}}catch{}
 function remember(){
- try{localStorage.setItem(gearKey,JSON.stringify({slots:loadout,slot,armored,used:guns.slice(ROCK,BLADE+1).map(g=>String(g.used))}))}catch{$('mem').textContent='Penyimpanan browser tidak tersedia.'}
+ try{localStorage.setItem(gearKey,JSON.stringify({slots:loadout,slot,armorMask,used:guns.slice(ROCK,BLADE+1).map(g=>String(g.used))}))}catch{$('mem').textContent='Penyimpanan browser tidak tersedia.'}
  $('load').textContent='▣  Tas (T)   ·   '+(skins.get(loadout[slot])||guns[loadout[slot]]).name
 }
 function quick(){
@@ -804,6 +847,101 @@ function quick(){
  }
 }
 function activate(i){slot=i;remember();equip(loadout[i]);quick()}
+// Bits 0–3 are shared with the multiplayer renderer and damage calculation.
+const partNames=['Helm','Dada','Celana','Sepatu'];
+function armorCount(){return partNames.filter((_,i)=>armorMask&(1<<i)).length}
+function rainbow(p,x,w){
+ const grad=p.createLinearGradient(x,0,x+w,0);
+ ['#ff507b','#ffae41','#fff36a','#4dffa9','#44dfff','#9577ff','#ff79e8'].forEach((col,i)=>grad.addColorStop(i/6,col));
+ return grad
+}
+function changeArmor(mask){
+ armorMask=mask;remember();hud();renderArmor();
+ if(playing)moveOnline()
+}
+function armorArt(p,part){
+ const line='#08162b',shine='#ffffff99',shadow='#07173c66';
+ function plate(x,y,w,h){
+  p.fillStyle=line;p.fillRect(x-2,y-2,w+4,h+4);
+  p.fillStyle=rainbow(p,x,w);p.fillRect(x,y,w,h);
+  p.fillStyle=shine;p.fillRect(x,y,w,3);p.fillRect(x,y,3,h-3);
+  p.fillStyle=shadow;p.fillRect(x+w-6,y,6,h);p.fillRect(x,y+h-5,w,5)
+ }
+ if(part===0){
+  plate(-35,24,70,25);plate(-35,46,8,34);plate(27,46,8,34);
+  plate(-37,39,74,9);
+  p.fillStyle='#081b38';p.fillRect(-27,50,54,20);
+  p.fillStyle='#79ffff';p.fillRect(-22,55,15,5);p.fillRect(7,55,15,5);
+  p.fillStyle=shine;p.fillRect(-20,55,8,3);p.fillRect(9,55,8,3);
+  plate(-22,70,44,11)
+ }else if(part===1){
+  plate(-31,94,62,60);plate(-52,91,24,25);plate(28,91,24,25);
+  p.fillStyle='#101f40';p.fillRect(-17,94,34,8);p.fillRect(-10,101,20,7);
+  p.fillRect(-27,132,54,4);p.fillRect(-27,142,54,4);
+  p.save();p.translate(0,119);p.rotate(Math.PI/4);
+  p.fillRect(-12,-12,24,24);p.fillStyle='#acffff';p.fillRect(-7,-7,14,14);
+  p.fillStyle='white';p.fillRect(-5,-5,5,5);p.restore()
+ }else if(part===2){
+  plate(-28,162,26,45);plate(2,162,26,45);
+  for(let x of [-26,4]){p.fillStyle='#1f304e';p.fillRect(x,187,22,12);p.fillStyle='#8cfafc';p.fillRect(x+3,190,16,3)}
+ }else{
+  for(let x of [-31,2]){plate(x,210,29,22);plate(x-2,223,33,12)}
+ }
+}
+function portrait(p,mask,id){
+ p.clearRect(0,0,520,560);p.save();p.scale(2,2);p.translate(126,5);
+ function box(x,y,w,h,col){p.fillStyle=col;p.fillRect(x,y,w,h)}
+ const ink='#071228',skin='#df935d',suit='#236781';
+ p.save();p.translate(0,240);p.scale(1,.23);
+ for(const [r,col] of [[100,'#102740'],[88,'#43879e'],[85,'#183a56'],[61,ink]]){
+  p.fillStyle=col;p.beginPath();p.arc(0,0,r,0,Math.PI*2);p.fill()
+ }
+ p.restore();
+ for(const side of [-1,1]){
+  const x=side<0?-28:2,arm=side<0?-52:30;
+  box(x,155,26,71,ink);box(x+2,159,22,58,'#294566');box(x+3,162,5,52,'#385779');
+  box(x-2,217,30,18,ink);box(x,219,26,8,'#39627a');
+  box(arm,92,22,67,ink);box(arm+2,95,18,28,suit);box(arm+2,124,18,22,skin);
+  box(arm+2,146,18,11,'#314060')
+ }
+ box(-31,89,62,74,ink);box(-28,93,56,58,suit);box(-26,94,8,56,'#30859a');
+ box(-5,94,10,57,'#112d44');box(9,112,16,12,'#154661');box(10,113,14,3,'#6ef7df');
+ box(-8,153,16,9,'#eba95a');box(-14,80,28,15,skin);
+ box(-33,25,66,62,ink);box(-30,32,60,52,skin);box(-26,39,49,40,'#ffc18b');
+ box(-34,25,68,19,'#222440');box(-27,20,41,8,'#393a57');box(-34,42,8,18,'#222440');
+ box(23,39,9,19,'#222440');box(-25,41,16,7,'#222440');box(6,41,11,8,'#222440');
+ for(let x of [-21,8]){
+  box(x,55,13,9,'#fffcdf');box(x+3,54,8,11,ink);box(x+4,55,3,3,'white')
+ }
+ box(-8,72,16,3,'#9a4637');
+ for(let i=0;i<4;i++)if(mask&(1<<i))armorArt(p,i);
+ p.save();p.translate(42,151);p.rotate(.49);p.scale(.47,.47);tool(p,id,skins.get(id)?.color);p.restore();
+ box(32,146,18,11,'#324869');box(34,146,14,3,'#8cabb7');
+ p.restore()
+}
+function renderArmor(){
+ $('playerName').textContent=(crew.find(q=>q.id===me)?.name||'Pemburu')+' · '+life+' HP';
+ portrait($('avatar').getContext('2d'),armorMask,loadout[slot]);
+ const row=$('armorParts');
+ partNames.forEach((name,i)=>{
+  const bit=1<<i,on=!!(armorMask&bit);
+  let b=row.children[i];
+  if(!b){
+   b=document.createElement('button');
+   const icon=document.createElement('canvas'),p=icon.getContext('2d');
+   icon.width=128;icon.height=88;p.translate(64,44-[53,123,185,222][i]);armorArt(p,i);
+   const label=document.createElement('span');label.textContent=name;
+   b.append(icon,label);b.onclick=()=>changeArmor(armorMask^bit);row.append(b)
+  }
+  b.className=on?'active':'';
+  b.title=(on?'Lepas ':'Pasang ')+name;
+  b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',name+' Pelangi')
+ });
+ $('armor').textContent=armorMask===15?'Lepas Armor Pelangi':'Pasang Armor Pelangi';
+ $('armor').className=armorMask?'active':'';
+ $('armorInfo').textContent=armorCount()+'/4 terpasang · '+(armorCount()*25)+'% serapan dasar · Ketahanan '+fmt(shield)
+}
+
 function inventory(){
  keys={};autoFire=false;pointer=null;document.exitPointerLock?.();
  renderFinds();
@@ -822,8 +960,7 @@ function inventory(){
  b.onclick=()=>{assignTool(n);inventory()};
  $('grid').append(b)
  });
- $('armor').textContent=armored?'✓ Armor Pelangi aktif':'Pasang Armor Pelangi';$('armor').className=armored?'active':'';
- $('armorInfo').textContent='Ketahanan '+fmt(MAX_ARMOR)+' · Terpakai '+(MAX_ARMOR-shield).toLocaleString('id-ID');
+ renderArmor();
  if(!bag.open)bag.showModal()
 }
 function tool(p,n,tint){
@@ -901,8 +1038,8 @@ function tool(p,n,tint){
 }
 function hud(){
  $('hpText').textContent='HP '+life+' / 100';$('hpBar').style.width=life+'%';
- $('shieldText').textContent=armored?'Armor Pelangi · '+fmt(shield):'Tanpa armor';
- $('shieldBar').style.width=(armored?Number(100000n*shield/MAX_ARMOR)/1000:0)+'%';
+ $('shieldText').textContent=armorMask?'Pelangi '+armorCount()+'/4 · '+fmt(shield):'Tanpa armor';
+ $('shieldBar').style.width=(armorMask?Number(100000n*shield/MAX_ARMOR)*armorCount()/4/1000:0)+'%';
  $('returnHome').hidden=!expedition();
  $('gateJump').hidden=false;$('gateJump').textContent='Portal · G';
  $('status').textContent=roaming?'Jelajah · '+labels[mode]:expedition()?(spirits[0]?.id===20?spirits[0].name+' · '+spirits[0].hp+' HP':labels[mode]):mode==='vs'?'Lawan '+(stage+1)+' / '+roster.length:'Jelajah'
@@ -1699,7 +1836,7 @@ window.onblur=()=>{autoFire=false;keys={};pointer=null};
 window.onresize=()=>{resize();if(!$('landing').hidden)poster()};
 $('load').onclick=$('quick').onclick=inventory;
 $('closeBag').onclick=()=>bag.close();
-$('armor').onclick=()=>{armored=!armored;remember();hud();inventory()};
+$('armor').onclick=()=>changeArmor(armorMask===15?0:15);
 for(let m of ['vs','explore'])$(m).onclick=()=>begin(m);
 $('retry').onclick=()=>{end.close();begin(mode)};
 $('exit').onclick=()=>{end.close();send('area',{area:''})};
@@ -1882,7 +2019,7 @@ function command(id,run){
  run();owner.close();dirty=true
  }
 }
-command('heal',()=>{send('heal');life=100;shield=MAX_ARMOR;armored=true;hud();remember();toast('HP dan armor pulih')});
+command('heal',()=>{send('heal');life=100;shield=MAX_ARMOR;armorMask=15;hud();remember();toast('HP dan armor pulih')});
 command('repair',()=>{for(let g of guns.slice(ROCK,BLADE+1))g.used=0n;remember();quick();$('ownerTip').textContent='Peralatan Bedrock sudah diperbaiki';toast('Peralatan Bedrock sudah diperbaiki')});
 command('warp',()=>begin(mode));
 command('vanish',()=>{if(spirits.length)send('vanish',{targets:[spirits[0].uid]})});
@@ -1899,7 +2036,7 @@ function send(op,data={}){
  if(socket?.readyState===1)socket.send(JSON.stringify({op,epoch,...data}))
 }
 function moveOnline(){
- if(playing)send('move',{pos:[X,Y,Z].map(round),weapon,yaw:round(yaw),armor:armored,god:admin.god,freeze:admin.freeze});
+ if(playing)send('move',{pos:[X,Y,Z].map(round),weapon,yaw:round(yaw),armor:!!armorMask,armorMask,god:admin.god,freeze:admin.freeze});
  else send('idle')
 }
 setInterval(()=>{if(me){
@@ -1982,10 +2119,10 @@ function friends(){
 function sync(data){
  pvp=data.pvp;frozen=data.frozen;
  let prev=crew;
- crew=data.players.map(([id,name,area,pos,hp,boss,angle,gun])=>{
+ crew=data.players.map(([id,name,area,pos,hp,boss,angle,gun,mask=15])=>{
   let old=prev.find(p=>p.id===id);
   let from=old&&old.area===area?interpolate(old):pos;
-  return {id,name,area,pos,hp,boss,angle,gun,from,time:performance.now(),walking:Math.hypot(pos[0]-from[0],pos[2]-from[2])>.06}
+  return {id,name,area,pos,hp,boss,angle,gun,mask,from,time:performance.now(),walking:Math.hypot(pos[0]-from[0],pos[2]-from[2])>.06}
  });
  progress=data.progress||{};slain=data.slain;cleared=data.vs===17;
  let rebuildMap=false;
@@ -2026,6 +2163,7 @@ function sync(data){
  let self=crew.find(p=>p.id===me);
  if(!playing||!self||self.area!==mode)return;
  if(self.hp<life)hitTime=clock+.3;
+ if(life!==self.hp&&bag.open)$('playerName').textContent=self.name+' · '+self.hp+' HP';
  life=self.hp;
  if(!life){finish(false);return}
  let next=[];
@@ -2086,11 +2224,11 @@ function drawTeam(){
   let step=q.walking?Math.sin(clock*12)*3:0;
   for(let side of [-1,1]){
    let l=side<0?-8:1;
-   box(l,12,7,20+step*side,'#1a2947');box(l-1,30+step*side,9,5,'#0d172b');
+   box(l,12,7,20+step*side,q.mask&4?rainbow(c,l,7):'#1a2947');box(l-1,30+step*side,9,5,q.mask&8?rainbow(c,l,8):'#0d172b');
    box(side*12-3,-5,6,17-step*side,color);box(side*12-3,9-step*side,6,6,'#23354a')
   }
-  box(-9,-6,18,21,'#102138');box(-8,-6,16,15,color);box(-6,-2,12,8,'#214358');box(-4,0,8,2,'#cefff0');
-  box(-10,-25,20,20,'#101f39');box(-9,-24,18,16,color);
+  box(-9,-6,18,21,'#102138');box(-8,-6,16,15,q.mask&2?rainbow(c,-8,16):color);box(-6,-2,12,8,'#214358');box(-4,0,8,2,'#cefff0');
+  box(-10,-25,20,20,'#101f39');box(-9,-24,18,16,q.mask&1?rainbow(c,-9,18):color);
   if(Math.cos(q.angle-yaw)<0){box(-9,-19,18,8,'#132439');box(-7,-18,11,3,'#9efaff')}
   if(q.gun)box(10,3,6,11,guns[q.gun].color);
   if(q.boss)for(let i=-1;i<=1;i++)box(i*7-2,-29,5,6,'#ffd850');

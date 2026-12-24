@@ -74,6 +74,8 @@ Data akun layanan berada di /var/lib/sea-monster-hunter/players.sqlite. Untuk me
 
 ## Kontrol
 
+Buka Tas dengan T untuk melihat karakter, HP, senjata slot aktif, dan Armor Pelangi. Ketuk helm, dada, celana, atau sepatu untuk mengubah satu bagian. Tombol Lepas Armor Pelangi dan Pasang Armor Pelangi mengatur satu set. Setiap bagian menyerap 25% dari kerusakan monster yang dapat ditahan. Set lengkap mengurangi kerusakan PvP hingga separuh. Pilihan armor tersimpan di browser dan terlihat oleh pemain lain.
+
 Tombol panah ↑ ↓ ← → untuk bergerak, F menyerang atau menangkis, E aksi alternatif, T membuka Tas, P pulang dari portal, A panel Admin, J jurnal, G portal, dan B membuka koleksi blok. Semua pemain langsung mendapat 12 blok Pelangi, 4 blok dari masing-masing 18 dunia, dan 10 blok dasar tanpa batas. Pilih blok, arahkan ke permukaan lalu tekan E. Tombol 1–6 memilih blok di bilah cepat. Bangunan tersimpan per dunia. Di Jelajah, jalan lurus dari titik awal untuk melewati gerbang.
 
 ## Pengujian
