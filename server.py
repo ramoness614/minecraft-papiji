@@ -16,6 +16,7 @@ def digest(code):
 def init():
  with sqlite3.connect(DB) as db:
   db.executescript('''CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY,name TEXT UNIQUE COLLATE NOCASE,secret TEXT UNIQUE,banned INTEGER DEFAULT 0,last INTEGER DEFAULT 0);
+  CREATE TABLE IF NOT EXISTS finds(uid INTEGER,area TEXT,kind INTEGER,day INTEGER,amount INTEGER,PRIMARY KEY(uid,area,kind));
   CREATE TABLE IF NOT EXISTS failures(source TEXT PRIMARY KEY,tries INTEGER,until_ts INTEGER);
   CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);''')
 def api(d,local,guest='',source='local',world=None):
@@ -110,6 +111,7 @@ def transact(d,local,guest,source,active):
     result['error']='Pemain sudah online. Akun tidak dihapus.'
    else:
     db.execute('delete from sessions where uid=?',(target,))
+    db.execute('delete from finds where uid=?',(target,))
     db.execute('delete from players where id=?',(target,))
     result['deleted']=row[0]
   rows=db.execute('select id,name,banned,last,secret from players order by banned,last desc,name')

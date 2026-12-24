@@ -23,6 +23,19 @@ LIMIT = 20
 TICK = .1
 
 
+def loot_day():
+    return int((time.time()+8*3600)//86400)  # WITA
+
+
+def daily_tools(area,day):
+    # Three out of seven tools. Tomorrow's set is disjoint from today's.
+    seed=DUNGEONS.index(area)
+    for i,radius in enumerate((9,16,24)):
+        kind=(day+seed+2*i)%7
+        angle=(day%360)*1.13+seed*2.4+i*2.1
+        yield kind,round(radius*math.sin(angle))+.5,round(-radius*math.cos(angle))+.5
+
+
 def valid_pos(p):
     return (isinstance(p,list) and len(p)==3 and
             all(type(n) in (int,float) and abs(n)<10000000 for n in p) and 4<=p[1]<=44)
@@ -34,6 +47,9 @@ class Player:
         self.id = secrets.token_hex(5)
         self.events = deque(maxlen=512)
         self.area = ''
+        self.roaming=False
+        self.finds={}
+        self.day=None
         self.pos = [.5,9,.5]
         self.hp = 100
         self.god = uid==0
@@ -110,17 +126,45 @@ class World:
             return 'Server penuh (20 pemain).'
         if any(q.uid==p.uid for q in self.players.values()):
             return 'Akun sudah aktif di tab lain. Tutup tab itu dulu.'
+        with sqlite3.connect(self.path) as db:
+            p.finds={(a,k):(day,n) for a,k,day,n in db.execute(
+                'SELECT area,kind,day,amount FROM finds WHERE uid=?',(p.uid,))}
         self.players[p.id] = p
         p.events.append(dict(welcome=p.id,history=list(self.chat)))
         self.travel(p,'explore')
         return ''
 
-    def travel(self,p,a,friend=None):
+    def loot_update(self,p,found=None):
+        remaining=[]
+        if p.area in DUNGEONS:
+            remaining=[row for row in daily_tools(p.area,p.day)
+                       if p.finds.get((p.area,row[0]),(None,0))[0]!=p.day]
+        p.events.append(dict(remaining=remaining,found=found,
+                             bag=[[a,k,n] for (a,k),(_,n) in p.finds.items()]))
+
+    def collect(self,p):
+        if p.area not in DUNGEONS:
+            return
+        for k,x,z in daily_tools(p.area,p.day):
+            if math.hypot(p.pos[0]-x,p.pos[2]-z)>1.9:
+                continue
+            key=(p.area,k)
+            day,count=p.finds.get(key,(None,0))
+            if day==p.day:
+                continue
+            with sqlite3.connect(self.path) as db:
+                db.execute('INSERT OR REPLACE INTO finds VALUES(?,?,?,?,?)',
+                           (p.uid,p.area,k,p.day,count+1))
+            p.finds[key]=(p.day,count+1)
+            self.loot_update(p,k)
+
+    def travel(self,p,a,friend=None,roaming=False):
+        roaming=a in DUNGEONS and (friend.roaming if friend else roaming)
         if a=='vs' and self.killed(a)==17:
             p.note('Semua monster Vs Monster sudah dikalahkan!')
             a,friend='explore',None
         # Only a new arrival can restart a completed fight. Keep terrain and active waves.
-        replay=a in DUNGEONS and p.area!=a and self.killed(a)==16
+        replay=not roaming and a in DUNGEONS and (p.area!=a or p.roaming) and self.killed(a)==16
         if replay:
             with sqlite3.connect(self.path) as db:
                 db.execute('DELETE FROM campaign WHERE area=?',(a,))
@@ -129,6 +173,7 @@ class World:
             self.wave(a)
         p.epoch+=1
         p.area=a
+        p.roaming=roaming
         if not a:
             p.events.append(dict(area='',epoch=p.epoch))
             return
@@ -145,11 +190,13 @@ class World:
         view=0
         if a=='explore' and not friend and p.pos[2]<0:
             view=math.atan2(.5-p.pos[0],p.pos[2]-.5)
-        p.events.append(dict(area=a,pos=p.pos,view=view,epoch=p.epoch,blocks=self.blocks[a].copy()))
+        p.events.append(dict(area=a,roaming=roaming,pos=p.pos,view=view,epoch=p.epoch,blocks=self.blocks[a].copy()))
 
+        p.day=loot_day()
+        self.loot_update(p)
         if replay:
             for q in self.players.values():
-                if q.area==a:
+                if q.area==a and not q.roaming:
                     q.note('Pertarungan dimulai lagi! Gelombang 1 dari 3.')
 
     def killed(self,a):
@@ -188,7 +235,7 @@ class World:
             if self.respawn[a] and now>=self.respawn[a]:
                 self.respawn[a]=0
                 self.wave(a)
-            team=[p for p in self.players.values() if p.area==a and p.hp]
+            team=[p for p in self.players.values() if p.area==a and p.hp and not p.roaming]
             if not team or any(p.freeze for p in team):
                 continue
             for m in self.mobs[a].values():
@@ -211,12 +258,16 @@ class World:
                     m[3]+=math.sin(now*.52+m[1])*dt*.65
 
     def snapshot(self,p):
+        day=loot_day()
+        if day!=p.day:
+            p.day=day
+            self.loot_update(p)
         team=list(self.players.values())
         mobs=[[k,i,round(x,2),round(z,2),hp,target] for k,i,x,z,hp,target in self.mobs.get(p.area,{}).values()]
         events=list(p.events)
         p.events.clear()
         return dict(events=events,players=[q.public() for q in team],pvp=self.pvp,
-                    mobs=mobs,frozen=any(q.freeze and q.area==p.area for q in team),
+                    mobs=[] if p.roaming else mobs,frozen=any(q.freeze and not q.roaming and q.area==p.area for q in team),
                     vs=self.killed('vs'),progress={a:self.killed(a) for a in DUNGEONS},
                     slain=sum(1<<int(k) for k,v in self.state.get(p.area,{}).items() if not v))
 
@@ -253,6 +304,8 @@ class World:
         a=p.area
         w=p.weapon
         op=d['op']
+        if p.roaming:
+            return
         if op=='vanish':
             if p.uid:
                 return
@@ -266,7 +319,7 @@ class World:
             p.next_shot=now+DELAYS[w]*.9
         if op=='duel':
             q=self.players.get(str(d.get('id')))
-            if not (self.pvp and q and q!=p and q.area==a and q.hp and not q.god):
+            if not (self.pvp and q and q!=p and q.area==a and q.hp and not q.god and not q.roaming):
                 return
             dx,dy,dz=[b-c for b,c in zip(q.pos,p.pos)]
             if math.dist(p.pos,q.pos)>RANGES[w]+.6 or dx*math.sin(p.yaw)-dz*math.cos(p.yaw)<.88*math.hypot(dx,dz):
@@ -311,7 +364,7 @@ class World:
                         q.note('Selamat! Anda sudah mengalahkan semua monster!')
             elif a in DUNGEONS and self.killed(a)==16:
                 for q in self.players.values():
-                    if q.area==a:
+                    if q.area==a and not q.roaming:
                         q.note('Boss dikalahkan! Tekan P lalu masuk lagi untuk mengulang.')
             elif a!='explore':
                 self.respawn[a]=now+1.2
@@ -329,7 +382,7 @@ class World:
         elif op=='area' and d.get('area') in (*AREAS,'') and (
                 now>=p.next_area or (p.area in DUNGEONS and d['area']=='explore')):
             p.next_area=now+.16
-            self.travel(p,d['area'])
+            self.travel(p,d['area'],roaming=d.get('roaming') is True)
         elif op=='pvp' and not p.uid:
             self.pvp=d.get('on') is True
             for q in self.players.values():
@@ -356,6 +409,11 @@ class World:
                     p.events.append(dict(correct=p.pos))
                     return
                 p.pos=pos
+                day=loot_day()
+                if day!=p.day:
+                    p.day=day
+                    self.loot_update(p)
+                self.collect(p)
                 p.last_move=now
                 p.armor=d.get('armor') is True
                 if not p.uid:

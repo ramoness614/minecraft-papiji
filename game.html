@@ -178,6 +178,13 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <style>
 #atlas{width:min(860px,96vw);max-height:90dvh;padding:18px;background:#0a1429;color:white}
 #atlas *{touch-action:pan-y}
+#portalModes{margin:9px 0}
+#portalModes button{height:36px;margin-right:5px}
+#finds{background:#09162b;border-radius:12px;padding:10px;margin:10px 0}
+#finds summary{color:#87ffe2;cursor:pointer}
+#lootList{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;max-height:32dvh;overflow:auto}
+#lootList button{font-size:13px;height:auto;padding:10px;text-align:left}
+#lootList small{display:block;margin-top:3px;color:inherit}
 #atlas h2{margin:0;font-size:23px}
 #atlasClose{float:right}
 #destinations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px;margin-top:12px;overflow:auto;max-height:62dvh}
@@ -194,7 +201,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 @media(max-width:520px){#destinations{grid-template-columns:1fr 1fr}#destinations button{padding:8px}#destinations strong{font-size:14px}}
 </style>
 <dialog id="atlas" aria-labelledby="atlasTitle"><button id="atlasClose" aria-label="Tutup">✕</button>
-<h2 id="atlasTitle">Portal dunia</h2><small id="atlasHint">Setiap dunia punya 15 monster dan 1 boss. Pilih tujuan untuk berpindah.</small><div id="destinations"></div></dialog>
+<h2 id="atlasTitle">Portal dunia</h2><div id="portalModes"><button id="tour">Jelajah</button><button id="fight">Bertarung</button></div><small id="atlasHint">Setiap dunia punya 15 monster dan 1 boss. Pilih tujuan untuk berpindah.</small><div id="destinations"></div></dialog>
 <dialog id="social"  aria-labelledby="teamTitle">
 <button id="closeSocial" aria-label="Tutup">✕</button><h2 id="teamTitle">Teman &amp; chat</h2>
 <small id="online"></small><div id="friends"></div>
@@ -244,6 +251,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <button id="relock" class="gold">Keluar dari akun Admin</button></div></dialog>
 <dialog id="bag"><div class="line"><h2>Inventaris</h2><button class="on" id="closeBag">Selesai</button></div>
 <p>Semua senjata dan alat tersedia. Pilih slot, lalu pilih senjata untuk menyimpan dan memakainya.</p>
+<details id="finds"><summary id="lootTitle">Alat portal</summary><p>Alat berganti pukul 00.00 WITA. Pilih alat untuk memakainya di slot aktif.</p><div id="lootList"></div></details>
 <div id="slots"></div><div class="line"><button id="armor"></button><small id="armorInfo"></small></div>
 <div id="grid"></div><p id="mem">Susunan alat dan pemakaian Bedrock tersimpan di browser ini.</p></dialog>
 <dialog id="result"><div class="kicker" id="roundName"></div><h2 id="verdict"></h2><p id="summary"></p><button id="retry">Main lagi</button><button id="exit">Menu utama</button></dialog>
@@ -258,7 +266,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <div id="hint"></div><div id="dock"><button id="switch">Senjata</button><footer id="bar"></footer><div id="arms"><button id="gun1">7 · AWM<small>Zoom 3×</small></button><button id="gun2">8 · RPG<small>Area</small></button><button id="gun3">9 · Glock<small>Cepat</small></button></div></div>
 <dialog id="book"><strong>Jurnal monster</strong><p>Pilih nama untuk mengarahkan kamera. Bidik lalu gali atau tembak untuk mencatat monster.</p><div id="list"></div><button id="done" class="on">Kembali</button></dialog>
 <dialog id="menu"><strong>Sea Monster Hunter</strong>
-<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk memilih 18 dunia. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk memilih blok dari semua 19 portal. Gunakan 1–6 untuk pilihan cepat dan E untuk membangun. Tersesat? Tekan P atau ketuk Pulang untuk kembali ke titik awal Jelajah. Tekan A untuk membuka panel Admin. Setelah boss kalah, keluar dan masuk lagi ke portal yang sama untuk mengulang tiga gelombang dan boss.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
+<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal. Pilih Jelajah untuk mencari tiga alat harian per dunia atau Bertarung untuk melawan monster. Dekati cahaya emas lalu buka Tas (T) untuk memakai alat. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk memilih blok dari semua 19 portal. Gunakan 1–6 untuk pilihan cepat dan E untuk membangun. Tersesat? Tekan P atau ketuk Pulang untuk kembali ke titik awal Jelajah. Tekan A untuk membuka panel Admin. Setelah boss kalah, keluar dan masuk lagi ke portal yang sama untuk mengulang tiga gelombang dan boss.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
 <p><b>Pantulkan tembakan</b> • Saat peluru berwarna kuning, hadap ke arahnya dan tekan F, klik kiri, atau ketuk tombol aksi utama. Peluru hijau kebiruan mengejar penembak dan memberikan damage asli saat mengenai monster.</p><p><b>Peralatan Bedrock</b> • F untuk satu blok atau menyerang. E untuk area 3×3 dengan pickaxe atau kapak dan 5×5 dengan sekop. Pedang menyerang dengan F. Setiap aksi yang berhasil memakai satu poin ketahanan. Tampilan UD dibulatkan ke atas. Lihat pemakaian tepatnya di Tas.</p><p><b>Pickaxe Pelangi</b> • F atau klik kiri untuk menggali satu blok atau menyerang monster. E atau klik kanan untuk menggali bidang 3×3. Di layar sentuh, ketuk Gali atau 3×3.</p><p><b>Senjata</b> • Tekan T untuk membuka atau menutup Tas. Pilih slot 7, 8, atau 9 untuk menyimpan senjata. Tekan M untuk kembali ke menu utama. Tekan F, klik kiri, atau ketuk Tembak. Saat memakai AWM, tekan E, klik kanan, atau ketuk 3× untuk zoom. AK474 menembak otomatis saat F, tombol Tembak, atau klik kiri dengan mouse terkunci ditahan. Amunisi tidak terbatas. Pilih Blok atau angka 1–6 untuk membangun.</p><p>Monster yang terkena tembakan masuk jurnal. Setelah menang di Vs Monster, dunia Jelajah tetap bebas monster. Ledakan RPG tidak merusak bangunan.</p>
 <p><b>Komputer</b> • Klik layar untuk mengunci mouse. Tombol panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
 <p>Jika mouse tidak terkunci, seret layar untuk menoleh. Gunakan F untuk menggali dan E untuk memasang.</p>
@@ -341,6 +349,15 @@ function generate(cx=0,cz=0){
  rebuild()
 }
 function score(){
+ if(roaming){
+  const target=remaining.reduce((best,[k,x,z])=>{
+   const d=Math.hypot(x-X,z-Z);
+   return d<best.d?{d,angle:Math.atan2(x-X,Z-z)-yaw}:best
+  },{d:Infinity});
+  const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(target.angle*4/Math.PI)%8+8)%8];
+  $('score').textContent=remaining.length?'◆ '+(3-remaining.length)+'/3 alat · '+arrow+' '+Math.ceil(target.d)+' m':'◆ 3/3 alat hari ini';
+  return
+ }
  if(expedition()){$('score').textContent='✦ '+kills+' / 16 kalah  ·  '+(slain===65535?'Menang':stage===3?'Boss':'Gelombang '+(stage+1));return}
  $('score').textContent='◆ '+collected+' kristal  ·  ◈ '+roster.filter((_,i)=>seen&(1<<i)).length+'/17 monster'
 }
@@ -425,6 +442,7 @@ function seaArt(e){
  for(let j=0;j<8;j++)rect(-14+j*3.5+Math.sin(t+j),7.5+(j%3),2.9,.62,water)
 }
 function journal(){
+ if(roaming){$('finds').open=true;inventory();return}
  keys={};let list=$('list');list.replaceChildren();
  const complete=mode==='explore'&&cleared;
  $('book').querySelector('p').textContent=complete?'Semua monster telah dikalahkan. Dunia ini aman untuk dijelajahi.':'Pilih nama untuk mengarahkan kamera. Bidik lalu gali atau tembak untuk mencatat monster.';
@@ -760,7 +778,7 @@ for(const [name,desc,color,range] of [
  ['Pedang','Serangan jarak dekat','#c89aff',12]
 ]) guns.push({name:name+' Bedrock',desc,color,range,damage:POWER,delay:.16,max:endurance,used:0n});
 const digs=n=>n>=PICK&&n<=AXE;
-function durability(g){return g.used>=g.max?'Habis':((g.max-g.used+UD-1n)/UD)+'UD'}
+function durability(g){if(g.id)g=guns[g.id];return g.used>=g.max?'Habis':((g.max-g.used+UD-1n)/UD)+'UD'}
 function wear(){
  let g=guns[weapon];if(!g?.max)return;
  g.used++;remember();quick()
@@ -776,11 +794,11 @@ try{let g=JSON.parse(localStorage.getItem(gearKey));if(g&&g.slots.length===3&&g.
  guns.slice(ROCK,BLADE+1).forEach((item,i)=>{let v=g.used?.[i];if(typeof v==='string'&&/^\d{1,48}$/.test(v)&&BigInt(v)<=item.max)item.used=BigInt(v)})}}catch{}
 function remember(){
  try{localStorage.setItem(gearKey,JSON.stringify({slots:loadout,slot,armored,used:guns.slice(ROCK,BLADE+1).map(g=>String(g.used))}))}catch{$('mem').textContent='Penyimpanan browser tidak tersedia.'}
- $('load').textContent='▣  Tas (T)   ·   '+guns[loadout[slot]].name
+ $('load').textContent='▣  Tas (T)   ·   '+(skins.get(loadout[slot])||guns[loadout[slot]]).name
 }
 function quick(){
  for(let i=0;i<3;i++){
- let b=$('gun'+(i+1)),g=guns[loadout[i]];
+ let b=$('gun'+(i+1)),g=skins.get(loadout[i])||guns[loadout[i]];
  b.innerHTML=(i+7)+' · '+g.name+'<small>'+(g.max?durability(g):fmt(g.damage)+(g===guns[PICK]?'':' DMG'))+'</small>';
  b.className=weapon===loadout[i]?'on':''
  }
@@ -788,9 +806,10 @@ function quick(){
 function activate(i){slot=i;remember();equip(loadout[i]);quick()}
 function inventory(){
  keys={};autoFire=false;pointer=null;document.exitPointerLock?.();
+ renderFinds();
  $('slots').replaceChildren();$('grid').replaceChildren();
  loadout.forEach((id,i)=>{
- let b=document.createElement('button');b.className='slot'+(slot===i?' on':'');b.textContent=(7+i)+' · '+guns[id].name;
+ let b=document.createElement('button');b.className='slot'+(slot===i?' on':'');b.textContent=(7+i)+' · '+(skins.get(id)||guns[id]).name;
  b.onclick=()=>{slot=i;remember();if(playing)activate(i);inventory()};$('slots').append(b)
  });
  guns.forEach((g,n)=>{
@@ -800,15 +819,15 @@ function inventory(){
  b.className=loadout[slot]===n?'active':'';
  let label=document.createElement('span');label.innerHTML=g.max?g.name+'<small style="color:'+g.color+'">Ketahanan '+durability(g)+'</small><small>'+g.desc+'<br>Terpakai '+g.used.toLocaleString('id-ID')+'</small>':g.name+'<small>'+fmt(g.damage)+' DMG · '+(g.desc||['','Zoom 3×','Ledakan area','Cepat'][n])+'</small>';
  b.append(icon);b.append(label);
- b.onclick=()=>{let prev=loadout.indexOf(n);if(prev>=0)loadout[prev]=loadout[slot];loadout[slot]=n;remember();if(playing)activate(slot);inventory()};
+ b.onclick=()=>{assignTool(n);inventory()};
  $('grid').append(b)
  });
  $('armor').textContent=armored?'✓ Armor Pelangi aktif':'Pasang Armor Pelangi';$('armor').className=armored?'active':'';
  $('armorInfo').textContent='Ketahanan '+fmt(MAX_ARMOR)+' · Terpakai '+(MAX_ARMOR-shield).toLocaleString('id-ID');
  if(!bag.open)bag.showModal()
 }
-function tool(p,n){
- let g=guns[n],col=g.color;
+function tool(p,n,tint){
+ let g=guns[n],col=tint||g.color;
  function box(x,y,w,h,c){p.fillStyle=c;p.fillRect(x,y,w,h)}
  function shape(fill,...points){p.beginPath();for(let j=0;j<points.length;j+=2)p.lineTo(points[j],points[j+1]);p.closePath();p.fillStyle=fill;p.fill();p.strokeStyle='#081a31';p.lineWidth=3;p.stroke()}
  const dark='#18253d',silver='#bce5ff';
@@ -886,22 +905,23 @@ function hud(){
  $('shieldBar').style.width=(armored?Number(100000n*shield/MAX_ARMOR)/1000:0)+'%';
  $('returnHome').hidden=!expedition();
  $('gateJump').hidden=false;$('gateJump').textContent='Portal · G';
- $('status').textContent=expedition()?(spirits[0]?.id===20?spirits[0].name+' · '+spirits[0].hp+' HP':labels[mode]):mode==='vs'?'Lawan '+(stage+1)+' / '+roster.length:'Jelajah'
+ $('status').textContent=roaming?'Jelajah · '+labels[mode]:expedition()?(spirits[0]?.id===20?spirits[0].name+' · '+spirits[0].hp+' HP':labels[mode]):mode==='vs'?'Lawan '+(stage+1)+' / '+roster.length:'Jelajah'
 }
 function release(){keys={};autoFire=false;pointer=null;document.exitPointerLock?.()}
 function home(){spirits=[];releaseHand();$('parry').textContent='';missiles=[];
  release();playing=false;
- mode='';shield=MAX_ARMOR;life=100;hitTime=0;$('landing').hidden=false;poster();remember();$('hurt').style.opacity=0
+ mode='';roaming=false;remaining=[];shield=MAX_ARMOR;life=100;hitTime=0;$('landing').hidden=false;poster();remember();$('hurt').style.opacity=0
 }
-function begin(m,pos){
- if(!pos){send('area',{area:m});return}
+function begin(m,pos,tour=m===mode&&roaming){
+ if(!pos){send('area',{area:m,roaming:tour});return}
+ roaming=tour;remaining=[];
  releaseHand();release();
  mode=m;spirits=[];missiles=[];focus=null;hitTime=0;effect=null;ready.fill(0);
  $('landing').hidden=true;playing=true;stage=kills=0;shield=MAX_ARMOR;
  [X,Y,Z]=pos;vy=yaw=0;pitch=m==='vs'?.35:.11;grounded=false;
  generate(X,Z);while(Y<H&&blocked(X,Y,Z))Y=Math.floor(Y)+1;
  activate(slot);hud();dirty=true;last=performance.now();
- toast(labels[m]+(expedition()?' • Tersesat? Tekan P untuk pulang':' • G untuk portal • Enter untuk chat'))
+ toast(roaming?'Dekati alat bercahaya • T untuk Tas • P untuk pulang':labels[m]+(expedition()?' • Tersesat? Tekan P untuk pulang':' • G untuk portal • Enter untuk chat'))
 }
 function finish(){
  releaseHand();release();playing=false;missiles=[];$('hurt').style.opacity=0;
@@ -946,15 +966,15 @@ function equip(n){autoFire=false;
  $('bar').style.display=n?'none':'flex';$('arms').style.display=n?'flex':'none';
  quick();
  $('hint').textContent=n?'F / klik kiri · Tembak    1–6 · Blok':'7–9 Senjata · T Tas';
- if(guns[n]?.max)toast(guns[n].name+' • '+guns[n].desc);else if(n===PICK)toast('Pickaxe Pelangi • F gali • E gali 3×3');else if(n)toast(guns[n].name+(n===1?' • E untuk zoom 3×':n===2?' • Ledakan area':' • '+fmt(guns[n].damage)+' DMG'))
+ if(skins.has(n))toast(skins.get(n).name);else if(guns[n]?.max)toast(guns[n].name+' • '+guns[n].desc);else if(n===PICK)toast('Pickaxe Pelangi • F gali • E gali 3×3');else if(n)toast(guns[n].name+(n===1?' • E untuk zoom 3×':n===2?' • Ledakan area':' • '+fmt(guns[n].damage)+' DMG'))
 }
 function alternate(){if(weapon===1)zoom(!zoomed);else choose(selected)}
 function fire(){
  if(ready[weapon]>clock)return;
  if(dirty||weapon===AK)draw();
- let g=guns[weapon],target=focus,targets=[];
+ let g=skins.get(weapon)||guns[weapon],target=focus,targets=[];
  moveOnline();
- let enemy=pvp&&teammates().reverse().find(o=>o.d<=(g.range||32)&&Math.abs(o.u)<.48&&Math.abs(o.v)<1.05);
+ let enemy=pvp&&!roaming&&teammates().reverse().find(o=>o.d<=(g.range||32)&&Math.abs(o.u)<.48&&Math.abs(o.v)<1.05);
  if(enemy&&(!focus||enemy.d<focus.depth)&&!grab?.holding){
   send('duel',{id:enemy.q.id});ready[weapon]=clock+g.delay;wear();effect={time:clock,id:weapon,hit:1,blast:false};return
  }
@@ -981,7 +1001,7 @@ function fire(){
 }
 function weaponArt(){
  if(!weapon)return;
- const g=guns[weapon],age=effect&&effect.id===weapon?clock-effect.time:10;
+ const g=skins.get(weapon)||guns[weapon],age=effect&&effect.id===weapon?clock-effect.time:10;
  c.save();
  const mid=W/2,center=B/2,scale=Math.min(W/680,B/475),kick=Math.max(0,1-age*5);
  if(zoomed){
@@ -1012,7 +1032,7 @@ function weaponArt(){
  poly(g.color,144,70,242,119,242,126,144,77);
  poly(dark,21,4,21,-20,26,-20,33,7);poly(g.color,22,-20,26,-20,26,-14,22,-14);
  }else if(weapon>=4){
- c.save();c.translate(140,150);c.rotate((g.range?-.35:-.05)-kick*1.32);tool(c,weapon);c.restore();
+ c.save();c.translate(140,150);c.rotate((g.range?-.35:-.05)-kick*1.32);tool(c,weapon,skins.get(weapon)?.color);c.restore();
  if(g.range&&age<.26){c.globalAlpha=1-age/.26;c.strokeStyle=g.color;c.lineWidth=10;c.beginPath();c.arc(-55,-27,55+age*490,.2,2.97);c.stroke()}
  }else if(weapon===1){
  poly(dark,-5,3,3,-5,103,52,90,76);
@@ -1269,22 +1289,81 @@ function creature(w,e){
  if(boss){box(-3,-6,6,1,light);for(let i=-1;i<=1;i++)box(2*i-.5,-8,1,2,light)}
 }
 const atlas=$('atlas');
+let roaming=false,remaining=[],collection=[];
+const skins=new Map();
+const materials={
+ prism:'Spektrum',forest:'Beringin',river:'Arus',desert:'Oasis',wild:'Duri Beracun',
+ snow:'Embun Beku',volcano:'Magma',abyss:'Palung',ancient:'Fosil Rex',cosmos:'Meteor',
+ sakura:'Sakura',temple:'Titan',angel:'Serafim',hell:'Neraka',eclipse:'Gerhana Kembar',
+ magic:'Rune',alien:'Plasma Alien',stormlands:'Petir',tundra:'Aurora'
+};
+const types=[ROCK,SPADE,AXE,BLADE,7,8,5];
+function treasure(area,kind){
+ const id=types[kind],color=worlds.find(w=>w.key===area)?.light||'#ffadf1';
+ return {...guns[id],id,color,name:['Pickaxe','Sekop','Kapak','Pedang','Palu','Sabit','Katana'][kind]+' '+materials[area]}
+}
+function renderFinds(){
+ const list=$('lootList');list.replaceChildren();
+ $('lootTitle').textContent='◆ Alat portal · '+collection.length+' jenis';
+ if(!collection.length){
+  const msg=document.createElement('small');msg.textContent='Buka Portal (G) → Jelajah lalu dekati cahaya emas.';list.append(msg)
+ }
+ for(const [area,k,count] of collection){
+  const g=treasure(area,k),b=document.createElement('button');
+  b.style.borderColor=g.color;
+  b.innerHTML=g.name+' ×'+count+'<small>'+labels[area]+' · '+g.desc+'</small>';
+  b.onclick=()=>{assignTool(g.id,g);bag.close();toast(g.name+' • '+g.desc)};
+  list.append(b)
+ }
+}
+function assignTool(n,variant){
+ const prev=loadout.indexOf(n);
+ if(prev>=0)loadout[prev]=loadout[slot];
+ loadout[slot]=n;
+ if(variant)skins.set(n,variant);else skins.delete(n);
+ remember();if(playing)activate(slot)
+}
+function drawFinds(){
+ for(const [k,x,z] of remaining){
+  const dist=Math.hypot(x-X,z-Z);
+  if(dist>23)continue;
+  const g=treasure(mode,k),h=surface(x,z)+1.35+.16*Math.sin(3*clock+k);
+  const [a,b,d]=camera(x,h,z);
+  if(d<.6)continue;
+  const u=W/2+a*F/d,v=B/2-b*F/d,size=Math.max(13,Math.min(38,F*.52/d));
+  if(u<0||u>W)continue;
+  c.save();c.translate(u,v);c.textAlign='center';
+  c.fillStyle='#ffdb674d';c.fillRect(-size*.13,-size*3,size*.26,size*5);
+  c.fillStyle='#071930';c.strokeStyle='#ffdd75';c.lineWidth=2;
+  c.beginPath();c.arc(0,0,size,0,Math.PI*2);c.fill();c.stroke();
+  c.save();c.scale(size/147,size/147);c.translate(0,44);tool(c,g.id,g.color);c.restore();
+  c.font='bold 13px system-ui';const caption=(dist<15?g.name+' · ':'')+Math.ceil(dist)+' m';
+  const len=c.measureText(caption).width+14;c.fillStyle='#071930ed';c.fillRect(-len/2,-size-24,len,21);
+  c.fillStyle='#fff0a5';c.fillText(caption,0,-size-9);c.restore()
+ }
+}
 const portalHint=$('atlasHint').textContent;
-function openAtlas(){
- if(!playing||atlas.open)return;
+$('tour').onclick=()=>openAtlas(true);
+$('fight').onclick=()=>openAtlas(false);
+function openAtlas(tour=roaming){
+ if(!playing)return;
+ $('portalModes').hidden=false;
+ $('tour').className=tour?'on':'';
+ $('fight').className=tour?'':'on';
  release();let list=$('destinations');list.replaceChildren();
- list.className='';$('atlasTitle').textContent='Portal dunia';$('atlasHint').textContent=portalHint;
+ list.className='';$('atlasTitle').textContent='Portal dunia';$('atlasHint').textContent=tour?'Temukan 3 alat per portal tanpa serangan monster. Alat berganti pukul 00.00 WITA.':portalHint;
  for(let w of [{key:'explore',name:'Jelajah',sky:'#145d76',light:'#87ffea'}, {key:'prism',name:'Portal Pelangi',sky:'#592d97',light:'#ffaafb',foes:prismNames},...worlds]){
   let b=document.createElement('button'),title=document.createElement('strong'),subtitle=document.createElement('small'),status=document.createElement('span');
   b.style.background='linear-gradient(115deg,'+w.sky+',#101d35 93%)';b.style.borderColor=w.light+'80';
-  title.textContent=w.name;subtitle.textContent=w.foes?.[3]||'Pulau utama';
-  status.textContent=mode===w.key?'Di sini':!w.foes?'⌂':progress[w.key]===16?'↻ Main lagi':(progress[w.key]||0)+' / 16';
-  status.style.color=w.light;b.disabled=mode===w.key;
+  const here=mode===w.key&&(!w.foes||tour===roaming);
+  title.textContent=w.foes?w.name:'Pulau utama';subtitle.textContent=tour&&w.foes?'◆ '+materials[w.key]:w.foes?.[3]||'Jelajah';
+  status.textContent=here?'Di sini':!w.foes?'⌂':tour?'Jelajahi →':progress[w.key]===16?'↻ Main lagi':(progress[w.key]||0)+' / 16';
+  status.style.color=w.light;b.disabled=here;
   b.append(title,subtitle,status);
-  b.onclick=()=>{atlas.close();save();begin(w.key)};
+  b.onclick=()=>{atlas.close();save();begin(w.key,null,tour)};
   list.append(b)
  }
- atlas.showModal();list.scrollTop=0
+ if(!atlas.open)atlas.showModal();list.scrollTop=0
 }
 $('atlasClose').onclick=()=>atlas.close();
 atlas.onclose=()=>{portalReady=performance.now()+1200};
@@ -1443,6 +1522,7 @@ function draw(){
  }
  if(mode==='explore')drawArches();
  if(mode==='explore'||expedition())drawPortal();
+ if(expedition())drawFinds();
  drawTeam();drawBolts();gripArt();weaponArt()
 }
 function choose(t){equip(0);selected=t;[...$('bar').children].forEach((b,i)=>b.className=pageId(i)===t?'on':'')}
@@ -1470,6 +1550,7 @@ function shortName(id){
 function openBlocks(){
  if(!playing||atlas.open)return;
  release();
+ $('portalModes').hidden=true;
  $('atlasTitle').textContent='Blok 19 portal';
  $('atlasHint').textContent='Persediaan tanpa batas. Pilih blok lalu tekan E atau ketuk Pasang.';
  const list=$('destinations');
@@ -1486,7 +1567,7 @@ function openBlocks(){
    list.append(b)
   }
  }
- atlas.showModal();list.scrollTop=0
+ if(!atlas.open)atlas.showModal();list.scrollTop=0
 }
 let portalReady=0;
 function returnHome(){
@@ -1502,7 +1583,7 @@ function travel(){
 function gateX(){return expedition()?-2.5:.5}
 function atGate(){return mode!=='vs'&&Math.abs(X-gateX())<1.33&&Math.abs(Z+7.5)<.65&&Y<13.5}
 
-$('blocks').onclick=openBlocks;$('gateJump').onclick=openAtlas;$('enterPrism').onclick=()=>begin('prism');
+$('blocks').onclick=openBlocks;$('gateJump').onclick=()=>openAtlas();$('enterPrism').onclick=()=>begin('prism');
 function drawPortal(){
  const gx=gateX(),z=-7.5,base=9;
  if(Math.hypot(X-gx,Z-z)>32||camera(gx,11,z)[2]<.1)return;
@@ -1909,7 +1990,7 @@ function sync(data){
  progress=data.progress||{};slain=data.slain;cleared=data.vs===17;
  let rebuildMap=false;
  for(let ev of data.events){
-  if(ev.welcome){me=ev.welcome;ev.history.forEach(chatLine)}
+  if(ev.welcome){skins.clear();collection=[];remaining=[];me=ev.welcome;ev.history.forEach(chatLine)}
   if(ev.chat){
    chatLine(ev.chat);
    if(!social.open&&ev.chat[0]!==crew.find(q=>q.id===me)?.name){unread++;toast(ev.chat.join(' • '))}
@@ -1918,7 +1999,12 @@ function sync(data){
    epoch=ev.epoch;rebuildMap=false;
    for(let box of [atlas,social,menu,owner,bag,$('book'),end])if(box.open)box.close();
    if(!ev.area){home();continue}
-   changes=ev.blocks;begin(ev.area,ev.pos);yaw=ev.view
+   changes=ev.blocks;begin(ev.area,ev.pos,!!ev.roaming);yaw=ev.view
+  }
+  if(ev.remaining){
+   remaining=ev.remaining;collection=ev.bag;dirty=true;
+   if(bag.open)renderFinds();
+   if(ev.found!=null)toast('◆ '+treasure(mode,ev.found).name+' masuk Tas'+(remaining.length?'':' • Lengkap hari ini!'))
   }
   if(ev.correct&&playing){[X,Y,Z]=ev.correct;vy=0;generate(X,Z)}
   if(ev.edit&&playing){
