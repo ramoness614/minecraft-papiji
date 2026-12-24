@@ -182,6 +182,11 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 #atlasClose{float:right}
 #destinations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px;margin-top:12px;overflow:auto;max-height:62dvh}
 #destinations button{margin:0;text-align:left;height:auto;min-height:86px;padding:10px 12px;color:white;text-shadow:0 1px 3px #000}
+#destinations.catalog{grid-template-columns:repeat(4,minmax(0,1fr));touch-action:pan-y;padding:2px 5px 12px}
+#destinations.catalog h3{grid-column:1/-1;font-size:15px;margin:10px 0 0;color:#97f5e6}
+#destinations.catalog button{min-height:54px;padding:6px;text-align:center;font-size:13px;overflow-wrap:anywhere;background:#142844;border-top:8px solid transparent}
+#destinations.catalog button.on{outline:2px solid #fff}
+@media(max-width:480px){#destinations.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #destinations button:disabled{outline:2px solid white;outline-offset:-3px}
 #destinations strong{font-size:16px}
 #destinations small,#destinations span{display:block;color:#eef4ff;font-size:12px;line-height:1.6}
@@ -189,7 +194,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 @media(max-width:520px){#destinations{grid-template-columns:1fr 1fr}#destinations button{padding:8px}#destinations strong{font-size:14px}}
 </style>
 <dialog id="atlas" aria-labelledby="atlasTitle"><button id="atlasClose" aria-label="Tutup">✕</button>
-<h2 id="atlasTitle">Portal dunia</h2><small>Setiap dunia punya 15 monster dan 1 boss. Pilih tujuan untuk berpindah.</small><div id="destinations"></div></dialog>
+<h2 id="atlasTitle">Portal dunia</h2><small id="atlasHint">Setiap dunia punya 15 monster dan 1 boss. Pilih tujuan untuk berpindah.</small><div id="destinations"></div></dialog>
 <dialog id="social"  aria-labelledby="teamTitle">
 <button id="closeSocial" aria-label="Tutup">✕</button><h2 id="teamTitle">Teman &amp; chat</h2>
 <small id="online"></small><div id="friends"></div>
@@ -253,7 +258,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <div id="hint"></div><div id="dock"><button id="switch">Senjata</button><footer id="bar"></footer><div id="arms"><button id="gun1">7 · AWM<small>Zoom 3×</small></button><button id="gun2">8 · RPG<small>Area</small></button><button id="gun3">9 · Glock<small>Cepat</small></button></div></div>
 <dialog id="book"><strong>Jurnal monster</strong><p>Pilih nama untuk mengarahkan kamera. Bidik lalu gali atau tembak untuk mencatat monster.</p><div id="list"></div><button id="done" class="on">Kembali</button></dialog>
 <dialog id="menu"><strong>Sea Monster Hunter</strong>
-<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk memilih 18 dunia. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk berganti palet. Gunakan 1–6 lalu E untuk membangun. Tersesat? Tekan P atau ketuk Pulang untuk kembali ke titik awal Jelajah. Tekan A untuk membuka panel Admin. Setelah boss kalah, keluar dan masuk lagi ke portal yang sama untuk mengulang tiga gelombang dan boss.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
+<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk memilih 18 dunia. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk memilih blok dari semua 19 portal. Gunakan 1–6 untuk pilihan cepat dan E untuk membangun. Tersesat? Tekan P atau ketuk Pulang untuk kembali ke titik awal Jelajah. Tekan A untuk membuka panel Admin. Setelah boss kalah, keluar dan masuk lagi ke portal yang sama untuk mengulang tiga gelombang dan boss.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
 <p><b>Pantulkan tembakan</b> • Saat peluru berwarna kuning, hadap ke arahnya dan tekan F, klik kiri, atau ketuk tombol aksi utama. Peluru hijau kebiruan mengejar penembak dan memberikan damage asli saat mengenai monster.</p><p><b>Peralatan Bedrock</b> • F untuk satu blok atau menyerang. E untuk area 3×3 dengan pickaxe atau kapak dan 5×5 dengan sekop. Pedang menyerang dengan F. Setiap aksi yang berhasil memakai satu poin ketahanan. Tampilan UD dibulatkan ke atas. Lihat pemakaian tepatnya di Tas.</p><p><b>Pickaxe Pelangi</b> • F atau klik kiri untuk menggali satu blok atau menyerang monster. E atau klik kanan untuk menggali bidang 3×3. Di layar sentuh, ketuk Gali atau 3×3.</p><p><b>Senjata</b> • Tekan T untuk membuka atau menutup Tas. Pilih slot 7, 8, atau 9 untuk menyimpan senjata. Tekan M untuk kembali ke menu utama. Tekan F, klik kiri, atau ketuk Tembak. Saat memakai AWM, tekan E, klik kanan, atau ketuk 3× untuk zoom. AK474 menembak otomatis saat F, tombol Tembak, atau klik kiri dengan mouse terkunci ditahan. Amunisi tidak terbatas. Pilih Blok atau angka 1–6 untuk membangun.</p><p>Monster yang terkena tembakan masuk jurnal. Setelah menang di Vs Monster, dunia Jelajah tetap bebas monster. Ledakan RPG tidak merusak bangunan.</p>
 <p><b>Komputer</b> • Klik layar untuk mengunci mouse. Tombol panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
 <p>Jika mouse tidak terkunci, seret layar untuk menoleh. Gunakan F untuk menggali dan E untuk memasang.</p>
@@ -268,8 +273,8 @@ const names=['','Rumput','Batu','Kayu','Daun','Pasir','Bata','Kristal','Daun jin
 const colors=['','#8bcc59','#91a1ad','#ae713b','#36a078','#ffda83','#dc7050','#db64ff','#ff9d36','#47596c','#a8774d'];
 names.push('Air','Rubi','Jingga','Surya','Limau','Giok','Laguna','Safir','Nila','Ametis','Fuksia','Koral','Opal');
 colors.push('#54dcd5','#ff365f','#ff8736','#ffdb45','#b3ed35','#26db96','#3de6ed','#338aff','#6953e9','#ac58fb','#ff57c8','#ff92a1','#effeff');
-names.push('Tanah dunia','Batuan dunia','Inti portal','Kristal air');
-let slain=0,bank=0;
+
+let slain=0,hotBlocks;
 const prism=()=>mode==='prism';
 const N=56,H=32,S=N*N,SEA=6,world=new Uint8Array(S*H);
 let ox,oz,clock=0,seen=0,spirits=[],focus=null,changes={},collected=0,selected=1,keys={},surfaces=[],timer,dirty=true;
@@ -895,7 +900,7 @@ function begin(m,pos){
  $('landing').hidden=true;playing=true;stage=kills=0;shield=MAX_ARMOR;
  [X,Y,Z]=pos;vy=yaw=0;pitch=m==='vs'?.35:.11;grounded=false;
  generate(X,Z);while(Y<H&&blocked(X,Y,Z))Y=Math.floor(Y)+1;
- setBank(expedition()?1:0);activate(slot);hud();dirty=true;last=performance.now();
+ activate(slot);hud();dirty=true;last=performance.now();
  toast(labels[m]+(expedition()?' • Tersesat? Tekan P untuk pulang':' • G untuk portal • Enter untuk chat'))
 }
 function finish(){
@@ -1058,10 +1063,10 @@ function pickMine(wide){
  if(normal<0)return;
  for(let i=-radius;i<=radius;i++)for(let j=-radius;j<=radius;j++){
  let p=hit.pos.slice();p[(normal+1)%3]+=i;p[(normal+2)%3]+=j;
- let t=get(...p);if(!t||t===9||p[1]<SEA)continue;
- if(weapon===SPADE&&![1,5,10].includes(t))continue;
+ let t=get(...p);if(!t||(t===9&&changes[p.join(',')]!==9)||p[1]<SEA)continue;
+ if(weapon===SPADE&&![1,5,10].includes(t)&&!(t>=24&&t%4===0))continue;
  if(weapon===AXE&&![3,4,8].includes(t))continue;
- if(t===7&&mode==='explore')gems++;
+ if(t===7&&mode==='explore'&&changes[p.join(',')]!==7)gems++;
  edits.push([...p,0]);n++
  }
  if(!n)return toast(weapon===SPADE?'Bidik rumput, pasir atau tanah':weapon===AXE?'Bidik kayu atau daun':'Blok ini tidak bisa digali');
@@ -1081,11 +1086,11 @@ function action(place){
  let t=get(...h.pos),p=place?h.prev:h.pos;
  if(!p||!valid(...p)||p[1]<SEA)return toast('Batas dunia');
  if(place&&intersects(...p))return toast('Mundur sedikit untuk memasang blok');
- if(!place&&t===9)return toast('Batuan dasar tidak bisa digali');
+ if(!place&&t===9&&changes[p.join(',')]!==9)return toast('Batuan dasar tidak bisa digali');
  send('edit',{rows:[[...p,place?selected:0]]});
- if(!place&&t===7&&mode==='explore')collected++;
+ if(!place&&t===7&&mode==='explore'&&changes[p.join(',')]!==7)collected++;
  rebuild();save();
- if(!place&&t===7&&mode==='explore')toast(collected===5?'Misi lima kristal selesai!':'◆ Kristal ditemukan!')
+ if(!place&&t===7&&mode==='explore'&&changes[p.join(',')]!==7)toast(collected===5?'Misi lima kristal selesai!':'◆ Kristal ditemukan!')
 }
 let W,B,F,sy,cy,sp,cp,sky;
 function resize(){
@@ -1138,8 +1143,15 @@ const worlds=[
  ['tundra','Tundra','tundra','102947','d8ece7','527682','307797','82ffdb','Rubah Kutub|Burung Hantu Salju|Mamut Es','Raja Aurora']
 ].map(([key,name,form,...v],index)=>{
  const [sky,soil,leaf,water,light]=v.slice(0,5).map(x=>'#'+x);
- const shades=[soil,leaf,light,water].map(col=>[.78,.86,1,.52,.94,.71].map(k=>shade(col,k)));
- return {key,name,form,index,sky,soil,leaf,water,light,shades,foes:[...v[5].split('|'),v[6]]}
+ // Permanent IDs use the original world index, independent of menu order.
+ const blocks=[soil,leaf,light,water].map((col,j)=>{
+  const id=24+4*index+j;
+  colors[id]=col;
+  names[id]=['Tanah','Batuan','Inti','Kristal air'][j]+' '+name;
+  palette[id]=[.78,.86,1,.52,.94,.71].map(k=>shade(col,k));
+  return id
+ });
+ return {key,name,form,index,sky,soil,leaf,water,light,blocks,foes:[...v[5].split('|'),v[6]]}
 });
 // Reorder only after assigning permanent terrain seeds and boss patterns.
 const tundra=worlds.pop(),stormlands=worlds.pop();
@@ -1172,35 +1184,35 @@ function landscape(w,x,z){
 }
 function regionColumn(w,x,z){
  const h=landscape(w,x,z),r=Math.hypot(x,z),kind=w.form;
- const soil=kind==='split'&&x>0?25:24;
- for(let y=1;y<=h;y++)set(x,y,z,y===1?9:y===h?soil:25);
+ const soil=kind==='split'&&x>0?w.blocks[1]:w.blocks[0];
+ for(let y=1;y<=h;y++)set(x,y,z,y===1?9:y===h?soil:w.blocks[1]);
  if(r<8||Math.abs(x+2)<4&&Math.abs(z+8)<4)return;
  const seed=hash(x+39*w.index,z),l=3+Math.floor(hash(z,x)*5);
  if(kind==='storm'){
   if(seed>.965&&h>=6){
-   for(let j=1;j<=l+2;j++)set(x,h+j,z,j===l+2?26:25);
-   set(x-1,h+l,z,26);set(x+1,h+l,z,26)
+   for(let j=1;j<=l+2;j++)set(x,h+j,z,j===l+2?w.blocks[2]:w.blocks[1]);
+   set(x-1,h+l,z,w.blocks[2]);set(x+1,h+l,z,w.blocks[2])
   }
  }else if(kind==='tundra'){
   if(seed>.944&&h>=6){
-   for(let j=1;j<=3;j++)set(x,h+j,z,25);
-   set(x,h+4,z,24);
-   for(let i of [-1,1]){set(x+i,h+2,z,25);set(x,h+2,z+i,25)}
+   for(let j=1;j<=3;j++)set(x,h+j,z,w.blocks[1]);
+   set(x,h+4,z,w.blocks[0]);
+   for(let i of [-1,1]){set(x+i,h+2,z,w.blocks[1]);set(x,h+2,z+i,w.blocks[1])}
   }
  }else if(['grove','thorns','ferns','mushroom'].includes(kind)&&seed>.944){
   for(let j=1;j<=l;j++)set(x,h+j,z,3);
   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
    let d=Math.abs(a)+Math.abs(b);
    if(d>3)continue;
-   set(x+a,h+l,z+b,kind==='mushroom'&&d===2?26:w.index===9?24:25);
-   if(d<2)set(x+a,h+l+1,z+b,kind==='ferns'?24:25)
+   set(x+a,h+l,z+b,kind==='mushroom'&&d===2?w.blocks[2]:w.index===9?w.blocks[0]:w.blocks[1]);
+   if(d<2)set(x+a,h+l+1,z+b,kind==='ferns'?w.blocks[0]:w.blocks[1])
   }
  }else if(['ruins','spire','split'].includes(kind)&&x%6===0&&z%6===0){
-  for(let j=1;j<=8;j++)set(x,h+j,z,j%4===0?26:25);
-  for(let j=-1;j<=1;j++)set(x+j,h+8,z,24)
+  for(let j=1;j<=8;j++)set(x,h+j,z,j%4===0?w.blocks[2]:w.blocks[1]);
+  for(let j=-1;j<=1;j++)set(x+j,h+8,z,w.blocks[0])
  }else if(seed>.971&&kind!=='cone'&&h>=6){
-  for(let j=1;j<=l;j++)set(x,h+j,z,j===l?26:25);
-  if(kind==='dunes'||kind==='craters')set(x+1,h+2,z,26)
+  for(let j=1;j<=l;j++)set(x,h+j,z,j===l?w.blocks[2]:w.blocks[1]);
+  if(kind==='dunes'||kind==='craters')set(x+1,h+2,z,w.blocks[2])
  }
 }
 function creature(w,e){
@@ -1257,9 +1269,11 @@ function creature(w,e){
  if(boss){box(-3,-6,6,1,light);for(let i=-1;i<=1;i++)box(2*i-.5,-8,1,2,light)}
 }
 const atlas=$('atlas');
+const portalHint=$('atlasHint').textContent;
 function openAtlas(){
  if(!playing||atlas.open)return;
  release();let list=$('destinations');list.replaceChildren();
+ list.className='';$('atlasTitle').textContent='Portal dunia';$('atlasHint').textContent=portalHint;
  for(let w of [{key:'explore',name:'Jelajah',sky:'#145d76',light:'#87ffea'}, {key:'prism',name:'Portal Pelangi',sky:'#592d97',light:'#ffaafb',foes:prismNames},...worlds]){
   let b=document.createElement('button'),title=document.createElement('strong'),subtitle=document.createElement('small'),status=document.createElement('span');
   b.style.background='linear-gradient(115deg,'+w.sky+',#101d35 93%)';b.style.borderColor=w.light+'80';
@@ -1370,12 +1384,13 @@ function draw(){
  
  continue
  }
- let {i,t,x,y,z,dist}=o,side=i!==2&&i!==3,base=t>=24?theme.shades[t-24][i]:palette[t===1&&side?10:t][i];
+ let {i,t,x,y,z,dist}=o,side=i!==2&&i!==3,base=palette[t===1&&side?10:t][i];
  patch(o,0,0,1,1,base,base);
  if(t>=12&&t<=23&&dist<11){patch(o,0,0,1,.045,'#fff6');patch(o,0,0,.045,1,'#fff4');
  if(t%3===0){patch(o,.42,.25,.16,.5,'#fff6');patch(o,.25,.42,.5,.16,'#fff6')}
  if(t%3===1)patch(o,.2,.2,.6,.6,'#fff2','#fff5')}
- if(t===26&&dist<12)patch(o,.2,.2,.6,.6,"#ffffff77");
+ if(t>=24&&t%4===2&&dist<12)patch(o,.2,.2,.6,.6,"#ffffff77");
+ if(t>=24&&t%4===3&&dist<12){patch(o,.12,.18,.76,.08,"#ffffff88");patch(o,.12,.26,.08,.44,"#ffffff66")}
  if(t===1&&side)patch(o,0,.76,1,.24,palette[1][i]);
  if(t===7){patch(o,.13,.13,.74,.74,'#9842de');patch(o,.25,.25,.5,.5,'#ffa4fa');patch(o,.4,.16,.16,.68,'#fff');patch(o,.2,.42,.58,.16,'white')}
  if(dist<12&&t!==7){
@@ -1431,13 +1446,48 @@ function draw(){
  drawTeam();drawBolts();gripArt();weaponArt()
 }
 function choose(t){equip(0);selected=t;[...$('bar').children].forEach((b,i)=>b.className=pageId(i)===t?'on':'')}
-function pageId(i){return (bank?6+6*bank:1)+i}
-function setBank(n){
- bank=n;selected=pageId(0);$('bar').replaceChildren();
- $('blocks').textContent=['Blok · B','Prisma I · B','Prisma II · B'][n];
- for(let i=0;i<6;i++){let t=pageId(i),b=document.createElement('button');b.innerHTML='<i style="--c:'+colors[t]+'"></i>'+names[t];b.onclick=()=>choose(t);$('bar').append(b)}
+const blockGroups=[
+ {name:'Dasar',blocks:[1,2,3,4,5,6,7,8,9,10]},
+ {name:'Portal Pelangi',blocks:Array.from({length:12},(_,i)=>12+i)},
+ ...worlds
+];
+function pageId(i){return hotBlocks[i]}
+function setBank(group,t){
+ const ids=group.blocks,start=Math.floor(ids.indexOf(t)/6)*6;
+ hotBlocks=ids.slice(start,start+6);
+ for(let extra of [3,4])if(hotBlocks.length<6)hotBlocks.push(extra);
+ $('bar').replaceChildren();
+ for(let id of hotBlocks){
+  const b=document.createElement('button');
+  b.title=names[id];
+  b.innerHTML='<i style="--c:'+colors[id]+'"></i>'+shortName(id);
+  b.onclick=()=>choose(id);$('bar').append(b)
+ }
 }
-function cycleBank(){setBank((bank+1)%3);choose(selected)}
+function shortName(id){
+ return id>=24?['Tanah','Batuan','Inti','Kristal'][id%4]:id===8?'Jingga':id===9?'Dasar':names[id]
+}
+function openBlocks(){
+ if(!playing||atlas.open)return;
+ release();
+ $('atlasTitle').textContent='Blok 19 portal';
+ $('atlasHint').textContent='Persediaan tanpa batas. Pilih blok lalu tekan E atau ketuk Pasang.';
+ const list=$('destinations');
+ list.className='catalog';list.replaceChildren();
+ for(let group of blockGroups){
+  const heading=document.createElement('h3');
+  heading.textContent=group.name;list.append(heading);
+  for(let id of group.blocks){
+   const b=document.createElement('button');
+   b.style.borderTopColor=colors[id];
+   b.title=names[id];b.textContent=id>=24?names[id].slice(0,-group.name.length-1):names[id];
+   if(id===selected)b.className='on';
+   b.onclick=()=>{setBank(group,id);choose(id);atlas.close();toast(names[id])};
+   list.append(b)
+  }
+ }
+ atlas.showModal();list.scrollTop=0
+}
 let portalReady=0;
 function returnHome(){
  if(!playing||!expedition())return;
@@ -1452,7 +1502,7 @@ function travel(){
 function gateX(){return expedition()?-2.5:.5}
 function atGate(){return mode!=='vs'&&Math.abs(X-gateX())<1.33&&Math.abs(Z+7.5)<.65&&Y<13.5}
 
-$('blocks').onclick=cycleBank;$('gateJump').onclick=openAtlas;$('enterPrism').onclick=()=>begin('prism');
+$('blocks').onclick=openBlocks;$('gateJump').onclick=openAtlas;$('enterPrism').onclick=()=>begin('prism');
 function drawPortal(){
  const gx=gateX(),z=-7.5,base=9;
  if(Math.hypot(X-gx,Z-z)>32||camera(gx,11,z)[2]<.1)return;
@@ -1498,7 +1548,7 @@ function drawPortal(){
  c.save();c.font='bold 15px system-ui';c.textAlign='center';c.fillStyle=dark;
  x=Math.max(93,Math.min(W-93,x));c.fillRect(x-91,y-19,182,28);c.fillStyle='#fffabb';c.fillText(expedition()?'PULANG':'PORTAL PELANGI',x,y);c.restore()
 }
-setBank(0);
+setBank(blockGroups[0],1);
 function look(a,b){if(grab?.holding)return;if(zoomed){a/=3;b/=3}yaw+=a;pitch=Math.min(1.48,Math.max(-1.48,pitch-b));dirty=true}
 let pointer=null,touchMode=matchMedia('(pointer:coarse)').matches,free=false;
 function controls(){document.body.classList.toggle('touch',touchMode);$('touch').textContent=touchMode?'Mouse':'Sentuh';keys={}}
@@ -1558,7 +1608,7 @@ window.onkeydown=e=>{if(gate.open||!connected||social.open||atlas.open)return;
  keys[e.code]=true;if(e.repeat)return;
  if(/^[7-9]$/.test(e.key))activate(+e.key-7);
  if(/^[1-6]$/.test(e.key))choose(pageId(+e.key-1));
- if(e.code==='KeyB')cycleBank();if(e.code==='KeyG')openAtlas();
+ if(e.code==='KeyB')openBlocks();if(e.code==='KeyG')openAtlas();
  if(e.code==='KeyF'||e.code==='KeyE')action(e.code==='KeyE');
  if(e.code==='KeyI')inventory();if(e.code==='KeyM')send('area',{area:''});if(e.code==='KeyJ'){document.exitPointerLock?.();journal()}
  if(e.code==='KeyH'){document.exitPointerLock?.();$('help').click()}

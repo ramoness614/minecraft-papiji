@@ -70,7 +70,7 @@ Data akun layanan berada di /var/lib/sea-monster-hunter/players.sqlite. Untuk me
 
 ## Kontrol
 
-Tombol panah ↑ ↓ ← → untuk bergerak, F menyerang atau menangkis, E aksi alternatif, T membuka Tas, P pulang dari portal, A panel Admin, J jurnal, G portal, dan B mengganti kelompok blok. Di Jelajah, jalan lurus dari titik awal untuk melewati gerbang.
+Tombol panah ↑ ↓ ← → untuk bergerak, F menyerang atau menangkis, E aksi alternatif, T membuka Tas, P pulang dari portal, A panel Admin, J jurnal, G portal, dan B membuka koleksi blok. Semua pemain langsung mendapat 12 blok Pelangi, 4 blok dari masing-masing 18 dunia, dan 10 blok dasar tanpa batas. Pilih blok, arahkan ke permukaan lalu tekan E. Tombol 1–6 memilih blok di bilah cepat. Bangunan tersimpan per dunia. Di Jelajah, jalan lurus dari titik awal untuk melewati gerbang.
 
 ## Pengujian
 
