@@ -10,7 +10,8 @@ from collections import deque
 from websockets.frames import Opcode
 from websockets.server import ServerProtocol
 
-REALMS = ('forest', 'river', 'desert', 'wild', 'snow', 'volcano', 'abyss', 'ancient', 'cosmos', 'sakura', 'temple', 'angel', 'hell', 'eclipse', 'magic', 'alien')
+# Append new keys to preserve existing boss HP. Display order lives in the client.
+REALMS = ('forest', 'river', 'desert', 'wild', 'snow', 'volcano', 'abyss', 'ancient', 'cosmos', 'sakura', 'temple', 'angel', 'hell', 'eclipse', 'magic', 'alien', 'stormlands', 'tundra')
 DUNGEONS = ('prism',) + REALMS
 AREAS = ('explore', 'vs') + DUNGEONS
 ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16)

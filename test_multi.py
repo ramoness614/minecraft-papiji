@@ -167,7 +167,8 @@ class LiveTest(unittest.TestCase):
 
     def test_portal_campaigns(self):
         from multiplayer import REALMS
-        self.assertEqual(len(set(REALMS)),16)
+        self.assertEqual(len(set(REALMS)),18)
+        self.assertEqual(REALMS[16:],('stormlands','tundra'))
         self.team()
         for idx,area in enumerate(REALMS):
             with self.subTest(area=area):

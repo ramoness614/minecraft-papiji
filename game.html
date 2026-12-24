@@ -253,7 +253,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <div id="hint"></div><div id="dock"><button id="switch">Senjata</button><footer id="bar"></footer><div id="arms"><button id="gun1">7 · AWM<small>Zoom 3×</small></button><button id="gun2">8 · RPG<small>Area</small></button><button id="gun3">9 · Glock<small>Cepat</small></button></div></div>
 <dialog id="book"><strong>Jurnal monster</strong><p>Pilih nama untuk mengarahkan kamera. Bidik lalu gali atau tembak untuk mencatat monster.</p><div id="list"></div><button id="done" class="on">Kembali</button></dialog>
 <dialog id="menu"><strong>Sea Monster Hunter</strong>
-<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk memilih 16 dunia baru. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk berganti palet. Gunakan 1–6 lalu E untuk membangun. Tersesat? Tekan P atau ketuk Pulang untuk kembali ke titik awal Jelajah. Tekan A untuk membuka panel Admin. Setelah boss kalah, keluar dan masuk lagi ke portal yang sama untuk mengulang tiga gelombang dan boss.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
+<p><b>Portal Pelangi</b> • Di Jelajah, berjalan ke portal di depan titik awal. Tekan G atau ketuk Portal untuk memilih 18 dunia. Gerbang berwarna mengelilingi titik awal. Pilih Jelajah untuk kembali dari pertarungan. Gerbang pulang ada di kiri depan saat tiba di Alam Prisma. Di Alam Prisma, kalahkan tiga gelombang lalu hancurkan lima lapis perisai Raja Spektrum. Gunakan J untuk membidik musuh. Tekan B atau ketuk Blok untuk berganti palet. Gunakan 1–6 lalu E untuk membangun. Tersesat? Tekan P atau ketuk Pulang untuk kembali ke titik awal Jelajah. Tekan A untuk membuka panel Admin. Setelah boss kalah, keluar dan masuk lagi ke portal yang sama untuk mengulang tiga gelombang dan boss.</p><p>Jelajahi pulau tanpa batas peta tetap. Kamu mengapung otomatis di laut. Tahan Spasi atau Lompat untuk naik ke pantai. Gali kristal ungu untuk menambah koleksi.</p><p>Buka Jurnal (J) untuk mencari 17 monster. Pilih namanya untuk menoleh, lalu tekan F atau Gali untuk mencatatnya. Di Jelajah, monster bersifat pasif. Dalam pertempuran, hindari bola api dan kalahkan semua musuh. Giant Tall Hand turun dari langit. Lari lebih dari 2,6 blok dalam 2,1 detik atau serang saat dicengkeram. Cengkeraman melukai HP meski armor aktif.</p>
 <p><b>Pantulkan tembakan</b> • Saat peluru berwarna kuning, hadap ke arahnya dan tekan F, klik kiri, atau ketuk tombol aksi utama. Peluru hijau kebiruan mengejar penembak dan memberikan damage asli saat mengenai monster.</p><p><b>Peralatan Bedrock</b> • F untuk satu blok atau menyerang. E untuk area 3×3 dengan pickaxe atau kapak dan 5×5 dengan sekop. Pedang menyerang dengan F. Setiap aksi yang berhasil memakai satu poin ketahanan. Tampilan UD dibulatkan ke atas. Lihat pemakaian tepatnya di Tas.</p><p><b>Pickaxe Pelangi</b> • F atau klik kiri untuk menggali satu blok atau menyerang monster. E atau klik kanan untuk menggali bidang 3×3. Di layar sentuh, ketuk Gali atau 3×3.</p><p><b>Senjata</b> • Tekan T untuk membuka atau menutup Tas. Pilih slot 7, 8, atau 9 untuk menyimpan senjata. Tekan M untuk kembali ke menu utama. Tekan F, klik kiri, atau ketuk Tembak. Saat memakai AWM, tekan E, klik kanan, atau ketuk 3× untuk zoom. AK474 menembak otomatis saat F, tombol Tembak, atau klik kiri dengan mouse terkunci ditahan. Amunisi tidak terbatas. Pilih Blok atau angka 1–6 untuk membangun.</p><p>Monster yang terkena tembakan masuk jurnal. Setelah menang di Vs Monster, dunia Jelajah tetap bebas monster. Ledakan RPG tidak merusak bangunan.</p>
 <p><b>Komputer</b> • Klik layar untuk mengunci mouse. Tombol panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
 <p>Jika mouse tidak terkunci, seret layar untuk menoleh. Gunakan F untuk menggali dan E untuk memasang.</p>
@@ -1133,12 +1133,18 @@ const worlds=[
  ['hell','Iblis','rift','35091a','92302c','461628','df2c15','ff8942','Anjing Bara|Kelelawar Api|Penjaga Neraka','Adipati Tanduk'],
  ['eclipse','Malaikat dan Iblis','split','301958','ede3ff','b92e43','6c328d','ffcf70','Serigala Senja|Sayap Kembar|Ksatria Gerhana','Penguasa Dua Langit'],
  ['magic','Hutan Ajaib','mushroom','191244','39847b','8c43c8','35338d','7affd1','Rusa Rune|Peri Kabut|Jamur Raksasa','Penyihir Rimba'],
- ['alien','Dunia Alien','craters','26134b','7d5ea8','409a64','5fd94a','b5ff48','Pelacak Asam|Drone Spora|Mutan Plasma','Induk Nebula']
+ ['alien','Dunia Alien','craters','26134b','7d5ea8','409a64','5fd94a','b5ff48','Pelacak Asam|Drone Spora|Mutan Plasma','Induk Nebula'],
+ ['stormlands','Stormlands','storm','161b47','525387','30265f','233d7c','ffe976','Serigala Petir|Elang Topan|Golem Guntur','Naga Halilintar'],
+ ['tundra','Tundra','tundra','102947','d8ece7','527682','307797','82ffdb','Rubah Kutub|Burung Hantu Salju|Mamut Es','Raja Aurora']
 ].map(([key,name,form,...v],index)=>{
  const [sky,soil,leaf,water,light]=v.slice(0,5).map(x=>'#'+x);
  const shades=[soil,leaf,light,water].map(col=>[.78,.86,1,.52,.94,.71].map(k=>shade(col,k)));
  return {key,name,form,index,sky,soil,leaf,water,light,shades,foes:[...v[5].split('|'),v[6]]}
 });
+// Reorder only after assigning permanent terrain seeds and boss patterns.
+const tundra=worlds.pop(),stormlands=worlds.pop();
+worlds.splice(worlds.findIndex(w=>w.key==='cosmos'),0,stormlands);
+worlds.splice(worlds.findIndex(w=>w.key==='angel')+1,0,tundra);
 const realm=()=>worlds.find(w=>w.key===mode);
 const expedition=()=>prism()||!!realm();
 let progress={};
@@ -1148,6 +1154,8 @@ function landscape(w,x,z){
  if(r<6||(Math.abs(x+2)<2&&z>=-9&&z<=0))return 8;
  const river=Math.abs(x-6-4*Math.sin(z*.25));
  switch(w.form){
+ case 'storm':return n<.34?3:Math.floor(7+4*n+Math.max(0,n-.68)*16);
+ case 'tundra':return n<.25?4:Math.floor(7+2*n+Math.sin(z*.23)*.7);
  case 'stream':return river<3?3:Math.min(10,7+Math.floor(n*4));
  case 'dunes':return Math.floor(9+2*Math.sin(x*.35+z*.16)+n*2);
  case 'cone':{const d=Math.hypot(x,z+19);return d<3||river<1.5?3:Math.floor(8+Math.max(0,12-d)*1.3)}
@@ -1168,7 +1176,18 @@ function regionColumn(w,x,z){
  for(let y=1;y<=h;y++)set(x,y,z,y===1?9:y===h?soil:25);
  if(r<8||Math.abs(x+2)<4&&Math.abs(z+8)<4)return;
  const seed=hash(x+39*w.index,z),l=3+Math.floor(hash(z,x)*5);
- if(['grove','thorns','ferns','mushroom'].includes(kind)&&seed>.944){
+ if(kind==='storm'){
+  if(seed>.965&&h>=6){
+   for(let j=1;j<=l+2;j++)set(x,h+j,z,j===l+2?26:25);
+   set(x-1,h+l,z,26);set(x+1,h+l,z,26)
+  }
+ }else if(kind==='tundra'){
+  if(seed>.944&&h>=6){
+   for(let j=1;j<=3;j++)set(x,h+j,z,25);
+   set(x,h+4,z,24);
+   for(let i of [-1,1]){set(x+i,h+2,z,25);set(x,h+2,z+i,25)}
+  }
+ }else if(['grove','thorns','ferns','mushroom'].includes(kind)&&seed>.944){
   for(let j=1;j<=l;j++)set(x,h+j,z,3);
   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
    let d=Math.abs(a)+Math.abs(b);
@@ -1205,6 +1224,13 @@ function creature(w,e){
    box(1,4,3,4+beat*sign,dark)
   }
   if(boss&&[6,8,14,15].includes(w.index))for(let j=0;j<9;j++)box(3+Math.sin(clock+j*.6)*2+j*.5,j,2,2,j%3?shell:light);
+  if(boss&&w.key==='stormlands'){
+   for(let j=0;j<6;j++){box(4+j,-4-j+beat,2,4,shell);box(4+j,-5-j+beat,2,1,light)}
+  }
+  if(boss&&w.key==='tundra'){
+   box(5,-3,2,8,'#efffff');box(4,4,2,2,light);
+   for(let j=0;j<5;j++){box(2+j,-6-j,2,2,light);if(j%2)box(2+j,-8-j,1,3,light)}
+  }
   if(boss&&w.key==='sakura'){
    for(let i=0;i<6;i++)box(6+Math.cos(i)*2,-4+Math.sin(i)*3,2,2,'#ffb6dd')
   }
@@ -1251,7 +1277,7 @@ atlas.onclose=()=>{portalReady=performance.now()+1200};
 const prismNames=['Pari Neon','Golem Rubi','Ubur Aurora','Raja Spektrum'];
 // A ring of walkable gates, open toward the center of the island.
 const arches=worlds.map((w,i)=>{
- const a=(i+.5)*Math.PI/8;
+ const a=(i+.5)*2*Math.PI/worlds.length;
  return {w,x:.5+12*Math.sin(a),z:.5-12*Math.cos(a),u:Math.cos(a),v:Math.sin(a)}
 });
 function nearbyGate(){
@@ -1291,6 +1317,14 @@ function draw(){
  c.lineWidth=1
  }
  if(theme){
+ if(mode==='tundra'){
+  for(let j=0;j<110;j++){
+   let x=j*W/110,y=hor-F*(.35+.08*Math.sin(j*.13+yaw)+.03*Math.cos(j*.31));
+   let glow=c.createLinearGradient(0,y-F*.3,0,y);
+   glow.addColorStop(0,'#987aff00');glow.addColorStop(.75,'#4bffc678');glow.addColorStop(1,'#afffff20');
+   c.fillStyle=glow;c.fillRect(x,y-F*.3,W/110+1,F*.3)
+  }
+ }
  c.fillStyle=theme.light;c.beginPath();c.arc(.74*W,hor-F*.34,F*.084,0,Math.PI*2);c.fill();
  for(let i=0;i<70;i++)c.fillRect(hash(i,44)*W,hor-hash(i,45)*F*.9,2,2)
  }
@@ -1369,6 +1403,20 @@ function draw(){
  }
  if(theme){
   const up=['volcano','abyss','magic','hell','alien'].includes(mode);
+  if(mode==='stormlands'){
+   c.strokeStyle='#abcfffa8';c.lineWidth=1;c.beginPath();
+   for(let j=1;j<=100;j++){
+    let t=(hash(j,22)+clock*(.73+hash(j,4)*.4))%1,x=hash(j,71)*(W+120)-120*t;
+    c.moveTo(x,t*B);c.lineTo(x-4,t*B+14)
+   }
+   c.stroke();
+   if(clock%6<.32){
+    const x=W*(.2+.6*hash(Math.floor(clock/6),14));
+    c.strokeStyle='#fffab9';c.lineWidth=2;c.beginPath();c.moveTo(x,0);
+    for(let j=1;j<10;j++)c.lineTo(x+(hash(j,10)-.5)*48,j*B*.044);
+    c.stroke();c.lineWidth=1
+   }
+  }
   const petal=mode==='sakura';
   c.fillStyle=(petal?'#ffbfdf':theme.light)+'bc';
   for(let j=1;j<=46;j++){
@@ -1937,6 +1985,8 @@ function onlineStep(dt){
    if(realm()&&e.id===20){
     const attack=realm().index%4;
     const bolt=missiles[missiles.length-1];
+    if(mode==='stormlands')missiles.push({...bolt,y:Y+14,x:X,z:Z,duration:duration+.3});
+    if(mode==='tundra')for(let side of [-1,1])missiles.push({...bolt,x:e.x+side*5,duration:duration+.52});
     if(attack===0)bolt.duration*=.66;
     if(attack===1)for(const side of [-1,1])missiles.push({...bolt,endX:X+side*1.9,duration:duration+.14});
     if(attack===2)missiles.push({...bolt,y:e.y+7,duration:duration+.35});
