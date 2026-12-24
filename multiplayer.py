@@ -54,7 +54,7 @@ class Player:
         self.hp = 100
         self.god = uid==0
         self.freeze = False
-        self.armor = True
+        self.armor_mask = 15
         self.next_area = 0
         self.next_shot = self.next_chat = self.next_edit = self.next_jump = 0
         self.epoch = 0
@@ -66,7 +66,7 @@ class Player:
         self.events.append(dict(note=text))
 
     def public(self):
-        return [self.id,self.name,self.area,self.pos,self.hp,self.uid==0,self.yaw,self.weapon]
+        return [self.id,self.name,self.area,self.pos,self.hp,self.uid==0,self.yaw,self.weapon,self.armor_mask]
 
 
 class World:
@@ -325,7 +325,8 @@ class World:
             if math.dist(p.pos,q.pos)>RANGES[w]+.6 or dx*math.sin(p.yaw)-dz*math.cos(p.yaw)<.88*math.hypot(dx,dz):
                 return
             loss=100 if not p.uid else 65 if w in (1,2,11,16) else 25
-            q.hp=max(0,q.hp-(loss//2 if q.armor else loss))
+            pieces=bin(q.armor_mask).count("1")
+            q.hp=max(0,q.hp-loss*(8-pieces)//8)
             q.note('Diserang '+p.name+' • '+str(q.hp)+' HP')
             p.note(q.name+' • '+str(q.hp)+' HP')
             return
@@ -415,7 +416,8 @@ class World:
                     self.loot_update(p)
                 self.collect(p)
                 p.last_move=now
-                p.armor=d.get('armor') is True
+                mask=d.get('armorMask')
+                p.armor_mask=mask if type(mask)==int and 0<=mask<=15 else (15 if d.get('armor') is True else 0)
                 if not p.uid:
                     p.god=d.get('god') is True
                     p.freeze=d.get('freeze') is True
