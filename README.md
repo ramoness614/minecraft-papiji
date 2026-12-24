@@ -6,7 +6,7 @@ Satu server Python melayani halaman game, login dan WebSocket /live melalui Cadd
 
 Tekan G atau ketuk Portal untuk menuju salah satu dari 16 dunia baru. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Tekan P atau ketuk Pulang untuk langsung kembali ke titik awal Jelajah dari semua dunia portal, termasuk Alam Prisma. Progres tim tetap tersimpan.
 
-Setiap dunia baru memiliki tiga gelombang lima monster dan satu boss dengan 600–900 HP. Serangan boss makin cepat ketika HP tersisa 300 atau kurang. Tekan J untuk mengarahkan kamera ke target. Teman bisa menyusul melalui menu Teman. Blok dan progres tiap dunia tersimpan terpisah di server. Setelah menang, pemain bisa terus menjelajah tanpa memunculkan ulang musuh.
+Setiap dunia baru memiliki tiga gelombang lima monster dan satu boss dengan 600–900 HP. Serangan boss makin cepat ketika HP tersisa 300 atau kurang. Tekan J untuk mengarahkan kamera ke target. Teman bisa menyusul melalui menu Teman. Blok dan progres tiap dunia tersimpan terpisah di server. Setelah boss kalah, portal tetap tenang sampai ada pemain yang masuk dari area lain. Saat itu tiga gelombang dan boss dimulai lagi untuk semua pemain di portal tersebut. Bangunan dan progres pertarungan yang belum selesai tetap tersimpan. Aturan ini juga berlaku di Alam Prisma.
 
 ## Bermain bersama
 
