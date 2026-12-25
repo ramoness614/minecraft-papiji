@@ -368,6 +368,18 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(self.w.blocks['explore']['20,9,15'],2)
         self.assertGreater(len(self.w.blocks['explore']),1)
 
+    def test_monster_chat(self):
+        self.team()
+        self.act(self.a,'chat',text='Hai',form=21)
+        self.assertEqual(self.w.chat[-1],['Laut','Hai'])
+        self.act(self.admin,'morph',form=98)
+        self.act(self.admin,'chat',text='Kita ketemu di pulau! 🐙')
+        line=[self.admin.name,'Kita ketemu di pulau! 🐙',98]
+        self.assertIn({'chat':line},self.b.events)
+        self.act(self.admin,'morph',form=None)
+        self.act(self.admin,'chat',text='Kembali')
+        self.assertEqual(list(self.w.chat)[-2:],[line,[self.admin.name,'Kembali']])
+
     def test_monster_admin(self):
         self.team()
         a,b,admin=self.a,self.b,self.admin

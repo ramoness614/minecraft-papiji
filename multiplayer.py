@@ -584,6 +584,8 @@ class World:
             if isinstance(msg,str) and msg.strip() and now>=p.next_chat:
                 p.next_chat=now+.55
                 line=[p.name,' '.join(msg.split())[:160]]
+                if not p.uid and p.form is not None:
+                    line.append(p.form)
                 self.chat.append(line)
                 for q in self.players.values():
                     q.events.append(dict(chat=line))

@@ -206,6 +206,9 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 #friends span{flex:1;min-width:0}#friends small{display:block;color:#94c1d3}
 #friends button,#chatForm button{height:36px;background:#1a5063;font-size:13px;margin:2px;padding:0 10px}
 #messages{background:#081428;padding:10px 14px;border-radius:10px;height:18vh;font-weight:400}
+#monsterChat{padding:8px 0;color:#ffdb8a}
+#monsterChat button{height:34px;padding:0 9px;font-size:12px;margin:4px 3px 0 0}
+#monsterChat strong{font-size:14px}
 #messages b,#online{color:#7de6c9}#chatForm{display:flex;gap:5px}
 #say{min-width:0;flex:1;border:1px solid #528495;background:#0a1629;color:white;font-size:16px;padding:7px;border-radius:9px;user-select:text;touch-action:auto}
 #togglePvp[aria-pressed=true]{background:#924434}
@@ -285,6 +288,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <button id="closeSocial" aria-label="Tutup">✕</button><h2 id="teamTitle">Teman &amp; chat</h2>
 <small id="online"></small><div id="friends"></div>
 <strong>Chat dunia</strong><div id="messages" role="log"></div>
+<div id="monsterChat" hidden><strong id="speakingAs"></strong><button id="sayHelp">Tolong aku</button><button id="sayWatch">Aku melihatmu</button></div>
 <form id="chatForm"><input id="say" maxlength="160" placeholder="Kirim pesan ke semua…" aria-label="Pesan" autocomplete="off"><button>Kirim</button></form>
 </dialog>
 <div id="hurt"></div><div id="alertHand" role="status"></div>
@@ -1290,7 +1294,7 @@ function hud(){
  $('status').textContent=roaming?'Jelajah · '+labels[mode]:mode==='ajaib'?royalStatus():expedition()?(spirits[0]?.id===20?spirits[0].name+' · '+spirits[0].hp+' HP':labels[mode]):mode==='vs'?'Lawan '+(stage+1)+' / '+normalIds.length:'Jelajah'
 }
 function release(){keys={};autoFire=false;pointer=null;document.exitPointerLock?.()}
-function home(){tracker=null;spirits=[];releaseHand();$('parry').textContent='';missiles=[];
+function home(){speech=null;tracker=null;spirits=[];releaseHand();$('parry').textContent='';missiles=[];
  release();playing=false;
  mode='';roaming=false;remaining=[];shield=MAX_ARMOR;life=100;hitTime=0;$('landing').hidden=false;$('landing').scrollTop=0;poster();remember();$('hurt').style.opacity=0
 }
@@ -2790,7 +2794,12 @@ function disconnect(){
  let previous=socket;socket=null;previous?.close();
  me='';crew=[];epoch=unread=0;rosterSig='';social.close();atlas.close();$('messages').replaceChildren();$('friends').replaceChildren()
 }
-function chatLine([name,msg]){
+let speech=null;
+function chatName([name,msg,form]){
+ return forms.has(form)?forms.get(form).name+' ('+name+')':name
+}
+function chatLine(entry){
+ const name=chatName(entry),msg=entry[1];
  let line=document.createElement('div'),tag=document.createElement('b');
  tag.textContent=name+'  ';line.append(tag,msg);let log=$('messages');
  log.append(line);if(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight
@@ -2825,7 +2834,8 @@ function sync(data){
   if(ev.welcome){bagRevision=0;nextRefresh=0;healingUntil=0;variants.fill(null);collection=[];remaining=[];me=ev.welcome;ev.history.forEach(chatLine)}
   if(ev.chat){
    chatLine(ev.chat);
-   if(!social.open&&ev.chat[0]!==crew.find(q=>q.id===me)?.name){unread++;toast(ev.chat.join(' • '))}
+   if(forms.has(ev.chat[2]))speech={form:ev.chat[2],text:ev.chat[1],until:performance.now()+5500};
+   if(!social.open&&ev.chat[0]!==crew.find(q=>q.id===me)?.name){unread++;toast(chatName(ev.chat)+' • '+ev.chat[1])}
   }
   if(ev.area!==undefined){
    epoch=ev.epoch;rebuildMap=false;
@@ -2903,7 +2913,14 @@ function sync(data){
  stage=s;
  hud();score()
 }
+for(const id of ['sayWatch','sayHelp'])$(id).onclick=()=>{
+ send('chat',{text:$(id).textContent});$('say').focus()
+};
 function openFriends(){
+ const form=crew.find(q=>q.id===me)?.form;
+ $('monsterChat').hidden=form==null;
+ $('speakingAs').textContent=form==null?'':'Bicara sebagai '+forms.get(form).name;
+ $('say').placeholder=form==null?'Kirim pesan ke semua…':'Ketik pesan bebas sebagai monster…';
  release();unread=0;friends();social.showModal();
  $('messages').scrollTop=$('messages').scrollHeight;$('say').focus()
 }
@@ -2959,6 +2976,15 @@ function drawTeam(){
   c.save();c.font='bold 13px system-ui';c.textAlign='center';
   const tag=q.form==null?q.name:q.name+' · '+forms.get(q.form).name;
   let w=Math.max(64,c.measureText(tag).width+20),top=Math.max(8,y-s-28);
+  if(q.form!=null&&speech?.form===q.form&&performance.now()<speech.until){
+   const text=Array.from(speech.text);
+   const caption=text.length>42?text.slice(0,41).join('')+'…':speech.text;
+   const width=Math.min(W-12,c.measureText(caption).width+24);
+   const center=Math.max(width/2+6,Math.min(W-width/2-6,x));
+   top=Math.max(39,top);
+   c.fillStyle='#fff1c7';c.fillRect(center-width/2,top-30,width,26);
+   c.fillStyle='#15223d';c.fillText(caption,center,top-12,width-12)
+  }
   c.fillStyle='#081629e8';c.fillRect(x-w/2,top,w,24);c.fillStyle=color;c.fillText(tag,x,top+16);
   c.fillStyle=pvp?'#ff7163':color;c.fillRect(x-w/2,top+21,w*q.hp/100,3);c.restore()
  }
