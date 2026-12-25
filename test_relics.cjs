@@ -9,7 +9,22 @@ function section(start,end){
  return html.slice(a,b)
 }
 const check=vm.runInNewContext(`
-const worlds=[],guns=Array.from({length:18},()=>({range:6}));
+const worlds=[{key:'snow',blocks:[40,41,42,43]}],guns=Array.from({length:18},()=>({range:6,used:0n,max:100n,delay:.16}));
+const endurance=100n,UD=1n,AK=17,PICK=12;
+const clock=1,X=0,Y=9,Z=0,sy=0,cy=1,yaw=0,pitch=0;
+let dirty=false,focus=null,grab=null,spirits=[],pvp=false,seen=0,effect,packet;
+const sizes=[1],ready=[],SEA=6,changes={},mode='explore';
+let collected=0;
+function get(){return 1}
+function ray(){return {pos:[0,8,0],prev:[0,9,0]}}
+function send(op,data){packet=data}
+function moveOnline(){} function rebuild(){} function save(){} function toast(){}
+${section('const toolWear=', 'const AK=')}
+${section('function boltPos(', 'function parry(')}
+${section('function fire()', 'function weaponArt()')}
+${section('function pickMine(', 'function action(')}
+${section('function rainbow(', 'function changeArmor(')}
+${section('function drawPortalTool(', 'function hud(')}
 const ROCK=13,SPADE=14,AXE=15,BLADE=16,crew=[{id:1,name:'Test'}],me=1;
 const localStorage={getItem(k){return this[k]},setItem(k,v){this[k]=v}};
 let slot=0,loadout=[4,1,11],weapon=4,playing=true,collection=[];
@@ -39,6 +54,34 @@ ${section('function assignTool(', 'function drawFinds(')}
    assert(!variants[2]&&sameDrop(variants[0],same[2]))
   }
  }
+ const shapes=new Set();
+ for(const area of areas)for(let k=0;k<7;k++){
+  const g=treasure(area,k);
+  const path=[];
+  const canvas=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{
+   get:(o,key)=>o[key]||((...args)=>path.push([key,...args.filter(x=>typeof x==='number')]))
+  });
+  assert(g.portalTool);
+  tool(canvas,g.id,g);
+  shapes.add(JSON.stringify(path))
+ }
+ assert.equal(shapes.size,133);
+ function hold(a,k){
+  const g=treasure(a,k);assignTool(g.id,g);ready[g.id]=0;return g
+ }
+ const tide=hold('river',0);pickMine(true);
+ assert.equal(packet.rows.length,15);
+ assert.equal(usedBy(tide),1n);assert.equal(guns[ROCK].used,0n);
+ const prism=hold('prism',1),ice=hold('snow',1);
+ assert(canShovel(12,prism)&&canShovel(23,prism)&&!canShovel(12,ice));
+ assert(canShovel(2,ice)&&canShovel(43,ice)&&!canShovel(2,prism));
+ wear();assert.equal(usedBy(ice),1n);assert.equal(usedBy(prism),0n);
+ hold('prism',3);
+ spirits=[{x:0,y:10,z:3,id:0,uid:5,until:0}];fire();
+ assert.equal(packet.targets[0],5);
+ hold('snow',6);
+ const m={source:{hp:1},start:1,duration:2,x:0,y:10.25,z:6,endX:0,endY:0,endZ:0};
+ assert(inReach(m));assignTool(5);assert(!inReach(m));
  const legacy=expandStacks([['forest',0,6],['forest',1,4]]);
  assert.equal(new Set(legacy.map(([a,k])=>treasure(a,k).name)).size,10);
 

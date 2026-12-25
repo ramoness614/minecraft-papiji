@@ -835,10 +835,27 @@ for(const [name,desc,color,range] of [
  ['Pedang','Serangan jarak dekat','#c89aff',12]
 ]) guns.push({name:name+' Bedrock',desc,color,range,damage:POWER,delay:.16,max:endurance,used:0n});
 const digs=n=>n>=PICK&&n<=AXE;
-function durability(g){if(g.id)g=guns[g.id];return g.used>=g.max?'Habis':((g.max-g.used+UD-1n)/UD)+'UD'}
+const toolWear=new Map();
+function wearKey(g){return variantKey()+'.wear.'+g.area+'.'+g.kind}
+function usedBy(g){
+ if(!g.portalTool)return g.used;
+ const key=wearKey(g);
+ if(!toolWear.has(key)){
+  let n=0n;
+  try{n=BigInt(localStorage.getItem(key)||0)}catch{}
+  toolWear.set(key,n>=0n&&n<=endurance?n:0n)
+ }
+ return toolWear.get(key)
+}
+function durability(g){const used=usedBy(g);return used>=g.max?'Habis':((g.max-used+UD-1n)/UD)+'UD'}
 function wear(){
- let g=guns[weapon];if(!g?.max)return;
- g.used++;remember();quick()
+ const g=activeVariant()||guns[weapon];if(!g?.max)return;
+ if(g.portalTool){
+  const key=wearKey(g),used=usedBy(g)+1n;
+  toolWear.set(key,used);
+  try{localStorage.setItem(key,String(used))}catch{}
+ }else{g.used++;remember()}
+ quick()
 }
 const AK=guns.length;
 guns.push({name:'AK474',damage:POWER,range:0,delay:.1,color:'#ffab48',desc:'Tahan untuk tembakan otomatis'});
@@ -978,7 +995,84 @@ function inventory(){
  renderArmor();
  if(!bag.open)bag.showModal()
 }
+// Old portal finds retain their saved area/kind. Never draw their combat template.
+function drawPortalTool(p,g){
+ p.save();
+ const ice='#a1faff',blue='#3175df',white='#f4ffff',gold='#ffe06c',ink='#151c46';
+ const {color,accent,kind,pattern,petals}=g;
+ p.lineJoin='round';p.strokeStyle='#080f28';p.lineWidth=3;
+ function shape(fill,...xy){
+  p.beginPath();p.moveTo(xy[0],xy[1]);
+  for(let j=2;j<xy.length;j+=2)p.lineTo(xy[j],xy[j+1]);
+  p.closePath();p.fillStyle=fill;p.fill();p.stroke()
+ }
+ function pair(fn){for(const s of [-1,1]){p.save();p.scale(s,1);fn();p.restore()}}
+ function crystal(x,y,r,fill){
+  shape(fill,x,y-r,x+r*.72,y,x,y+r,x-r*.72,y);
+  shape(white,x,y-r*.63,x+r*.35,y,x,y+r*.25,x-r*.22,y)
+ }
+ const spectrum=rainbow(p,-50,100);
+ const prism=g.area==='prism';
+ const metal=prism?spectrum:color;
+ const top=[3,6].includes(kind)?-29:-136;
+ shape(ink,-8,61,-10,top,10,top,8,61);
+ p.fillStyle=metal;p.fillRect(-5,top,6,56-top);
+ for(let i=0;i<5;i++){p.fillStyle=i%2?accent:metal;p.fillRect(-9,4+i*10,18,4)}
+ crystal(0,56,10,metal);
+ p.shadowColor=color;p.shadowBlur=6;
+ if(g.special==='tide'){
+  // Curled wave on the left, breaking crest on the right.
+  shape(blue,-98,-61,-95,-115,-78,-142,-52,-156,-21,-154,5,-136,41,-156,93,-143,60,-126,81,-121,43,-106,16,-113,-7,-91,-34,-127,-59,-123,-84,-98);
+  shape('#26ece3',-96,-82,-83,-133,-53,-158,-19,-157,9,-142,37,-175,81,-170,57,-154,98,-146,54,-143,21,-122,-10,-112,-39,-138,-68,-125);
+  shape(white,-81,-136,-48,-163,-11,-153,-36,-148,-17,-139,-54,-145);
+  shape(ice,0,-146,19,-109,14,-91,0,-81,-15,-94,-19,-109);
+  crystal(0,-109,15,blue);crystal(77,-99,10,ice);crystal(-43,-102,8,ice)
+ }else if(g.special==='spectrum'){
+  // Faceted split blade with two raised wings.
+  shape(spectrum,0,-204,35,-141,17,-47,0,-23,-17,-47,-35,-141);
+  shape(ink,0,-178,16,-132,0,-53,-16,-132);
+  crystal(0,-128,26,ice);
+  pair(()=>{shape(gold,0,-24,42,-56,69,-70,57,-39,33,-19,11,-12);
+   shape(spectrum,10,-34,69,-78,50,-39,24,-29);
+   shape(white,2,-193,26,-140,16,-91,17,-138)});
+  crystal(0,-28,22,'#fd72cd')
+ }else if(g.special==='prismScoop'){
+  shape(spectrum,-57,-173,-32,-197,32,-197,57,-173,52,-121,20,-80,-20,-80,-52,-121);
+  shape(ink,-44,-162,0,-185,44,-162,32,-120,0,-92,-32,-120);
+  shape(spectrum,0,-175,35,-147,0,-105,-35,-147);
+  shape(white,-24,-147,0,-169,14,-147);
+  shape(gold,-27,-88,27,-88,14,-68,-14,-68)
+ }else if(g.special==='glacier'){
+  shape(blue,0,-202,20,-168,47,-186,42,-151,65,-159,44,-110,8,-71,-8,-71,-44,-110,-65,-159,-42,-151,-47,-186,-20,-168);
+  pair(()=>{shape(ice,0,-195,18,-146,41,-172,29,-128,53,-148,21,-97,0,-80);
+   shape(white,3,-98,10,-138,32,-155,16,-129)});
+  crystal(0,-139,28,blue);crystal(0,-73,14,ice)
+ }else if(g.special==='frost'){
+  shape(blue,-12,-24,-6,-101,12,-162,49,-207,37,-151,17,-97,12,-22);
+  shape(white,2,-32,3,-102,24,-173,49,-207,26,-138,12,-93,9,-32);
+  shape(ice,-41,-27,-25,-40,31,-40,44,-27,22,-17,-23,-17);
+  crystal(0,-30,16,blue);
+  for(const [x,y,r] of [[-21,-83,7],[41,-113,10],[-7,-156,8]])crystal(x,y,r,ice);
+  shape('#5cb8ff',-8,45,-29,36,-48,58,-30,53,-24,70)
+ }else{
+  const w=39+pattern*4,h=-127+petals;
+  if(kind===0)pair(()=>shape(metal,0,h-33,w,h-21,95,h+41,w,h+10,0,h+8));
+  if(kind===1)pair(()=>shape(metal,0,-190,w,-168,w-8,h+13,9,-76,0,-76));
+  if(kind===2)shape(metal,34,-162,-28,-149,-w-22,-187,-93,-105,-64,-68,-25,-107,34,-100);
+  if(kind===3)pair(()=>shape(metal,0,-202,w*.55,-151,11,-37,w,-50,w-6,-20,0,-13));
+  if(kind===4)pair(()=>shape(metal,0,-164,w,-154,86,-170,86,-80,w,-98,0,-88));
+  if(kind===5)shape(metal,39,-174,-29,-170,-87,-132,-99,-48,-w,-102,0,-124,45,-106);
+  if(kind===6)shape(metal,-10,-16,-4,-121,w,-200,22,-110,12,-17);
+  p.translate(0,kind===3||kind===6?-32:h);
+  for(let j=0;j<petals;j++){
+   p.rotate(2*Math.PI/petals);shape(accent,-9,-9,pattern*3,-29-pattern,10,-9)
+  }
+  crystal(0,0,17,metal)
+ }
+ p.restore()
+}
 function tool(p,n,variant){
+ if(variant?.portalTool)return drawPortalTool(p,variant);
  if(variant?.form!=null)return drawRelic(p,variant);
  let g=guns[n],col=variant?.color||g.color;
  function box(x,y,w,h,c){p.fillStyle=c;p.fillRect(x,y,w,h)}
@@ -1093,6 +1187,7 @@ function inReach(m){
  if(m.back||!m.source.hp||clock>=m.start+m.duration)return false;
  let [x,y,z]=boltPos(m),dx=x-X,dy=y-Y-1.25,dz=z-Z,d=Math.hypot(dx,dy,dz);
  const extra=hasBoon('p')?2:0;
+ if(activeVariant()?.special==='frost')return d<=7;
  if(activeVariant()?.form===3)return d<=7+extra;
  return d<=4.5+extra&&(d<.75||((dx*Math.sin(yaw)-dz*Math.cos(yaw))*Math.cos(pitch)+dy*Math.sin(pitch))>=.4*d)
 }
@@ -1117,7 +1212,7 @@ function drawBolts(){
 function zoom(v){zoomed=!!v&&weapon===1;resize();$('place').textContent=zoomed?'1×':weapon===1?'3×':weapon?'Blok':'Pasang'}
 function equip(n){autoFire=false;
  weapon=n;zoom(false);
- if(digs(n))$('place').textContent=n===SPADE?'5×5':'3×3';
+ if(digs(n))$('place').textContent=activeVariant()?.special==='tide'?'5×3':n===SPADE?'5×5':'3×3';
  $('mine').textContent=digs(n)?(n===AXE?'Tebang':'Gali'):n?(guns[n].range?'Serang':'Tembak'):'Gali';
  $('switch').textContent=n?'Blok':'Senjata';
  $('bar').style.display=n?'none':'flex';$('arms').style.display=n?'flex':'none';
@@ -1148,7 +1243,7 @@ function fire(){
  if(g.range){
  let dx=e.x-X,dz=e.z-Z,d=Math.hypot(dx,dz);
  if(e!==grab?.e||!grab.holding){if(d>g.range+sizes[e.id]*.47||Math.abs(e.y-Y-1.5)>g.range+1)continue}
- if(weapon!==7&&weapon!==9&&(dx*sy-dz*cy)<d*(weapon===4||weapon===8?0:.5))continue
+ if(g.special!=='spectrum'&&weapon!==7&&weapon!==9&&(dx*sy-dz*cy)<d*(weapon===4||weapon===8?0:.5))continue
  }else if(e!==target&&!(weapon===2&&dist<=6.5)&&!(weapon===11&&dist<=14))continue;
  targets.push(e.uid);e.flash=clock+.18;seen|=1<<e.id
  }
@@ -1228,7 +1323,7 @@ function weaponArt(){
  c.restore()
  }
  c.restore();
- $('hint').textContent=g.form!=null?g.name+' · '+g.desc:g.max?g.name+' · '+(digs(weapon)?(touchMode?'': 'F / E · ')+g.desc:'Serang · '+fmt(g.damage)+' DMG'):weapon===PICK?'Pickaxe Pelangi · '+(touchMode?'Gali / 3×3':'F gali · E 3×3'):g.name+'  ·  '+(ready[weapon]>clock?'Siap dalam '+(ready[weapon]-clock).toFixed(1)+' dtk':'Siap')+'  ·  '+kills+' kalah'
+ $('hint').textContent=g.form!=null||g.portalTool?g.name+' · '+g.desc:g.max?g.name+' · '+(digs(weapon)?(touchMode?'': 'F / E · ')+g.desc:'Serang · '+fmt(g.damage)+' DMG'):weapon===PICK?'Pickaxe Pelangi · '+(touchMode?'Gali / 3×3':'F gali · E 3×3'):g.name+'  ·  '+(ready[weapon]>clock?'Siap dalam '+(ready[weapon]-clock).toFixed(1)+' dtk':'Siap')+'  ·  '+kills+' kalah'
 }
 
 function pickMine(wide){
@@ -1238,21 +1333,24 @@ function pickMine(wide){
  let edits=[];let hit=ray();if(!hit||!hit.prev)return toast('Bidik permukaan blok');
  let normal=hit.pos.findIndex((v,i)=>v!==hit.prev[i]),radius=wide?(weapon===SPADE?2:1):0,n=0,gems=0;
  if(normal<0)return;
- for(let i=-radius;i<=radius;i++)for(let j=-radius;j<=radius;j++){
+ const across=wide&&activeVariant()?.special==='tide'?2:radius;
+ for(let i=-across;i<=across;i++)for(let j=-radius;j<=radius;j++){
  let p=hit.pos.slice();p[(normal+1)%3]+=i;p[(normal+2)%3]+=j;
  let t=get(...p);if(!t||(t===9&&changes[p.join(',')]!==9)||p[1]<SEA)continue;
- if(weapon===SPADE&&![1,5,10].includes(t)&&!(t>=24&&t%4===0))continue;
+ if(weapon===SPADE&&!canShovel(t,activeVariant()))continue;
  if(weapon===AXE&&![3,4,8].includes(t))continue;
  if(t===7&&mode==='explore'&&changes[p.join(',')]!==7)gems++;
  edits.push([...p,0]);n++
  }
+ if(!n&&weapon===SPADE&&activeVariant()?.special)return toast(activeVariant().desc);
  if(!n)return toast(weapon===SPADE?'Bidik rumput, pasir atau tanah':weapon===AXE?'Bidik kayu atau daun':'Blok ini tidak bisa digali');
  send('edit',{rows:edits});wear();collected+=gems;ready[weapon]=clock+guns[weapon].delay;
  effect={time:clock,id:weapon,hit:0,blast:false};rebuild();save();
  toast(n+' blok digali'+(gems?'  •  +'+gems+' kristal':''))
 }
 function action(place){
- if(guns[weapon]?.max&&guns[weapon].used>=endurance)return toast('Ketahanan habis');
+ const held=activeVariant()||guns[weapon];
+ if(held?.max&&usedBy(held)>=held.max)return toast('Ketahanan habis');
  if(!place&&mode!=="explore"&&parry())return;
  if(digs(weapon)){pickMine(place);return}
  if(weapon){if(place)alternate();else fire();return}
@@ -1497,11 +1595,26 @@ const relicForms=[
  ['Cakar',8,'Lari cepat'],
  ['Lentera',9,'Tembus kabut dan serap 25 HP saat menyerang']
 ];
+const legacyEffects={
+ 'river:0':['tide','Gali bidang 5×3'],
+ 'prism:3':['spectrum','Tebas monster 360°'],
+ 'prism:1':['prismScoop','Gali tanah dan 12 blok Pelangi'],
+ 'snow:1':['glacier','Gali tanah, batu dan blok Salju'],
+ 'snow:6':['frost','Tangkis dari segala arah hingga 7 m']
+};
+function canShovel(tile,g){
+ return [1,5,10].includes(tile)||(tile>=24&&tile%4===0)||
+  (g?.special==='prismScoop'&&tile>=12&&tile<=23)||
+  (g?.special==='glacier'&&(tile===2||worlds.find(w=>w.key==='snow').blocks.includes(tile)))
+}
 function treasure(area,kind){
  const color=worlds.find(w=>w.key===area)?.light||'#ffadf1';
  if(kind>=0&&kind<7){
-  const id=types[kind];
-  return {...guns[id],id,color,area,kind,name:['Pickaxe','Sekop','Kapak','Pedang','Palu','Sabit','Katana'][kind]+' '+materials[area]}
+  const id=types[kind],set=relicSets[area],boons=set[5];
+  const [special,effect]=legacyEffects[area+':'+kind]||[null,guns[id].desc];
+  const desc=effect+' · '+[...boons].map(c=>boonNames[c]).join(' · ');
+  return {...guns[id],id,color,area,kind,portalTool:true,special,desc,boons,petals:set[3],pattern:set[4],
+   accent:worlds.find(w=>w.key===area)?.soil||'#ff80dc',name:['Pickaxe','Sekop','Kapak','Pedang','Palu','Sabit','Katana'][kind]+' '+materials[area]}
  }
  // 100 codes per WITA day, three consecutive codes per portal.
  const bonus=kind<0;
