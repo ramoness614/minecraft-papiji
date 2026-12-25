@@ -7,18 +7,23 @@ import sqlite3
 import threading
 import time
 from collections import deque
+from functools import lru_cache
 from websockets.frames import Opcode
 from websockets.server import ServerProtocol
 
 # Append new keys to preserve existing boss HP. Display order lives in the client.
 REALMS = ('forest', 'river', 'desert', 'wild', 'snow', 'volcano', 'abyss', 'ancient', 'cosmos', 'sakura', 'temple', 'angel', 'hell', 'eclipse', 'magic', 'alien', 'stormlands', 'tundra')
-DUNGEONS = ('prism',) + REALMS
+ROYAL='ajaib'
+ROYAL_TOTAL=18000
+ROYAL_WAVE=10
+STANDARD=('prism',) + REALMS
+DUNGEONS=STANDARD+(ROYAL,)
 # 0 removes a block, 11 is simulated water. Each realm adds four solid blocks.
-BUILDABLE = frozenset(range(11)) | frozenset(range(12,24+4*len(REALMS)))
+BUILDABLE = frozenset(range(11)) | frozenset(range(12,24+4*(len(REALMS)+1)))
 AREAS = ('explore', 'vs') + DUNGEONS
 ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16)
-DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1)
-RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32)
+DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1,.2,.85)
+RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32,15,18)
 LIMIT = 20
 TICK = .1
 
@@ -27,7 +32,21 @@ def loot_day():
     return int((time.time()+8*3600)//86400)  # WITA
 
 
+@lru_cache(maxsize=4)
+def royal_drops(day):
+    points=[]
+    for ring,(n,r) in enumerate(((12,10),(19,20),(26,30))):
+        for j in range(n):
+            angle=2*math.pi*j/n+ring*.5+day%360*.07
+            points.append((100000000+day*100+len(points),
+                           round(r*math.sin(angle))+.5,round(r*math.cos(angle))+.5))
+    return points
+
+
 def daily_tools(area,day):
+    if area==ROYAL:
+        yield from royal_drops(day)
+        return
     # Reserve 0..6 for legacy tools. DUNGEONS is append-only.
     seed=DUNGEONS.index(area)
     for i,radius in enumerate((9,16,24)):
@@ -182,7 +201,7 @@ class World:
             p.note('Semua monster Vs Monster sudah dikalahkan!')
             a,friend='explore',None
         # Only a new arrival can restart a completed fight. Keep terrain and active waves.
-        replay=not roaming and a in DUNGEONS and (p.area!=a or p.roaming) and self.killed(a)==16
+        replay=not roaming and a in DUNGEONS and (p.area!=a or p.roaming) and self.killed(a)==(ROYAL_TOTAL if a==ROYAL else 16)
         if replay:
             with sqlite3.connect(self.path) as db:
                 db.execute('DELETE FROM campaign WHERE area=?',(a,))
@@ -215,14 +234,38 @@ class World:
         if replay:
             for q in self.players.values():
                 if q.area==a and not q.roaming:
-                    q.note('Pertarungan dimulai lagi! Gelombang 1 dari 3.')
+                    q.note('Pertarungan dimulai lagi! Gelombang 1 dari 1.800.' if a==ROYAL else 'Pertarungan dimulai lagi! Gelombang 1 dari 3.')
+
+    def royal_counts(self):
+        # Completed waves are compacted. Only active HP and the offset are saved.
+        state=self.state[ROYAL]
+        counts=[state.get('base',0)//2]*2
+        for key,hp in state.items():
+            if key!='base' and not hp:
+                counts[int(key)%2]+=1
+        return counts
 
     def killed(self,a):
+        if a==ROYAL:
+            return sum(self.royal_counts())
         return sum(v==0 for v in self.state[a].values())
 
     def wave(self,a):
         dead=self.state[a]
         self.mobs[a]={}
+        if a==ROYAL:
+            start=dead.get('base',0)
+            for j in range(ROYAL_WAVE):
+                k=start+j
+                if k>=ROYAL_TOTAL or dead.get(str(k))==0:
+                    continue
+                king=k%2
+                i=20 if king else 17+(k//2)%3
+                angle=(j//2-2)*.62+king*.24
+                radius=14 if king else 9
+                hp=dead.get(str(k),600+100*((k//2)%4) if king else 120)
+                self.mobs[a][k]=[k,i,round(.5+radius*math.sin(angle),2),round(.5-radius*math.cos(angle),2),hp,'']
+            return
         if a=='explore':
             if self.killed('vs')==17:
                 return
@@ -289,7 +332,8 @@ class World:
         return dict(events=events,bagRevision=p.bag_revision,players=[q.public() for q in team],pvp=self.pvp,
                     mobs=[] if p.roaming else mobs,frozen=any(q.freeze and not q.roaming and q.area==p.area for q in team),
                     vs=self.killed('vs'),progress={a:self.killed(a) for a in DUNGEONS},
-                    slain=sum(1<<int(k) for k,v in self.state.get(p.area,{}).items() if not v))
+                    royal=self.royal_counts(),
+                    slain=0 if p.area==ROYAL else sum(1<<int(k) for k,v in self.state.get(p.area,{}).items() if not v))
 
     def edit(self,p,rows,now):
         if not isinstance(rows,list) or not 1<=len(rows)<=25 or now<p.next_edit:
@@ -366,12 +410,16 @@ class World:
                 continue
             hit=True
             loss=m[4] if op=='vanish' else 100 if m[1]==20 else 9 if op=='reflect' and a in DUNGEONS else 19+m[1] if op=='reflect' else m[4]
+            if op=='hit' and m[1]==20 and w in (18,19):
+                loss=300 if w==18 else 500
             m[4]=max(0,m[4]-loss)
             self.state[a][str(k)]=m[4]
             if not m[4]:
                 del self.mobs[a][k]
         if not hit:
             return
+        if a==ROYAL and not self.mobs[a]:
+            self.state[a]={'base':self.state[a].get('base',0)+ROYAL_WAVE}
         if w==9 and op=='hit':
             p.hp=min(100,p.hp+25)
         with sqlite3.connect(self.path) as db:
@@ -383,10 +431,10 @@ class World:
                     if q.area=='vs':
                         self.travel(q,'explore')
                         q.note('Selamat! Anda sudah mengalahkan semua monster!')
-            elif a in DUNGEONS and self.killed(a)==16:
+            elif a in DUNGEONS and self.killed(a)==(ROYAL_TOTAL if a==ROYAL else 16):
                 for q in self.players.values():
                     if q.area==a and not q.roaming:
-                        q.note('Boss dikalahkan! Tekan P lalu masuk lagi untuk mengulang.')
+                        q.note('Menang! 9.000 monster dan 9.000 raja dikalahkan!' if a==ROYAL else 'Boss dikalahkan! Tekan P lalu masuk lagi untuk mengulang.')
             elif a!='explore':
                 self.respawn[a]=now+1.2
 

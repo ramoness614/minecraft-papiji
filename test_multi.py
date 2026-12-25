@@ -125,9 +125,9 @@ class LiveTest(unittest.TestCase):
                 self.assertEqual(event['bagRevision'],rev)
                 self.assertEqual(event['bag'][-1][:2],[area,k])
         bag=event['bag']
-        self.assertEqual(len({k for a,k,n in bag}),8*19*3)
+        self.assertEqual(len({k for a,k,n in bag}),8*114)
         self.assertTrue(all(n==1 and k>=7 for a,k,n in bag))
-        self.assertEqual(sum(n for a,k,n in bag),8*19*3)
+        self.assertEqual(sum(n for a,k,n in bag),8*114)
         self.assertEqual(self.b.finds,{})
         restarted=World(self.w.path)
         user=Player(self.a.uid,'Laut')
@@ -165,11 +165,11 @@ class LiveTest(unittest.TestCase):
                 self.act(self.a,'area',area=area,roaming=True)
                 self.act(self.b,'area',area=area)
                 self.assertFalse(self.w.snapshot(self.a)['mobs'])
-                self.assertEqual(len(self.w.snapshot(self.b)['mobs']),5)
+                self.assertEqual(len(self.w.snapshot(self.b)['mobs']),10 if area=='ajaib' else 5)
                 self.w.step(self.now)
                 self.assertTrue(all(m[5]==self.b.id for m in self.w.mobs[area].values()))
                 today=list(daily_tools(area,21000))
-                self.assertEqual(len(set(k for k,x,z in today)),3)
+                self.assertEqual(len(set(k for k,x,z in today)),57 if area=="ajaib" else 3)
                 for k,x,z in today:
                     for _ in range(2):
                         self.act(self.a,'move',pos=[x,9,z])
@@ -181,19 +181,19 @@ class LiveTest(unittest.TestCase):
             restored=World(self.w.path)
             user=Player(self.a.uid,'Laut')
             restored.join(user)
-            self.assertEqual(len(user.finds),57)
+            self.assertEqual(len(user.finds),114)
             restored.travel(user,'forest',roaming=True)
             self.assertEqual(restored.snapshot(user)['events'][-1]['remaining'],[])
         with patch('multiplayer.time.time',return_value=boundary+86400):
             new=restored.snapshot(user)['events'][-1]['remaining']
             self.assertEqual(len(new),3)
             self.assertFalse(any(('forest',k) in user.finds for k,x,z in new))
-            self.assertEqual(len(user.finds),57)
+            self.assertEqual(len(user.finds),114)
 
     def test_shared_portal_blocks(self):
         from multiplayer import DUNGEONS
         self.team()
-        tiles=[*range(1,11),*range(12,96)]
+        tiles=[*range(1,11),*range(12,100)]
         rows=[[i%10-5,12,i//10-5,t] for i,t in enumerate(tiles)]
         expected={f'{x},{y},{z}':t for x,y,z,t in rows}
         for area in DUNGEONS:
@@ -205,7 +205,7 @@ class LiveTest(unittest.TestCase):
                 self.act(self.a,'edit',rows=rows[i:i+25])
             received={k:v for e in self.b.events for k,v in e.get('edit',{}).items()}
             self.assertEqual(received,expected)
-            for invalid in (11,96,-1):
+            for invalid in (11,100,-1):
                 self.act(self.a,'edit',rows=[[2,12,2,invalid]])
             self.assertEqual(self.w.blocks[area],expected)
         restored=World(self.w.path)
@@ -320,6 +320,39 @@ class LiveTest(unittest.TestCase):
         self.assertFalse(self.w.players)
         self.assertTrue(call('sync',user)['expired'])
 
+    def test_royal_campaign(self):
+        self.team()
+        a='ajaib'
+        self.act(self.a,'area',area=a)
+        self.act(self.a,'move',pos=self.a.pos,weapon=18)
+        self.act(self.a,'hit',targets=[0,1])
+        self.assertEqual(self.w.royal_counts(),[1,0])
+        self.assertEqual(self.w.mobs[a][1][4],300)
+        resumed=World(self.w.path)
+        self.assertNotIn(0,resumed.mobs[a])
+        self.assertEqual(resumed.mobs[a][1][4],300)
+        self.act(self.a,'move',pos=self.a.pos,weapon=19)
+        self.act(self.a,'hit',targets=[1,3])
+        self.assertEqual(self.w.royal_counts(),[1,1])
+        self.assertEqual(self.w.mobs[a][3][4],200)
+        self.act(self.admin,'area',area=a)
+        for wave in range(1800):
+            ids=list(self.w.mobs[a])
+            self.assertEqual(len(ids),8 if wave==0 else 10)
+            self.act(self.admin,'vanish',targets=ids)
+            self.assertEqual(self.w.royal_counts(),[(wave+1)*5]*2)
+            self.now+=2
+            self.w.step(self.now)
+        self.assertFalse(self.w.mobs[a])
+        self.assertEqual(self.w.snapshot(self.a)['royal'],[9000,9000])
+        self.assertEqual(World(self.w.path).killed(a),18000)
+        self.act(self.a,'area',area='explore')
+        self.act(self.a,'area',area=a,roaming=True)
+        self.assertEqual(self.w.killed(a),18000)
+        self.act(self.a,'area',area=a)
+        self.assertEqual(len(self.w.mobs[a]),10)
+        self.assertEqual(self.w.killed(a),0)
+
     def test_portal_campaigns(self):
         from multiplayer import REALMS
         self.assertEqual(len(set(REALMS)),18)
@@ -370,7 +403,7 @@ class LiveTest(unittest.TestCase):
                 self.assertEqual(self.b.area,'explore')
 
     def test_portal_reentry(self):
-        from multiplayer import DUNGEONS
+        from multiplayer import STANDARD as DUNGEONS
         self.team()
         for area in DUNGEONS:
             with self.subTest(area=area):
