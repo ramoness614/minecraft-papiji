@@ -28,10 +28,10 @@ def loot_day():
 
 
 def daily_tools(area,day):
-    # Three out of seven tools. Tomorrow's set is disjoint from today's.
+    # Reserve 0..6 for legacy tools. DUNGEONS is append-only.
     seed=DUNGEONS.index(area)
     for i,radius in enumerate((9,16,24)):
-        kind=(day+seed+2*i)%7
+        kind=7+day*100+seed*3+i
         angle=(day%360)*1.13+seed*2.4+i*2.1
         yield kind,round(radius*math.sin(angle))+.5,round(-radius*math.cos(angle))+.5
 
@@ -155,7 +155,7 @@ class World:
         remaining=[]
         if p.area in DUNGEONS:
             remaining=[row for row in daily_tools(p.area,p.day)
-                       if p.finds.get((p.area,row[0]),(None,0))[0]!=p.day]
+                       if (p.area,row[0]) not in p.finds]
         p.events.append(dict(remaining=remaining,found=found,bagRevision=p.bag_revision,
                              bag=[[a,k,n] for (a,k),(_,n) in p.finds.items()]))
 
@@ -166,14 +166,14 @@ class World:
             if math.hypot(p.pos[0]-x,p.pos[2]-z)>1.9:
                 continue
             key=(p.area,k)
-            day,count=p.finds.get(key,(None,0))
-            if day==p.day:
+            if key in p.finds:
                 continue
             with sqlite3.connect(self.path) as db:
-                db.execute('INSERT OR REPLACE INTO finds VALUES(?,?,?,?,?)',
-                           (p.uid,p.area,k,p.day,count+1))
-            p.finds.pop(key,None)  # Keep newest stack last, as in SQLite.
-            p.finds[key]=(p.day,count+1)
+                result=db.execute('INSERT OR IGNORE INTO finds VALUES(?,?,?,?,1)',
+                                  (p.uid,p.area,k,p.day))
+            if not result.rowcount:
+                continue
+            p.finds[key]=(p.day,1)
             self.loot_update(p,k)
 
     def travel(self,p,a,friend=None,roaming=False):
