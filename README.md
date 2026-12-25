@@ -4,21 +4,29 @@ Satu server Python melayani halaman game, login dan WebSocket /live melalui Cadd
 
 ## Portal dunia
 
-Tekan G atau ketuk Portal untuk memilih antara Jelajah dan Bertarung di 19 portal. Dalam Jelajah, pemain tetap bertemu dan berbagi bangunan, tanpa serangan monster atau PvP. Masuk lewat gerbang fisik memulai mode Bertarung.
+Tekan G atau ketuk Portal untuk memilih antara Jelajah dan Bertarung di 20 portal. Dalam Jelajah, pemain tetap bertemu dan berbagi bangunan, tanpa serangan monster atau PvP. Masuk lewat gerbang fisik memulai mode Bertarung.
 
-Setiap portal menyediakan tiga alat bertema per hari. Ikuti panah dan jarak di layar, lalu dekati cahaya emas untuk mengambilnya otomatis. Tekan T untuk membuka Inventaris ∞. Temuan terbaru muncul paling atas di bagian Alat portal. Setiap temuan baru punya identitas tetap berdasarkan portal, hari dan titik penemuan. Tas menampilkan 24 item per halaman tanpa batas slot. Tiga slot cepat hanya untuk memilih alat yang sedang dipakai. Jumlah kristal lokal ditampilkan terpisah. Jika pembaruan terlewat, game meminta salinan koleksi dari server. Koleksi lama tetap tersedia. Setiap pukul 00.00 WITA, tiga hadiah dan lokasinya berganti. Koleksi disimpan per akun di SQLite. Hadiah yang sudah diambil tidak muncul lagi. Bentuk dasar bisa muncul lagi dengan nama, warna dan atribut yang bervariasi. Tekan P untuk pulang.
+Di 19 portal awal tersedia tiga alat bertema per hari. Ikuti panah dan jarak di layar, lalu dekati cahaya emas untuk mengambilnya otomatis. Tekan T untuk membuka Inventaris ∞. Temuan terbaru muncul paling atas di bagian Alat portal. Setiap temuan baru punya identitas tetap berdasarkan portal, hari dan titik penemuan. Tas menampilkan 24 item per halaman tanpa batas slot. Tiga slot cepat hanya untuk memilih alat yang sedang dipakai. Jumlah kristal lokal ditampilkan terpisah. Jika pembaruan terlewat, game meminta salinan koleksi dari server. Koleksi lama tetap tersedia. Setiap pukul 00.00 WITA, tiga hadiah dan lokasinya berganti. Koleksi disimpan per akun di SQLite. Hadiah yang sudah diambil tidak muncul lagi. Bentuk dasar bisa muncul lagi dengan nama, warna dan atribut yang bervariasi. Tekan P untuk pulang.
 
-Ada 57 desain per hari. Masing-masing portal memiliki tiga nama dan bentuk khas. Setiap relik menggabungkan satu kemampuan utama dan dua bonus portal. Nama edisi, tanggal WITA, dan ciri warna membedakan edisi harian dari desain yang sama. Tas menampilkan salinan ekstra dari tumpukan alat lama sebagai edisi Warisan tanpa mengubah data SQLite. Slot 7, 8, dan 9 membedakan relik berdasarkan portal dan identitas item, termasuk ketika jurus dasarnya sama.
+Ada 57 desain per hari di 19 portal awal. Masing-masing portal memiliki tiga nama dan bentuk khas. Setiap relik menggabungkan satu kemampuan utama dan dua bonus portal. Nama edisi, tanggal WITA, dan ciri warna membedakan edisi harian dari desain yang sama. Tas menampilkan salinan ekstra dari tumpukan alat lama sebagai edisi Warisan tanpa mengubah data SQLite. Slot 7, 8, dan 9 membedakan relik berdasarkan portal dan identitas item, termasuk ketika jurus dasarnya sama.
 
 Koleksi lama dari 19 portal tetap dipakai dengan gambar khusus di Tas, pratinjau karakter, dan tangan pemain. Pickaxe Arus menggali bidang 5×3. Pedang Spektrum menyapu monster 360°. Sekop Spektrum juga menggali 12 blok Pelangi. Sekop Embun Beku juga menggali batu dan blok Salju. Katana Embun Beku menangkis proyektil dari segala arah dalam radius 7 blok. Ketahanan alat portal dihitung terpisah dari Bedrock di browser.
 
 Jalankan `node test_relics.cjs` untuk memeriksa perbedaan 57 desain dan kombinasi kemampuan, isi koleksi lama, serta penyimpanan tiga slot cepat.
 
-Pulau utama memiliki 18 gerbang dunia dan satu gerbang Pelangi. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Tekan P atau ketuk Pulang untuk langsung kembali ke titik awal Jelajah dari semua dunia portal, termasuk Alam Prisma. Progres tim tetap tersimpan.
+Pulau utama memiliki 19 gerbang dunia dan satu gerbang Pelangi. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Tekan P atau ketuk Pulang untuk langsung kembali ke titik awal Jelajah dari semua dunia portal, termasuk Alam Prisma. Progres tim tetap tersimpan.
 
 Stormlands berada sebelum Kosmik dan dijaga Naga Halilintar. Tundra berada setelah Malaikat dan dijaga Raja Aurora.
 
-Setiap dunia baru memiliki tiga gelombang lima monster dan satu boss dengan 600–900 HP. Serangan boss makin cepat ketika HP tersisa 300 atau kurang. Tekan J untuk mengarahkan kamera ke target. Teman bisa menyusul melalui menu Teman. Blok dan progres tiap dunia tersimpan terpisah di server. Setelah boss kalah, portal tetap tenang sampai ada pemain yang masuk dari area lain. Saat itu tiga gelombang dan boss dimulai lagi untuk semua pemain di portal tersebut. Bangunan dan progres pertarungan yang belum selesai tetap tersimpan. Aturan ini juga berlaku di Alam Prisma.
+Setiap portal selain Portal Ajaib memiliki tiga gelombang lima monster dan satu boss dengan 600–900 HP. Serangan boss makin cepat ketika HP tersisa 300 atau kurang. Tekan J untuk mengarahkan kamera ke target. Teman bisa menyusul melalui menu Teman. Blok dan progres tiap dunia tersimpan terpisah di server. Setelah boss kalah, portal tetap tenang sampai ada pemain yang masuk dari area lain. Saat itu tiga gelombang dan boss dimulai lagi untuk semua pemain di portal tersebut. Bangunan dan progres pertarungan yang belum selesai tetap tersimpan. Aturan ini juga berlaku di Alam Prisma.
+
+### Portal Ajaib
+
+Tekan G lalu pilih Portal Ajaib, terpisah dari Hutan Ajaib. Dalam mode Jelajah, ikuti arah di layar untuk mengumpulkan 57 pusaka per hari, terdiri dari 19 keris, 19 tongkat kerajaan dan 19 medali. Pusaka juga dapat diambil saat bertarung. Koleksi berganti pukul 00.00 WITA dan semua temuan tetap ada di Tas.
+
+Dalam mode Bertarung, tim menghadapi 1.800 gelombang berisi lima monster dan lima raja, total 9.000 monster dan 9.000 raja. Progres dan HP musuh tersimpan di server. Setelah menang, keluar dan masuk kembali dalam mode Bertarung untuk mengulang.
+
+Buka T dan pilih Pedang Keys Keys Keys untuk serangan cepat ke depan (300 HP per raja), atau Palu Ajaib untuk serangan melingkar (500 HP per raja). Tekan F untuk menyerang dan P untuk pulang.
 
 ## Bermain bersama
 
@@ -84,7 +92,7 @@ HP pulih 5 poin per detik mulai 3 detik setelah pemain terakhir kehilangan HP. P
 
 Buka Tas dengan T untuk melihat karakter, HP, senjata slot aktif, dan Armor Pelangi. Ketuk helm, dada, celana, atau sepatu untuk mengubah satu bagian. Tombol Lepas Armor Pelangi dan Pasang Armor Pelangi mengatur satu set. Setiap bagian menyerap 25% dari kerusakan monster yang dapat ditahan. Set lengkap mengurangi kerusakan PvP hingga separuh. Pilihan armor tersimpan di browser dan terlihat oleh pemain lain.
 
-Tombol panah ↑ ↓ ← → untuk bergerak, F menyerang atau menangkis, E aksi alternatif, T membuka Tas, P pulang dari portal, A panel Admin, J jurnal, G portal, dan B membuka koleksi blok. Semua pemain langsung mendapat 12 blok Pelangi, 4 blok dari masing-masing 18 dunia, dan 10 blok dasar tanpa batas. Pilih blok, arahkan ke permukaan lalu tekan E. Tombol 1–6 memilih blok di bilah cepat. Bangunan tersimpan per dunia. Di Jelajah, jalan lurus dari titik awal untuk melewati gerbang.
+Tombol panah ↑ ↓ ← → untuk bergerak, F menyerang atau menangkis, E aksi alternatif, T membuka Tas, P pulang dari portal, A panel Admin, J jurnal, G portal, dan B membuka koleksi blok. Semua pemain langsung mendapat 12 blok Pelangi, 4 blok dari masing-masing 19 dunia, dan 10 blok dasar tanpa batas. Pilih blok, arahkan ke permukaan lalu tekan E. Tombol 1–6 memilih blok di bilah cepat. Bangunan tersimpan per dunia. Di Jelajah, jalan lurus dari titik awal untuk melewati gerbang.
 
 ## Pengujian
 

@@ -9,8 +9,8 @@ function section(start,end){
  return html.slice(a,b)
 }
 const check=vm.runInNewContext(`
-const worlds=[{key:'snow',blocks:[40,41,42,43]}],guns=Array.from({length:18},()=>({range:6,used:0n,max:100n,delay:.16}));
-const endurance=100n,UD=1n,AK=17,PICK=12;
+const worlds=[{key:'snow',blocks:[40,41,42,43]}],guns=Array.from({length:20},()=>({range:6,used:0n,max:100n,delay:.16}));
+const endurance=100n,UD=1n,AK=17,KEYS=18,HAMMER=19,PICK=12;
 const clock=1,X=0,Y=9,Z=0,sy=0,cy=1,yaw=0,pitch=0;
 let dirty=false,focus=null,grab=null,spirits=[],pvp=false,seen=0,effect,packet;
 const sizes=[1],ready=[],SEA=6,changes={},mode='explore';
@@ -54,6 +54,17 @@ ${section('function assignTool(', 'function drawFinds(')}
    assert(!variants[2]&&sameDrop(variants[0],same[2]))
   }
  }
+ const royal=Array.from({length:57},(_,i)=>treasure('ajaib',100000000+21000*100+i));
+ const newPaths=new Set();
+ for(const g of royal){
+  const path=[];
+  const canvas=new Proxy({}, {get:(o,key)=>o[key]||((...args)=>path.push([key,...args.filter(v=>typeof v==='number')]))});
+  tool(canvas,g.id,g);newPaths.add(JSON.stringify(path));
+  assert(!names.has(g.name))
+ }
+ assert.equal(newPaths.size,57);
+ assert.equal(new Set(royal.map(g=>g.name.split(' · ')[0])).size,57);
+ assert.equal(new Set(royal.map(g=>g.desc)).size,57);
  const shapes=new Set();
  for(const area of areas)for(let k=0;k<7;k++){
   const g=treasure(area,k);
@@ -87,4 +98,4 @@ ${section('function assignTool(', 'function drawFinds(')}
 
 })`);
 check(areas,assert);
-console.log('OK: 19 portals, 57 unique daily designs and ability sets, loadout and legacy copies');
+console.log('OK: 20 portals, 57 original and 57 royal designs and ability sets, loadout and legacy copies');
