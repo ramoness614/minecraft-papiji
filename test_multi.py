@@ -344,6 +344,75 @@ class LiveTest(unittest.TestCase):
                 self.assertEqual(game.killed('ajaib'),expected)
                 self.assertEqual(len(game.mobs['ajaib']),{7:2,12:1,13:0}[expected])
 
+    def test_admin_build(self):
+        self.team()
+        admin=self.admin
+        admin.pos=[20.5,9,20.5]
+        opts=dict(origin=[20,9,15],tile=7,turn=0)
+        self.act(self.a,'create',kind='rumah',origin=[4,9,4],tile=7,turn=0)
+        self.assertFalse(self.w.blocks['explore'])
+        for kind in ('rumah','menara','jembatan','piramida','pohon','blok'):
+            with self.subTest(kind=kind):
+                self.act(admin,'create',kind=kind,**opts)
+                edits=self.w.blocks['explore'].copy()
+                self.assertTrue(edits)
+                self.assertEqual(World(self.w.path).blocks['explore'],edits)
+                self.assertIn({'edit':edits},self.w.snapshot(self.a)['events'])
+                self.act(self.b,'undoBuild')
+                self.assertEqual(self.w.blocks['explore'],edits)
+                self.act(admin,'undoBuild')
+                self.assertFalse(World(self.w.path).blocks['explore'])
+        self.act(admin,'create',kind='rumah',**opts)
+        self.act(admin,'edit',rows=[[20,9,15,2]])
+        self.act(admin,'undoBuild')
+        self.assertEqual(self.w.blocks['explore']['20,9,15'],2)
+        self.assertGreater(len(self.w.blocks['explore']),1)
+
+    def test_monster_chat(self):
+        self.team()
+        self.act(self.a,'chat',text='Hai',form=21)
+        self.assertEqual(self.w.chat[-1],['Laut','Hai'])
+        self.act(self.admin,'morph',form=98)
+        self.act(self.admin,'chat',text='Kita ketemu di pulau! 🐙')
+        line=[self.admin.name,'Kita ketemu di pulau! 🐙',98]
+        self.assertIn({'chat':line},self.b.events)
+        self.act(self.admin,'morph',form=None)
+        self.act(self.admin,'chat',text='Kembali')
+        self.assertEqual(list(self.w.chat)[-2:],[line,[self.admin.name,'Kembali']])
+
+    def test_monster_admin(self):
+        self.team()
+        a,b,admin=self.a,self.b,self.admin
+        admin.pos=[0,9,0]
+        a.pos=[0,9,-2]
+        b.pos=[0,9,-3]
+        self.act(a,'morph',form=21)
+        self.assertIsNone(a.form)
+        self.act(admin,'devour',id=a.id)
+        self.assertEqual(a.hp,100)
+        from multiplayer import FORM_IDS
+        self.assertEqual(len(FORM_IDS),99)
+        for form in sorted(FORM_IDS):
+            self.act(admin,'morph',form=form)
+            self.assertEqual(self.w.snapshot(a)['forms'],{admin.id:form})
+        self.act(admin,'morph',form=99)
+        self.assertEqual(admin.form,max(FORM_IDS))
+        self.act(b,'devour',id=a.id)
+        for pos in ([0,9,2],[0,9,-7]):
+            a.pos=pos
+            self.act(admin,'devour',id=a.id)
+            self.assertEqual(a.hp,100)
+        a.pos=[0,9,-3]
+        self.act(admin,'devour',id=a.id)
+        self.assertEqual((a.hp,b.hp,a.armor_mask),(0,100,15))
+        self.assertIn({'devoured':True},self.w.snapshot(a)['events'])
+        self.act(a,'area',area='explore')
+        self.assertEqual(a.hp,100)
+        self.act(admin,'morph',form=None)
+        self.act(admin,'devour',id=b.id)
+        self.assertEqual(b.hp,100)
+        self.assertFalse(self.w.snapshot(a)['forms'])
+
     def test_rocket_missile(self):
         from multiplayer import ROCKET, MISSILE
         self.team()

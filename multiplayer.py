@@ -25,6 +25,7 @@ DUNGEONS=STANDARD+(ROYAL,)
 BUILDABLE = frozenset(range(11)) | frozenset(range(12,24+4*(len(REALMS)+1)))
 AREAS = ('explore', 'vs') + DUNGEONS
 ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16,21,22)
+FORM_IDS = frozenset(ORDER) | frozenset(range(17,21)) | frozenset(range(23,23+4*(len(DUNGEONS)-1)))
 DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1,.2,.85,1.5,.45,2.4)
 RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32,15,18,32,32,36)
 LIMIT = 20
@@ -63,6 +64,56 @@ def valid_pos(p):
             all(type(n) in (int,float) and abs(n)<10000000 for n in p) and 4<=p[1]<=44)
 
 
+def blueprint(kind,tile):
+    # Local coordinates: positive z points away from the builder.
+    cells={}
+    def put(x,y,z,t=tile):
+        cells[x,y,z]=t
+    if kind=='blok':
+        put(0,0,0)
+    elif kind=='pohon':
+        for y in range(5):
+            put(0,y,0,3)
+        for x in range(-2,3):
+            for z in range(-2,3):
+                for y in range(4,7):
+                    if abs(x)+abs(z)+y<=8:
+                        put(x,y,z,4 if tile==3 else tile)
+    elif kind=='jembatan':
+        for z in range(-3,4):
+            for x in range(-1,2):
+                put(x,0,z)
+            for x in (-2,2):
+                put(x,0,z)
+                put(x,1,z,14 if z in (-3,3) else tile)
+    elif kind=='piramida':
+        for y in range(4):
+            for x in range(y-3,4-y):
+                for z in range(y-3,4-y):
+                    put(x,y,z,14 if y==3 else tile)
+    elif kind in ('rumah','menara'):
+        h=4 if kind=='rumah' else 7
+        for x in range(-2,3):
+            for z in range(-2,3):
+                put(x,0,z)
+                if max(abs(x),abs(z))==2:
+                    for y in range(1,h):
+                        if x==0 and z==-2 and y<=2:
+                            continue
+                        if y in (2,5) and (x==0 or z==0):
+                            continue
+                        put(x,y,z,3 if abs(x)==abs(z)==2 else tile)
+                put(x,h,z,6 if kind=='rumah' else tile)
+                if kind=='menara' and max(abs(x),abs(z))==2 and (x+z)%2==0:
+                    put(x,h+1,z,14)
+                if kind=='rumah' and abs(x)<2:
+                    put(x,h+1,z,6)
+                    if x==0:
+                        put(x,h+2,z,6)
+        put(0,3,-2,14)
+    return cells
+
+
 class Player:
     def __init__(self, uid, name):
         self.uid, self.name = uid, name
@@ -82,6 +133,8 @@ class Player:
         self.armor_mask = 15
         self.next_area = 0
         self.next_shot = self.next_chat = self.next_edit = self.next_jump = 0
+        self.form = None
+        self.last_build = None
         self.missile = None
         self.epoch = 0
         self.last_move = time.monotonic()
@@ -359,14 +412,55 @@ class World:
         mobs=[[k,i,round(x,2),round(z,2),hp,target] for k,i,x,z,hp,target in self.mobs.get(p.area,{}).values()]
         events=list(p.events)
         p.events.clear()
-        return dict(events=events,bagRevision=p.bag_revision,players=[q.public() for q in team],pvp=self.pvp,
+        return dict(forms={q.id:q.form for q in team if q.form is not None},events=events,bagRevision=p.bag_revision,players=[q.public() for q in team],pvp=self.pvp,
                     mobs=[] if p.roaming else mobs,frozen=any(q.freeze and not q.roaming and q.area==p.area for q in team),
                     vs=self.killed('vs'),progress={a:self.killed(a) for a in DUNGEONS},
                     royal=self.royal_counts(),
                     slain=0 if p.area==ROYAL else sum(1<<int(k) for k,v in self.state.get(p.area,{}).items() if not v))
 
-    def edit(self,p,rows,now):
-        if not isinstance(rows,list) or not 1<=len(rows)<=25 or now<p.next_edit:
+    def create(self,p,d,now):
+        if p.uid or now<p.next_edit:
+            return
+        a=p.area
+        if d['op']=='undoBuild':
+            if not p.last_build or p.last_build[0]!=a:
+                return p.note('Tidak ada bangunan terakhir di dunia ini.')
+            _,before,after=p.last_build
+            if any(self.blocks[a].get(k)!=v for k,v in after.items()):
+                return p.note('Bangunan sudah diedit. Perubahan pemain tetap disimpan.')
+            with sqlite3.connect(self.path) as db:
+                db.executemany('DELETE FROM terrain WHERE area=? AND cell=?',[(a,k) for k in before])
+                db.executemany('INSERT INTO terrain VALUES(?,?,?)',[(a,k,v) for k,v in before.items() if v is not None])
+            for k,v in before.items():
+                if v is None:
+                    self.blocks[a].pop(k,None)
+                else:
+                    self.blocks[a][k]=v
+            p.last_build=None
+            for q in self.players.values():
+                if q.area==a:
+                    q.events.append(dict(restore=before))
+            return p.note('Pembuatan terakhir dibatalkan.')
+        kind,tile,origin,turn=(d.get(k) for k in ('kind','tile','origin','turn'))
+        if (not isinstance(kind,str) or type(tile)!=int or not tile or tile not in BUILDABLE
+                or type(turn)!=int or not 0<=turn<4 or not valid_pos(origin)
+                or any(type(v)!=int for v in origin)):
+            return
+        dx,dz=((0,-1),(1,0),(0,1),(-1,0))[turn]
+        rows=[]
+        for (u,y,v),t in blueprint(kind,tile).items():
+            x,z=origin[0]-dz*u+dx*v,origin[2]+dx*u+dz*v
+            if (a=='explore' and (10<=math.hypot(x,z)<=14 or abs(x)<=2 and -9<=z<=0)
+                    or a in DUNGEONS and -5<=x<=-1 and -9<=z<=-6):
+                return p.note('Terlalu dekat dengan gerbang.')
+            if self.blocks[a].get(f'{x},{origin[1]+y},{z}'):
+                return p.note('Sudah ada blok pemain di sana.')
+            rows.append([x,origin[1]+y,z,t])
+        if rows:
+            self.edit(p,rows,now,building=True)
+
+    def edit(self,p,rows,now,building=False):
+        if not isinstance(rows,list) or not 1<=len(rows)<=(160 if building else 25) or now<p.next_edit:
             return
         a=p.area
         edits={}
@@ -388,6 +482,9 @@ class World:
             return
         with sqlite3.connect(self.path) as db:
             db.executemany('INSERT OR REPLACE INTO terrain VALUES(?,?,?)',[(a,k,t) for k,t in edits.items()])
+        if building:
+            p.last_build=(a,{k:self.blocks[a].get(k) for k in edits},edits)
+            p.note('Bangunan muncul di depanmu.')
         self.blocks[a].update(edits)
         for q in self.players.values():
             if q.area==a:
@@ -487,6 +584,8 @@ class World:
             if isinstance(msg,str) and msg.strip() and now>=p.next_chat:
                 p.next_chat=now+.55
                 line=[p.name,' '.join(msg.split())[:160]]
+                if not p.uid and p.form is not None:
+                    line.append(p.form)
                 self.chat.append(line)
                 for q in self.players.values():
                     q.events.append(dict(chat=line))
@@ -536,6 +635,22 @@ class World:
                     p.weapon=w
                 if type(y) in (float,int) and abs(y)<1e6:
                     p.yaw=y
+            elif op in ('create','undoBuild') and not p.uid:
+                self.create(p,d,now)
+            elif op=='devour' and not p.uid and p.form is not None:
+                q=self.players.get(str(d.get('id')))
+                if not q or not q.uid or q.area!=p.area or not q.hp or q.god:
+                    return
+                dx,_,dz=[b-a for a,b in zip(p.pos,q.pos)]
+                if math.dist(p.pos,q.pos)>4.5 or dx*math.sin(p.yaw)-dz*math.cos(p.yaw)<.72*math.hypot(dx,dz):
+                    return p.note('Dekati pemain dan hadap ke arahnya.')
+                q.damage(q.hp,now)
+                q.events.append(dict(devoured=True))
+                p.note('Kamu menelan '+q.name+'!')
+            elif op=='morph' and not p.uid:
+                form=d.get('form')
+                if form is None or type(form)==int and form in FORM_IDS:
+                    p.form=form
             elif op=='edit':
                 self.edit(p,d.get('rows'),now)
             elif op in ('hit','reflect','duel','vanish'):

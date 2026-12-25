@@ -42,6 +42,16 @@ Buka T dan pilih Bazooka untuk ledakan radius 10 m (750 HP per bos), Pedang Keys
 - Ditujukan untuk bermain santai. Server memeriksa sesi, peran, jarak dan jeda serangan. Gerakan, bidikan dan sebagian dampak serangan monster masih bergantung pada klien.
 - Untuk VPS Rumahweb yang sudah terpasang, gunakan pembaru multiplayer. Skrip deploy-rumahweb.sh lama hanya untuk instalasi awal versi lama.
 
+## Keinginan Admin
+
+Masuk sebagai Admin, masuk ke dunia, lalu tekan **A** dan masukkan kode panel.
+
+- **Munculkan** membuat rumah, menara, jembatan, piramida, pohon, atau satu blok dari bahan yang dipilih. Cari area lapang di depan karakter. Bangunan terlihat oleh tim dan tersimpan di dunia itu.
+- **Batalkan terakhir** menghapus hasil terakhir pada sesi dan dunia yang sama selama bloknya belum diedit.
+- **Jadi monster** mengubah tampilan menjadi salah satu dari 99 wujud (19 monster pulau utama dan 80 monster serta bos dari 20 portal). Cari berdasarkan nama monster, nama portal atau kata “bos”. Tinggi visual monster 10 blok dan bos 14 blok, disesuaikan dari dekat agar tetap terlihat. Kamera, ukuran tabrakan dan jangkauan serangan tetap seperti pemain biasa. Pemain lain melihat wujud baru secara langsung. Tekan **T** untuk melihat wujud sendiri atau pilih **Jadi manusia** di panel untuk kembali.
+- **Enter** atau **Teman** membuka chat dunia. Ketik pesan bebas hingga 160 karakter. Nama monster dan nama Admin muncul di chat. Pemain sekitar juga melihat cuplikan pesan di atas monster selama 5,5 detik. Tombol “Tolong aku” dan “Aku melihatmu” langsung mengirim pesan.
+- **Telan** atau **R** mengalahkan satu pemain yang dihadapi dalam jarak maksimal 4,5 m, meski memakai armor dan PvP biasa dimatikan. Hanya Admin dalam wujud monster yang bisa memakai kemampuan ini. Pemain dapat memilih **Main lagi** tanpa kehilangan akun atau inventaris.
+
 ## Login Admin dan Player
 
 - Player hanya mengisi username unik (1–24 karakter, diawali huruf atau angka). Identitas diingat lewat cookie. Nama yang sudah terdaftar di browser lain tidak bisa diambil. Satu browser dapat memakai beberapa akun. Ban berlaku per username tanpa membedakan huruf besar dan kecil. Akun lain dan nama baru tetap dapat bermain di perangkat yang sama.
