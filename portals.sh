@@ -37,33 +37,33 @@ unset panel
 fi
 step=2
 echo "[2/5] Memeriksa paket dan mencadangkan data"
-base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/eee14bd6c5d705cee3d3132a24247b3e6a79f208
+base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/f08cdc03d710344e3ef32febcf963a473a815e2e
 (
  cd "$backup/new"
  for f in "${files[@]}"; do
   curl -fSsL --retry 2 --max-time 45 "$base/$f" -o "$f"
  done
  sha256sum -c <<'CHECK'
-c2739ee97d4e738855b1298328a5ea0a3b46b34e33764fe86f55018d1a6e6b7e  game.html
+3bfaf10835659430eba4e473a4988c9dd0ff938922f0cd239469ceabbceb5b3a  game.html
 4b47da0ded2e7b3876ea9464d3b59d5e7e9c8f70c9c805ddcb0eccaca09c5e7f  server.py
-1fae04b6c89fd0a1f21e430fdb76b1b7fd61f8cf7303b42e4607057f5fb7df41  multiplayer.py
-1a864a5ef3775339715adb00c3b0c137584bfc8a71fc716a0a48e457c161e7aa  test_multi.py
+7373807cb3b8c1b2802e88cae338d4743574b98c96b806e5f2d6a7557159afca  multiplayer.py
+b29a128add21cea459df5e812ccfdc73f6cf983665bd2d73426afa0dd1a8d418  test_multi.py
 1bfa2cbeebffc398bb06610d474b88d2391bf5b533d6aa11709a029e12b09bb2  test_server.py
 CHECK
 )
 dc exec -T game python -c 'import server,sqlite3,tempfile,sys,shutil; tmp=tempfile.TemporaryDirectory(dir="/data"); path=server.Path(tmp.name)/"copy.sqlite"; db=sqlite3.connect(path); sqlite3.connect(server.DB).backup(db); db.close(); shutil.copyfileobj(path.open("rb"),sys.stdout.buffer)' > "$backup/players.sqlite"
 test -s "$backup/players.sqlite"
 step=3
-echo "[3/5] Menyiapkan versi baru dan menguji Armor Pelangi"
+echo "[3/5] Menyiapkan versi baru dan menguji inventaris dan pemulihan HP"
 key=$(basename "$backup" | tr '[:upper:]' '[:lower:]')
 base="local-hunter:$key-old"
 next="local-hunter:$key-new"
 docker tag "$old" "$base"
 printf 'FROM %s\nCOPY --chown=10001:10001 game.html server.py multiplayer.py test_multi.py test_server.py /game/\n' "$base" > "$backup/new/Dockerfile"
 docker build --pull=false --network=none -t "$next" "$backup/new"
-docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_rainbow_armor test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
+docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_regeneration test_multi.LiveTest.test_infinite_bag test_multi.LiveTest.test_rainbow_armor test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
 step=4
-echo "[4/5] Mengaktifkan Armor Pelangi"
+echo "[4/5] Mengaktifkan inventaris dan pemulihan HP"
 restore(){
  result=$?
  trap - ERR EXIT
@@ -93,7 +93,7 @@ dc exec -T game python -c 'import server; from websockets.sync.client import con
 trap - EXIT ERR
 echo 'INVENTARIS SIAP'
 if curl -fsS --max-time 8 --resolve minecraft14.cloud:443:127.0.0.1 https://minecraft14.cloud/ -o "$backup/https" && cmp -s "$backup/new/game.html" "$backup/https";then
- echo 'HTTPS OK - Tas dan Armor Pelangi aktif'
+ echo 'HTTPS OK - Inventaris dan pemulihan HP aktif'
 else
  echo 'Halaman HTTPS belum terverifikasi. Kirim foto pesan ini jika login gagal.'
 fi
