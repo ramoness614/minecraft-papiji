@@ -10,6 +10,8 @@ Setiap portal menyediakan tiga alat bertema per hari. Ikuti panah dan jarak di l
 
 Ada 57 desain per hari. Masing-masing portal memiliki tiga nama dan bentuk khas. Setiap relik menggabungkan satu kemampuan utama dan dua bonus portal. Nama edisi, tanggal WITA, dan ciri warna membedakan edisi harian dari desain yang sama. Tas menampilkan salinan ekstra dari tumpukan alat lama sebagai edisi Warisan tanpa mengubah data SQLite. Slot 7, 8, dan 9 membedakan relik berdasarkan portal dan identitas item, termasuk ketika jurus dasarnya sama.
 
+Koleksi lama dari 19 portal tetap dipakai dengan gambar khusus di Tas, pratinjau karakter, dan tangan pemain. Pickaxe Arus menggali bidang 5×3. Pedang Spektrum menyapu monster 360°. Sekop Spektrum juga menggali 12 blok Pelangi. Sekop Embun Beku juga menggali batu dan blok Salju. Katana Embun Beku menangkis proyektil dari segala arah dalam radius 7 blok. Ketahanan alat portal dihitung terpisah dari Bedrock di browser.
+
 Jalankan `node test_relics.cjs` untuk memeriksa perbedaan 57 desain dan kombinasi kemampuan, isi koleksi lama, serta penyimpanan tiga slot cepat.
 
 Pulau utama memiliki 18 gerbang dunia dan satu gerbang Pelangi. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Tekan P atau ketuk Pulang untuk langsung kembali ke titik awal Jelajah dari semua dunia portal, termasuk Alam Prisma. Progres tim tetap tersimpan.
