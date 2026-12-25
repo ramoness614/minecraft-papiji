@@ -57,6 +57,56 @@ class LiveTest(unittest.TestCase):
         self.now+=2
         self.w.handle(p,dict(op=op,epoch=p.epoch,**kw),self.now)
 
+    def test_regeneration(self):
+        self.team()
+        self.act(self.a,'hurt',amount=20)
+        self.w.step(self.now+1)
+        self.assertEqual(self.a.hp,80)
+        self.act(self.a,'hurt',amount=10)
+        self.w.step(self.now+2.8)
+        self.assertEqual(self.a.hp,70)
+        self.w.step(self.now+3)
+        self.assertEqual(self.a.hp,75)
+        self.w.step(self.now+5)
+        self.assertEqual(self.a.hp,85)
+        self.w.step(self.now+60)
+        self.assertEqual(self.a.hp,100)
+        self.now+=60
+        self.act(self.admin,'pvp',on=True)
+        self.act(self.a,'move',pos=self.a.pos,weapon=1,yaw=0)
+        self.act(self.a,'duel',id=self.b.id)
+        self.w.step(self.now+3)
+        self.assertEqual(self.b.hp,73)
+        self.now+=3
+        self.act(self.b,'hurt',amount=75)
+        self.w.step(self.now+90)
+        self.assertEqual(self.b.hp,0)
+
+    def test_infinite_bag(self):
+        from multiplayer import daily_tools, DUNGEONS
+        self.team()
+        for day in range(1000,1008):
+            with patch('multiplayer.loot_day',return_value=day):
+                for area in DUNGEONS:
+                    self.act(self.a,'area',area=area,roaming=True)
+                    for k,x,z in daily_tools(area,day):
+                        self.act(self.a,'move',pos=[x,9,z])
+                # Simulate losing the pickup response, then ask for a full copy.
+                self.w.snapshot(self.a)
+                rev=self.w.snapshot(self.a)['bagRevision']
+                self.act(self.a,'inventory')
+                event=self.w.snapshot(self.a)['events'][-1]
+                self.assertEqual(event['bagRevision'],rev)
+                self.assertEqual(event['bag'][-1][:2],[area,k])
+        bag=event['bag']
+        self.assertEqual(len(bag),19*7)
+        self.assertEqual(sum(n for a,k,n in bag),8*19*3)
+        self.assertEqual(self.b.finds,{})
+        restarted=World(self.w.path)
+        user=Player(self.a.uid,'Laut')
+        restarted.join(user)
+        self.assertEqual(restarted.snapshot(user)['events'][-1]['bag'],bag)
+
     def test_rainbow_armor(self):
         self.team()
         a,b=self.a,self.b

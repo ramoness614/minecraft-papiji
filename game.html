@@ -181,7 +181,13 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 #portalModes{margin:9px 0}
 #portalModes button{height:36px;margin-right:5px}
 #finds{background:#09162b;border-radius:12px;padding:10px;margin:10px 0}
-#finds summary{color:#87ffe2;cursor:pointer}
+#lootTitle{color:#87ffe2;font-size:14px}
+#lootList button.active{background:#125042;box-shadow:inset 0 0 0 1px #76ffe3}
+#lootList button{overflow-wrap:anywhere}
+#lootList button small{opacity:.85}
+#bag #crystals{color:#e5b6ff}
+#hpBar{transition:width .16s}
+#hpText.healing{color:#83ffc3}
 #lootList{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;max-height:32dvh;overflow:auto}
 #lootList button{font-size:13px;height:auto;padding:10px;text-align:left}
 #lootList small{display:block;margin-top:3px;color:inherit}
@@ -285,7 +291,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <button id="warp">Ke titik awal</button><button id="vanish">Kalahkan lawan</button>
 </div><p>Terbang dengan Spasi untuk naik dan C untuk turun. Di layar sentuh, gunakan Lompat dan Turun.</p>
 <button id="relock" class="gold">Keluar dari akun Admin</button></div></dialog>
-<dialog id="bag"><div class="line"><h2>Inventaris</h2><button class="on" id="closeBag">Selesai</button></div>
+<dialog id="bag"><div class="line"><h2>Inventaris ∞</h2><button class="on" id="closeBag">Selesai</button></div>
 <div id="outfit"><section id="character">
 <strong id="playerName"></strong><canvas id="avatar" width="520" height="560" aria-label="Karakter dan perlengkapan aktif"></canvas>
 <div id="armorParts" role="group" aria-label="Bagian Armor Pelangi"></div>
@@ -293,7 +299,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 </section><section>
 <div id="slots"></div>
 <p>Pilih slot, lalu pilih senjata atau alat di bawah.</p>
-<details id="finds"><summary id="lootTitle">Alat portal</summary><p>Alat berganti pukul 00.00 WITA. Pilih alat untuk memakainya di slot aktif.</p><div id="lootList"></div></details>
+<div id="finds"><div id="lootTitle" role="status"></div><p id="crystals"></p><div id="lootList"></div></div>
 
 <div id="grid"></div><p id="mem">Susunan alat, armor, dan pemakaian Bedrock tersimpan di browser ini.</p></section></div></dialog>
 <dialog id="result"><div class="kicker" id="roundName"></div><h2 id="verdict"></h2><p id="summary"></p><button id="retry">Main lagi</button><button id="exit">Menu utama</button></dialog>
@@ -484,7 +490,7 @@ function seaArt(e){
  for(let j=0;j<8;j++)rect(-14+j*3.5+Math.sin(t+j),7.5+(j%3),2.9,.62,water)
 }
 function journal(){
- if(roaming){$('finds').open=true;inventory();return}
+ if(roaming){inventory();return}
  keys={};let list=$('list');list.replaceChildren();
  const complete=mode==='explore'&&cleared;
  $('book').querySelector('p').textContent=complete?'Semua monster telah dikalahkan. Dunia ini aman untuk dijelajahi.':'Pilih nama untuk mengarahkan kamera. Bidik lalu gali atau tembak untuk mencatat monster.';
@@ -943,6 +949,7 @@ function renderArmor(){
 }
 
 function inventory(){
+ if(!bag.open){refreshBag();bag.scrollTop=0;$('lootList').scrollTop=0}
  keys={};autoFire=false;pointer=null;document.exitPointerLock?.();
  renderFinds();
  $('slots').replaceChildren();$('grid').replaceChildren();
@@ -954,7 +961,7 @@ function inventory(){
  if(!n)return;
  let b=document.createElement('button'),icon=document.createElement('canvas');icon.width=90;icon.height=104;
  let ctx=icon.getContext('2d');ctx.translate(33,75);ctx.scale(.34,.34);ctx.rotate(.5);tool(ctx,n);
- b.className=loadout[slot]===n?'active':'';
+ b.className=loadout[slot]===n&&!skins.has(n)?'active':'';
  let label=document.createElement('span');label.innerHTML=g.max?g.name+'<small style="color:'+g.color+'">Ketahanan '+durability(g)+'</small><small>'+g.desc+'<br>Terpakai '+g.used.toLocaleString('id-ID')+'</small>':g.name+'<small>'+fmt(g.damage)+' DMG · '+(g.desc||['','Zoom 3×','Ledakan area','Cepat'][n])+'</small>';
  b.append(icon);b.append(label);
  b.onclick=()=>{assignTool(n);inventory()};
@@ -1037,7 +1044,9 @@ function tool(p,n,tint){
  for(let j=0;j<4;j++)box(-9,7+j*14,18,4,col)
 }
 function hud(){
- $('hpText').textContent='HP '+life+' / 100';$('hpBar').style.width=life+'%';
+ const healing=clock<healingUntil&&life<100;
+ $('hpText').className=healing?'healing':'';
+ $('hpText').textContent='HP '+life+' / 100'+(healing?' ↑':'');$('hpBar').style.width=life+'%';
  $('shieldText').textContent=armorMask?'Pelangi '+armorCount()+'/4 · '+fmt(shield):'Tanpa armor';
  $('shieldBar').style.width=(armorMask?Number(100000n*shield/MAX_ARMOR)*armorCount()/4/1000:0)+'%';
  $('returnHome').hidden=!expedition();
@@ -1426,7 +1435,35 @@ function creature(w,e){
  if(boss){box(-3,-6,6,1,light);for(let i=-1;i<=1;i++)box(2*i-.5,-8,1,2,light)}
 }
 const atlas=$('atlas');
-let roaming=false,remaining=[],collection=[];
+let roaming=false,remaining=[],collection=[],bagRevision=0,nextRefresh=0,healingUntil=0;
+function refreshBag(){
+ if(!me||performance.now()<nextRefresh)return;
+ nextRefresh=performance.now()+750;
+ send('inventory')
+}
+function variantKey(){
+ const self=crew.find(q=>q.id===me);
+ return self?'samudra.variants.'+self.name.toLowerCase():null
+}
+function saveVariants(){
+ const key=variantKey();
+ if(key)try{
+  localStorage.setItem(key,JSON.stringify(loadout.map(n=>{
+   const v=skins.get(n);return v?[v.area,v.kind]:null
+  })))
+ }catch{}
+}
+function restoreVariants(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(variantKey()));
+  if(!Array.isArray(saved))return;
+  saved.forEach((v,i)=>{
+   if(v&&types[v[1]]===loadout[i]&&collection.some(([a,k])=>a===v[0]&&k===v[1]))
+    skins.set(loadout[i],treasure(v[0],v[1]))
+  });
+  remember();quick()
+ }catch{}
+}
 const skins=new Map();
 const materials={
  prism:'Spektrum',forest:'Beringin',river:'Arus',desert:'Oasis',wild:'Duri Beracun',
@@ -1437,18 +1474,22 @@ const materials={
 const types=[ROCK,SPADE,AXE,BLADE,7,8,5];
 function treasure(area,kind){
  const id=types[kind],color=worlds.find(w=>w.key===area)?.light||'#ffadf1';
- return {...guns[id],id,color,name:['Pickaxe','Sekop','Kapak','Pedang','Palu','Sabit','Katana'][kind]+' '+materials[area]}
+ return {...guns[id],id,color,area,kind,name:['Pickaxe','Sekop','Kapak','Pedang','Palu','Sabit','Katana'][kind]+' '+materials[area]}
 }
 function renderFinds(){
  const list=$('lootList');list.replaceChildren();
- $('lootTitle').textContent='◆ Alat portal · '+collection.length+' jenis';
+ const total=collection.reduce((sum,item)=>sum+item[2],0);
+ $('lootTitle').textContent='Alat portal · '+total+' item · '+collection.length+' jenis · ∞';
+ $('crystals').textContent='◆ '+collected+' kristal lokal · 3 slot cepat · Penyimpanan tanpa batas';
  if(!collection.length){
   const msg=document.createElement('small');msg.textContent='Buka Portal (G) → Jelajah lalu dekati cahaya emas.';list.append(msg)
  }
- for(const [area,k,count] of collection){
+ for(const [area,k,count] of [...collection].reverse()){
   const g=treasure(area,k),b=document.createElement('button');
   b.style.borderColor=g.color;
-  b.innerHTML=g.name+' ×'+count+'<small>'+labels[area]+' · '+g.desc+'</small>';
+  const equipped=loadout.includes(g.id)&&skins.get(g.id)?.area===area;
+  b.className=equipped?'active':'';
+  b.innerHTML=(equipped?'✓ ':'')+g.name+' ×'+count+'<small>'+labels[area]+' · '+g.desc+'</small>';
   b.onclick=()=>{assignTool(g.id,g);bag.close();toast(g.name+' • '+g.desc)};
   list.append(b)
  }
@@ -1458,7 +1499,7 @@ function assignTool(n,variant){
  if(prev>=0)loadout[prev]=loadout[slot];
  loadout[slot]=n;
  if(variant)skins.set(n,variant);else skins.delete(n);
- remember();if(playing)activate(slot)
+ saveVariants();remember();if(playing)activate(slot)
 }
 function drawFinds(){
  for(const [k,x,z] of remaining){
@@ -2127,7 +2168,7 @@ function sync(data){
  progress=data.progress||{};slain=data.slain;cleared=data.vs===17;
  let rebuildMap=false;
  for(let ev of data.events){
-  if(ev.welcome){skins.clear();collection=[];remaining=[];me=ev.welcome;ev.history.forEach(chatLine)}
+  if(ev.welcome){bagRevision=0;nextRefresh=0;healingUntil=0;skins.clear();collection=[];remaining=[];me=ev.welcome;ev.history.forEach(chatLine)}
   if(ev.chat){
    chatLine(ev.chat);
    if(!social.open&&ev.chat[0]!==crew.find(q=>q.id===me)?.name){unread++;toast(ev.chat.join(' • '))}
@@ -2139,8 +2180,11 @@ function sync(data){
    changes=ev.blocks;begin(ev.area,ev.pos,!!ev.roaming);yaw=ev.view
   }
   if(ev.remaining){
+   const initial=bagRevision===0;
    remaining=ev.remaining;collection=ev.bag;dirty=true;
-   if(bag.open)renderFinds();
+   bagRevision=ev.bagRevision||1;
+   if(initial)restoreVariants();
+   if(bag.open){renderFinds();if(ev.found!=null)$('lootList').scrollTop=0}
    if(ev.found!=null)toast('◆ '+treasure(mode,ev.found).name+' masuk Tas'+(remaining.length?'':' • Lengkap hari ini!'))
   }
   if(ev.correct&&playing){[X,Y,Z]=ev.correct;vy=0;generate(X,Z)}
@@ -2153,6 +2197,7 @@ function sync(data){
   }
   if(ev.note)toast(ev.note)
  }
+ if(data.bagRevision!=null&&data.bagRevision!==bagRevision)refreshBag();
  if(rebuildMap){while(Y<H&&blocked(X,Y,Z))Y=Math.floor(Y)+1;rebuild()}
  $('squad').textContent='Teman · '+crew.length+(unread?' ✉':'')+(pvp?' ⚔':'');
  $('online').textContent=crew.length+' / 20 online · PvP '+(pvp?'aktif':'nonaktif');
@@ -2162,7 +2207,8 @@ function sync(data){
  if(owner.open)$('vanish').disabled=!playing||!data.mobs.length;
  let self=crew.find(p=>p.id===me);
  if(!playing||!self||self.area!==mode)return;
- if(self.hp<life)hitTime=clock+.3;
+ if(self.hp<life){hitTime=clock+.3;healingUntil=0}
+ if(self.hp>life&&life>0)healingUntil=clock+1.1;
  if(life!==self.hp&&bag.open)$('playerName').textContent=self.name+' · '+self.hp+' HP';
  life=self.hp;
  if(!life){finish(false);return}
