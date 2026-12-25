@@ -200,6 +200,14 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 #riftUI #squad{background:#062e38;color:#85ffda;border-color:#3bdaa1}
 #social{background:#101e35;border:1px solid #5a819a;width:min(94vw,465px);padding:20px}
 #social *{touch-action:pan-y}
+#mobileChat{display:none;position:absolute;left:0;top:calc(100% + 9px);pointer-events:auto;align-items:center;justify-content:center;gap:6px;background:#82f7df;color:#082e36;border-color:#d4fffb;font-weight:800;height:44px;min-width:94px;touch-action:manipulation}
+.touch #mobileChat{display:flex}
+@media(pointer:coarse),(max-width:700px){#mobileChat{display:flex}}
+@media(max-height:370px) and (orientation:landscape){#mobileChat{top:0;left:calc(100% + 8px)}}
+#social.quickChat{max-height:calc(var(--visibleHeight,100dvh) - 16px);top:var(--visibleTop,0px);bottom:var(--coveredBottom,0px);padding:14px}
+#social.quickChat #messages{height:clamp(48px,22dvh,180px);max-height:calc(var(--visibleHeight,100dvh) * .27)}
+#social.quickChat #chatForm{position:sticky;bottom:-14px;background:#101e35;padding:5px 0}
+#social.quickChat #chatForm button{height:44px;min-width:64px;background:#82f7df;color:#082e36}
 #social.quickChat :is(#friends,#online),#social.quickChat>strong{display:none}
 #social h2{margin:0;color:#e4faff}#closeSocial{float:right}
 #friends,#messages{overflow-y:auto;overflow-wrap:anywhere;max-height:24vh;margin:10px 0;scrollbar-width:thin}
@@ -362,7 +370,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <dialog id="result"><div class="kicker" id="roundName"></div><h2 id="verdict"></h2><p id="summary"></p><button id="retry">Main lagi</button><button id="exit">Menu utama</button></dialog>
 
 <canvas id="view"></canvas>
-<header><div id="myForm" hidden></div><div id="status"></div><div id="health"><span id="hpText"></span><div><b id="hpBar"></b></div><span id="shieldText"></span><div><b id="shieldBar"></b></div></div><small id="score"></small><div id="coords" style="font:11px monospace;margin-top:4px"></div></header>
+<header><div id="myForm" hidden></div><div id="status"></div><div id="health"><span id="hpText"></span><div><b id="hpBar"></b></div><span id="shieldText"></span><div><b id="shieldBar"></b></div></div><small id="score"></small><div id="coords" style="font:11px monospace;margin-top:4px"></div><button id="mobileChat" aria-label="Chat" aria-haspopup="dialog" aria-controls="social"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v14H11l-6 5v-5H3z"/><path d="M7 8h10M7 12h7" stroke="#082e36" stroke-width="2"/></svg>Chat</button></header>
 <nav><button id="adminNav" title="Panel Admin (A)" aria-keyshortcuts="A">Admin</button><button id="quick" title="Tas (T)" aria-keyshortcuts="T">Tas</button><button id="journal" title="Jurnal monster (J)">Jurnal</button><button id="back" title="Menu utama">⌂</button><button id="touch">Sentuh</button><button id="help">?</button></nav>
 <div id="parry"></div><div id="riftUI"><button hidden id="devour">Telan · R</button><button id="squad">Teman</button><button id="gateJump">Portal · G</button><button id="returnHome" aria-keyshortcuts="P" hidden>Pulang · P</button><button id="blocks">Blok · B</button></div><div id="aim">+</div><div id="info"></div><div id="notice" role="status"></div>
 <div id="tips">↑ ↓ ← → · Spasi lompat · Klik layar untuk pakai mouse · Esc lepas</div>
@@ -376,7 +384,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <p><b>Komputer</b> • Klik layar untuk mengunci mouse. Tombol panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
 <p>Jika mouse tidak terkunci, seret layar untuk menoleh. Gunakan F untuk menggali dan E untuk memasang.</p>
 <p><b>Layar sentuh</b> • Seret layar untuk melihat sekeliling. Tahan panah untuk jalan. Pilih bahan di bawah, lalu ketuk Pasang.</p>
-<p id="saved">Tekan Enter untuk mengetik chat dan Enter lagi untuk mengirim. Pilih Teman untuk menyusul pemain. Dunia dan pertarungan disimpan bersama di server. Di Tas (T), ketuk bagian armor untuk memasang atau melepasnya. Armor lengkap mengurangi separuh kerusakan PvP. Tombol ⌂ membuka menu utama. Setelah menang, kamu langsung masuk mode Jelajah.</p>
+<p id="saved">Ketuk Chat di bawah HP lalu Kirim, atau tekan Enter untuk mengetik dan Enter lagi untuk mengirim. Pilih Teman untuk menyusul pemain. Dunia dan pertarungan disimpan bersama di server. Di Tas (T), ketuk bagian armor untuk memasang atau melepasnya. Armor lengkap mengurangi separuh kerusakan PvP. Tombol ⌂ membuka menu utama. Setelah menang, kamu langsung masuk mode Jelajah.</p>
 <button id="resume" class="on">Lanjut</button><button id="reset">Ke titik awal</button></dialog>
 <script>
 (()=>{
@@ -1308,7 +1316,7 @@ function begin(m,pos,tour=m===mode&&roaming){
  [X,Y,Z]=pos;vy=yaw=0;pitch=m==='vs'?.35:.11;grounded=false;
  generate(X,Z);while(Y<H&&blocked(X,Y,Z))Y=Math.floor(Y)+1;
  activate(slot);hud();dirty=true;last=performance.now();
- toast(roaming?'Dekati alat bercahaya • T untuk Tas • P untuk pulang':labels[m]+(expedition()?' • Tersesat? Tekan P untuk pulang':' • G untuk portal • Enter untuk chat'))
+ toast(roaming?'Dekati alat bercahaya • T untuk Tas • P untuk pulang':labels[m]+(expedition()?' • Tersesat? Tekan P untuk pulang' :touchMode?' • Ketuk Portal atau Chat':' • G untuk portal • Enter untuk chat'))
 }
 function finish(){
  releaseHand();release();playing=false;missiles=[];$('hurt').style.opacity=0;
@@ -2917,6 +2925,17 @@ function sync(data){
 for(const id of ['sayWatch','sayHelp'])$(id).onclick=()=>{
  send('chat',{text:$(id).textContent});$('say').focus()
 };
+// The on-screen keyboard can shrink only the visual viewport.
+function fitChat(){
+ const v=window.visualViewport;
+ if(!v||!social.open||social.className!=='quickChat')return;
+ social.style.setProperty('--visibleHeight',v.height+'px');
+ social.style.setProperty('--visibleTop',v.offsetTop+'px');
+ social.style.setProperty('--coveredBottom',Math.max(0,innerHeight-v.height-v.offsetTop)+'px');
+ if(document.activeElement===$('say'))social.scrollTop=social.scrollHeight
+}
+window.visualViewport?.addEventListener('resize',fitChat);
+window.visualViewport?.addEventListener('scroll',fitChat);
 let resumeMouse=false;
 function openFriends(quick=false){
  resumeMouse=quick&&document.pointerLockElement===cv;
@@ -2927,8 +2946,9 @@ function openFriends(quick=false){
  $('speakingAs').textContent=form==null?'':'Bicara sebagai '+forms.get(form).name;
  $('say').placeholder=form==null?'Kirim pesan ke semua…':'Ketik pesan bebas sebagai monster…';
  release();unread=0;friends();social.showModal();
- $('messages').scrollTop=$('messages').scrollHeight;$('say').focus()
+ $('messages').scrollTop=$('messages').scrollHeight;$('say').focus({preventScroll:true});fitChat()
 }
+$('mobileChat').onclick=()=>openFriends(true);
 $('squad').onclick=()=>openFriends();
 $('closeSocial').onclick=()=>social.close();
 $('togglePvp').onclick=()=>send('pvp',{on:!pvp});
