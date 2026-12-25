@@ -37,14 +37,14 @@ unset panel
 fi
 step=2
 echo "[2/5] Memeriksa paket dan mencadangkan data"
-base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/b088819268a743e054eb7ab5df4a36d6c3c909ea
+base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/ce97acb2fe4358950fb470122fa8c61c0670ba57
 (
  cd "$backup/new"
  for f in "${files[@]}"; do
   curl -fSsL --retry 2 --max-time 45 "$base/$f" -o "$f"
  done
  sha256sum -c <<'CHECK'
-81600fba4e940d2fb6aa49590d651c02e0cae1518ebd4c591eeca8e9a2b42479  game.html
+8773847a5901dab3672dfa53788449362b13c75f2b182dba4ebf1e0309760808  game.html
 4b47da0ded2e7b3876ea9464d3b59d5e7e9c8f70c9c805ddcb0eccaca09c5e7f  server.py
 7e5e739b93712a8c787356513bb27aa47bcd40c28110e52ffc9f23879aa204b6  multiplayer.py
 d28e0100c3762484669ff5b962f62ce4541839aaed0f708923c12dbbdbeb1505  test_multi.py
@@ -63,7 +63,7 @@ printf 'FROM %s\nCOPY --chown=10001:10001 game.html server.py multiplayer.py tes
 docker build --pull=false --network=none -t "$next" "$backup/new"
 docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_royal_migration test_multi.LiveTest.test_ocean_giants test_multi.LiveTest.test_team_victory test_multi.LiveTest.test_admin_build test_multi.LiveTest.test_monster_chat test_multi.LiveTest.test_monster_admin test_multi.LiveTest.test_rocket_missile test_multi.LiveTest.test_royal_campaign test_multi.LiveTest.test_unique_relics test_multi.LiveTest.test_regeneration test_multi.LiveTest.test_infinite_bag test_multi.LiveTest.test_rainbow_armor test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
 step=4
-echo "[4/5] Mengaktifkan 99 wujud, chat monster dan kreasi Admin"
+echo "[4/5] Mengaktifkan chat Enter"
 restore(){
  result=$?
  trap - ERR EXIT
@@ -93,7 +93,7 @@ dc exec -T game python -c 'import server; from websockets.sync.client import con
 trap - EXIT ERR
 echo 'INVENTARIS SIAP'
 if curl -fsS --max-time 8 --resolve minecraft14.cloud:443:127.0.0.1 https://minecraft14.cloud/ -o "$backup/https" && cmp -s "$backup/new/game.html" "$backup/https";then
- echo 'HTTPS OK - 99 wujud, chat monster dan kreasi Admin aktif'
+ echo 'HTTPS OK - chat Enter aktif'
 else
  echo 'Halaman HTTPS belum terverifikasi. Kirim foto pesan ini jika login gagal.'
 fi
