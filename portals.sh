@@ -37,14 +37,14 @@ unset panel
 fi
 step=2
 echo "[2/5] Memeriksa paket dan mencadangkan data"
-base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/ce5e0ba4e91615e1744b17d1244f484b7b91ea4c
+base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/0477cd4077edd1c5f545f3bbc90eb3c9a94775d8
 (
  cd "$backup/new"
  for f in "${files[@]}"; do
   curl -fSsL --retry 2 --max-time 45 "$base/$f" -o "$f"
  done
  sha256sum -c <<'CHECK'
-ebc8c63ff90a6b0bb3ab16a12596a3945c51e34adb778db5ccfe91d3a3af1ca6  game.html
+dccf0e1c22ae5f6f90c8e673ea1c7ea05e62fa8e110f365273fb8a6071eb96fe  game.html
 4b47da0ded2e7b3876ea9464d3b59d5e7e9c8f70c9c805ddcb0eccaca09c5e7f  server.py
 4084d019b7fb507284f6e2b40a76497265da66292f45d688299e758cc1bb8f1f  multiplayer.py
 b16a211900f56b0b7ee034b1d4ef7103f06f802222a324facb88cb8b42b33bd3  test_multi.py
@@ -63,7 +63,7 @@ printf 'FROM %s\nCOPY --chown=10001:10001 game.html server.py multiplayer.py tes
 docker build --pull=false --network=none -t "$next" "$backup/new"
 docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_unique_relics test_multi.LiveTest.test_regeneration test_multi.LiveTest.test_infinite_bag test_multi.LiveTest.test_rainbow_armor test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
 step=4
-echo "[4/5] Mengaktifkan relik unik"
+echo "[4/5] Mengaktifkan 57 desain relik"
 restore(){
  result=$?
  trap - ERR EXIT
@@ -93,7 +93,7 @@ dc exec -T game python -c 'import server; from websockets.sync.client import con
 trap - EXIT ERR
 echo 'INVENTARIS SIAP'
 if curl -fsS --max-time 8 --resolve minecraft14.cloud:443:127.0.0.1 https://minecraft14.cloud/ -o "$backup/https" && cmp -s "$backup/new/game.html" "$backup/https";then
- echo 'HTTPS OK - Relik unik aktif'
+ echo 'HTTPS OK - 57 desain relik aktif'
 else
  echo 'Halaman HTTPS belum terverifikasi. Kirim foto pesan ini jika login gagal.'
 fi
