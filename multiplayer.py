@@ -18,15 +18,15 @@ ROYAL_WAVES=4
 ROYAL_WAVE=3
 ROYAL_MONSTERS=ROYAL_WAVES*ROYAL_WAVE
 ROYAL_TOTAL=ROYAL_MONSTERS+1
-BAZOOKA=20
+BAZOOKA, ROCKET, MISSILE = 20, 21, 22
 STANDARD=('prism',) + REALMS
 DUNGEONS=STANDARD+(ROYAL,)
 # 0 removes a block, 11 is simulated water. Each realm adds four solid blocks.
 BUILDABLE = frozenset(range(11)) | frozenset(range(12,24+4*(len(REALMS)+1)))
 AREAS = ('explore', 'vs') + DUNGEONS
 ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16,21,22)
-DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1,.2,.85,1.5)
-RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32,15,18,32)
+DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1,.2,.85,1.5,.45,2.4)
+RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32,15,18,32,32,36)
 LIMIT = 20
 TICK = .1
 
@@ -82,6 +82,7 @@ class Player:
         self.armor_mask = 15
         self.next_area = 0
         self.next_shot = self.next_chat = self.next_edit = self.next_jump = 0
+        self.missile = None
         self.epoch = 0
         self.last_move = time.monotonic()
         self.yaw = 0
@@ -224,6 +225,7 @@ class World:
             self.state[a].clear()
             self.respawn[a]=0
             self.wave(a)
+        p.missile=None
         p.epoch+=1
         p.area=a
         p.roaming=roaming
@@ -312,6 +314,14 @@ class World:
         self.last=now
         for player in self.players.values():
             player.recover(now)
+            if player.missile and now>=player.missile[0]:
+                _,target=player.missile
+                player.missile=None
+                mobs=self.mobs[player.area]
+                # Check object identity so a new wave cannot inherit an old lock.
+                if mobs.get(target[0]) is target:
+                    nearby=[k for k,m in mobs.items() if math.hypot(m[2]-target[2],m[3]-target[3])<=12]
+                    self.apply_hits(player,'hit',MISSILE,nearby,now)
         for a in AREAS:
             if self.respawn[a] and now>=self.respawn[a]:
                 self.respawn[a]=0
@@ -419,19 +429,28 @@ class World:
             return
         if op!='vanish' and (op=='reflect' or w in (1,3,10,17)):
             targets=targets[:1]
+        if op=='hit' and w==MISSILE:
+            target=self.mobs[a].get(targets[0])
+            if target and math.hypot(target[2]-p.pos[0],target[3]-p.pos[2])<=RANGES[w]:
+                p.missile=(now+.6,target)
+            return
+        self.apply_hits(p,op,w,targets,now)
+
+    def apply_hits(self,p,op,w,targets,now):
+        a=p.area
         hit=False
         for k in set(targets):
             m=self.mobs[a].get(k)
             if not m:
                 continue
-            if op!='vanish' and math.hypot(m[2]-p.pos[0],m[3]-p.pos[2])>(36 if op=='reflect' else RANGES[w]+5):
+            if op!='vanish' and not (op=='hit' and w==MISSILE) and math.hypot(m[2]-p.pos[0],m[3]-p.pos[2])>(36 if op=='reflect' else RANGES[w]+5):
                 continue
             if op=='reflect' and m[5]!=p.id:
                 continue
             hit=True
             loss=m[4] if op=='vanish' else 100 if m[1]==20 else 9 if op=='reflect' and a in DUNGEONS else 19+m[1] if op=='reflect' else m[4]
             if op=='hit' and m[1]==20:
-                loss={18:300,19:500,BAZOOKA:750}.get(w,100)
+                loss={18:300,19:500,BAZOOKA:750,ROCKET:200,MISSILE:1200}.get(w,100)
             m[4]=max(0,m[4]-loss)
             self.state[a][str(k)]=m[4]
             if not m[4]:
