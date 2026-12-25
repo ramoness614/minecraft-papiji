@@ -63,6 +63,17 @@ footer{bottom:9px;gap:3px}footer button{width:clamp(41px,13vw,55px);height:47px;
 #ownerGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 #adminBox button:disabled{opacity:.48}
 #ownerClose{float:right}
+#wishes{margin:12px 0;padding:14px;border:1px solid #356681;border-radius:14px;background:#0b152d}
+#wishes h3{color:#8fffe4;margin:0 0 8px}
+#wishes .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#wishes select{min-width:0;width:100%;padding:10px 7px;color:white;background:#172944;border:1px solid #466582;border-radius:8px;font:inherit}
+#wishes small{display:block;color:#b2cbe8}
+#formPreview{position:static;width:86px;height:86px;cursor:default;background:radial-gradient(ellipse,#28507a,#081329);border-radius:12px}
+#formPicker{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:10px}
+#adminBox #formSearch{margin:0 0 6px;padding:8px;font:14px system-ui}
+#wishes hr{border:0;border-top:1px solid #284560;margin:15px 0}
+#devour{background:#57203b;color:#ffdf98;border-color:#ff9976}
+#myForm{color:#ffe38b;font-size:12px}
 #adminNav{color:#ffda85}
 #descend{display:none}
 .touch.flying #descend{display:block}
@@ -309,6 +320,21 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 </form>
 <div id="ownerPanel" hidden>
 <small id="ownerTip"></small>
+<section id="wishes">
+<h3>Kabulkan keinginan</h3>
+<small>Pilih bentuk dan bahan. Bangunan muncul di tempat kosong di depanmu.</small>
+<div class="pair"><select id="buildType" aria-label="Bentuk">
+<option value="rumah">Rumah</option><option value="menara">Menara</option><option value="jembatan">Jembatan</option><option value="piramida">Piramida</option><option value="pohon">Pohon</option><option value="blok">Blok tunggal</option>
+</select><select id="material" aria-label="Bahan"></select></div>
+<div class="pair"><button id="create" class="gold">Munculkan</button><button id="undoBuild">Batalkan terakhir</button></div>
+<hr><h3>Wujud monster</h3>
+<div id="formPicker"><canvas id="formPreview" width="216" height="216" aria-label="Pratinjau wujud"></canvas>
+<div><input type="search" id="formSearch" aria-label="Cari monster atau portal" placeholder="Cari monster atau portal" autocomplete="off">
+<select id="monsterForm" aria-label="Jenis monster"></select></div></div>
+<small id="formCount" role="status"></small>
+<div class="pair"><button id="morph" class="gold">Jadi monster</button><button id="human">Jadi manusia</button></div>
+<small>Tekan R atau Telan untuk mengalahkan satu pemain di depanmu dalam jarak 4,5 m, termasuk saat PvP mati. Lihat wujudmu di Tas (T).</small>
+</section>
 <h3>Kelola pemain</h3><button id="togglePvp">Aktifkan PvP</button><p>Buka Teman untuk memanggil atau menyusul pemain.</p><output id="invite"></output><div id="people"></div>
 <h3>Kekuatan Admin</h3><div id="ownerGrid">
 <button id="god">Kebal</button><button id="fly">Terbang</button>
@@ -331,9 +357,9 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <dialog id="result"><div class="kicker" id="roundName"></div><h2 id="verdict"></h2><p id="summary"></p><button id="retry">Main lagi</button><button id="exit">Menu utama</button></dialog>
 
 <canvas id="view"></canvas>
-<header><div id="status"></div><div id="health"><span id="hpText"></span><div><b id="hpBar"></b></div><span id="shieldText"></span><div><b id="shieldBar"></b></div></div><small id="score"></small><div id="coords" style="font:11px monospace;margin-top:4px"></div></header>
+<header><div id="myForm" hidden></div><div id="status"></div><div id="health"><span id="hpText"></span><div><b id="hpBar"></b></div><span id="shieldText"></span><div><b id="shieldBar"></b></div></div><small id="score"></small><div id="coords" style="font:11px monospace;margin-top:4px"></div></header>
 <nav><button id="adminNav" title="Panel Admin (A)" aria-keyshortcuts="A">Admin</button><button id="quick" title="Tas (T)" aria-keyshortcuts="T">Tas</button><button id="journal" title="Jurnal monster (J)">Jurnal</button><button id="back" title="Menu utama">⌂</button><button id="touch">Sentuh</button><button id="help">?</button></nav>
-<div id="parry"></div><div id="riftUI"><button id="squad">Teman</button><button id="gateJump">Portal · G</button><button id="returnHome" aria-keyshortcuts="P" hidden>Pulang · P</button><button id="blocks">Blok · B</button></div><div id="aim">+</div><div id="info"></div><div id="notice" role="status"></div>
+<div id="parry"></div><div id="riftUI"><button hidden id="devour">Telan · R</button><button id="squad">Teman</button><button id="gateJump">Portal · G</button><button id="returnHome" aria-keyshortcuts="P" hidden>Pulang · P</button><button id="blocks">Blok · B</button></div><div id="aim">+</div><div id="info"></div><div id="notice" role="status"></div>
 <div id="tips">↑ ↓ ← → · Spasi lompat · Klik layar untuk pakai mouse · Esc lepas</div>
 <div id="pad"><span></span><button data-k="ArrowUp">▲</button><span></span><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div>
 <div id="actions"><button id="descend" data-k="KeyC">↓ Turun</button><button data-k="Space">↑ Lompat</button><button id="mine">Gali</button><button id="place">Pasang</button></div>
@@ -470,7 +496,7 @@ const notes=['Mengikuti dari belakang','Berputar di udara','Berpindah tiba-tiba'
 const sizes=[4.4,4.5,4.7,5.7,6.3,5.8,5.5,6,5.7,6.8,6.2,6.5,7.2,5.5,6.4,7.3,6.8];
 sizes.push(3.3,3.8,4.2,8.5,5.8,5.4);
 notes.push('Sayap prisma','Pelindung rubi','Ubur-ubur bercahaya','Lima lapis perisai','Tentakel raksasa di laut utara','Kepiting raksasa di laut utara');
-function seaArt(e){
+function seaArt(e,c){
  const k=e.id-3,t=clock,sw=Math.sin(t*2+k),water='#c0fffd',ink='#102740';
  c.scale(sizes[e.id],sizes[e.id]);
  function rect(x,y,w,h,v){c.fillStyle=v;c.fillRect(x,y,w,h)}
@@ -561,7 +587,7 @@ function surface(x,z){
 }
 let grab=null;
 
-function titan(e){
+function titan(e,c){
  const t=clock,u=Math.sin(t*2);
  c.scale(sizes[e.id]*16/24,sizes[e.id]*16/24);
  function r(x,y,w,h,v){c.fillStyle=v;c.fillRect(x,y,w,h)}
@@ -741,7 +767,7 @@ function gripArt(){
  c.restore()
 }
 
-function oceanGiant(e,box){
+function oceanGiant(e,box,c){
  const beat=Math.sin(clock*3+e.uid),light='#68ffec',dark='#10132c';
  c.scale(sizes[e.id],sizes[e.id]);c.translate(0,beat*.3);
   const squid=e.id===21,body=squid?'#823ec6':'#db503f',rim=squid?'#cb86ff':'#ffad58';
@@ -772,11 +798,14 @@ function spiritArt(e){
  let [a,b,z]=camera(e.x,e.y,e.z);
  if(z<.4||Math.abs(a)>z*W/F/2+sizes[e.id]*1.4)return;
  let s=F/Math.max(z,sizes[e.id]*.94)/16;
- c.save();c.translate(W/2+a*F/z,B/2-b*F/z);c.scale(s,s);
+ monsterSprite(c,e,W/2+a*F/z,B/2-b*F/z,s)
+}
+function monsterSprite(c,e,x,y,s){
+ c.save();c.translate(x,y);c.scale(s,s);
  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
- if(e.id===21||e.id===22){oceanGiant(e,box);c.restore();return}
- if(realm()&&e.id>=17){creature(realm(),e);c.restore();return}
- if(e.id>=11){titan(e);c.restore();return}if(e.id>=3){seaArt(e);c.restore();return}
+ if(e.id===21||e.id===22){oceanGiant(e,box,c);c.restore();return}
+ if(e.id>=17&&e.theme!==null&&(e.theme||realm())){creature(e.theme||realm(),e,c);c.restore();return}
+ if(e.id>=11){titan(e,c);c.restore();return}if(e.id>=3){seaArt(e,c);c.restore();return}
  c.scale(sizes[e.id],sizes[e.id]);let i=e.id,light=['#67f6ff','#ffda62','#ff3156'][i];
  c.fillStyle=light+'24';c.fillRect(-7,-7,14,14);
  if(i===0){
@@ -1026,7 +1055,13 @@ function portrait(p,mask,id){
 }
 function renderArmor(){
  $('playerName').textContent=(crew.find(q=>q.id===me)?.name||'Pemburu')+' · '+life+' HP';
- portrait($('avatar').getContext('2d'),armorMask,loadout[slot]);
+ const avatar=$('avatar').getContext('2d'),form=crew.find(q=>q.id===me)?.form;
+ if(form==null)portrait(avatar,armorMask,loadout[slot]);
+ else{
+  avatar.clearRect(0,0,520,560);
+  drawForm(avatar,form,260,280,240);
+  $('playerName').textContent=forms.get(form).name+' · '+life+' HP'
+ }
  const row=$('armorParts');
  partNames.forEach((name,i)=>{
   const bit=1<<i,on=!!(armorMask&bit);
@@ -1657,7 +1692,7 @@ function regionColumn(w,x,z){
   if(kind==='dunes'||kind==='craters')set(x+1,h+2,z,w.blocks[2])
  }
 }
-function creature(w,e){
+function creature(w,e,c){
  const boss=e.id===20,form=e.id-17,beat=Math.sin(clock*4+e.uid),light=w.light;
  const shell=form===0?w.soil:form===1?light:w.leaf,dark='#10132c';
  const box=(x,y,a,b,col)=>{c.fillStyle=col;c.fillRect(x,y,a,b)};
@@ -2070,6 +2105,57 @@ function openAtlas(tour=roaming){
 $('atlasClose').onclick=()=>atlas.close();
 atlas.onclose=()=>{portalReady=performance.now()+1200};
 const prismNames=['Pari Neon','Golem Rubi','Ubur Aurora','Raja Spektrum'];
+// Use permanent world indices, not the current order of gates.
+const forms=new Map();
+for(const id of normalIds)forms.set(id,{id,name:roster[id],area:'Pulau utama',theme:null});
+for(const w of [null,...worlds]){
+ (w?.foes||prismNames).forEach((name,j)=>{
+  const key=w?23+w.index*4+j:17+j;
+  forms.set(key,{name,id:17+j,area:w?.name||'Portal Pelangi',theme:w,boss:j===3})
+ })
+}
+function drawForm(ctx,key,x,y,width){
+ const form=forms.get(key);
+ if(form)monsterSprite(ctx,{...form,hp:500,uid:key},x,y,width/(16*sizes[form.id]))
+}
+// Cache the visible height and baseline once per shape, including tentacles and crowns.
+function formBounds(key){
+ const form=forms.get(key);
+ if(form.bounds)return form.bounds;
+ const pad=document.createElement('canvas');pad.width=pad.height=256;
+ const ctx=pad.getContext('2d');
+ drawForm(ctx,key,128,128,104);
+ const pixels=ctx.getImageData(0,0,256,256).data;
+ let top=256,bottom=0;
+ for(let i=3;i<pixels.length;i+=4)if(pixels[i]>100){
+  const row=i>>10;top=Math.min(top,row);bottom=Math.max(bottom,row+1)
+ }
+ return form.bounds={height:Math.max(1,bottom-top),base:bottom-128}
+}
+function formHeight(key){return forms.get(key).boss?14:10}
+function previewForm(){
+ const ctx=$('formPreview').getContext('2d');
+ ctx.clearRect(0,0,216,216);
+ if($('monsterForm').value!==''){
+  const key=Number($('monsterForm').value);
+  drawForm(ctx,key,108,108,104);
+  $('formCount').textContent=$('monsterForm').children.length+' dari '+forms.size+' wujud · Tinggi '+formHeight(key)+' blok'
+ }
+}
+function filterForms(preferred){
+ const term=$('formSearch').value.trim().toLowerCase(),list=$('monsterForm');
+ list.replaceChildren();
+ for(const [key,form] of forms){
+  const label=(form.boss?'Bos · ':'')+form.name+' — '+form.area;
+  if(label.toLowerCase().includes(term))list.append(new Option(label,key))
+ }
+ if(preferred!=null&&forms.has(preferred)&&!term)list.value=String(preferred);
+ $('morph').disabled=!playing||!list.children.length;
+ $('formCount').textContent=list.children.length+' dari '+forms.size+' wujud';
+ previewForm()
+}
+$('formSearch').oninput=()=>filterForms();
+$('monsterForm').onchange=previewForm;
 // A ring of walkable gates, open toward the center of the island.
 const arches=worlds.map((w,i)=>{
  const a=(i+.5)*2*Math.PI/worlds.length;
@@ -2391,6 +2477,7 @@ window.onkeydown=e=>{if(gate.open||!connected||social.open||atlas.open)return;
  keys[e.code]=true;if(e.repeat)return;
  if(/^[7-9]$/.test(e.key))activate(+e.key-7);
  if(/^[1-6]$/.test(e.key))choose(pageId(+e.key-1));
+ if(e.code==='KeyR')devour();
  if(e.code==='KeyB')openBlocks();if(e.code==='KeyG')openAtlas();
  if(e.code==='KeyF'||e.code==='KeyE')action(e.code==='KeyE');
  if(e.code==='KeyI')inventory();if(e.code==='KeyM')send('area',{area:''});if(e.code==='KeyJ'){document.exitPointerLock?.();journal()}
@@ -2421,6 +2508,8 @@ function renderOwner(){
  $(id).setAttribute('aria-pressed',String(admin[id]))
  }
  document.body.classList.toggle('flying',admin.fly);
+ for(const id of ['create','undoBuild','morph','human'])$(id).disabled=!playing;
+ $('morph').disabled=!playing||!$('monsterForm').children.length;
  $('warp').disabled=$('heal').disabled=!playing;
  $('vanish').disabled=!playing||!spirits.some(e=>e.hp>0)
 }
@@ -2440,6 +2529,11 @@ $('panelForm').onsubmit=async e=>{
   if(id!==attempt||!owner.open||!unlocked)return;
   if(r.expired)return block(false,'Sesi berakhir. Masuk kembali.');
   if(!r.granted){window.alert('Kode salah! Coba lagi');input.focus();return}
+  if(!$('material').children.length){
+   names.forEach((name,i)=>{if(i&&i!==11)$('material').append(new Option(name,i))});
+   $('material').value='3';
+  }
+  $('formSearch').value='';filterForms(crew.find(q=>q.id===me)?.form??21);
   panelOpen=true;renderOwner();$('ownerClose').focus()
  }catch{
   if(id===attempt&&owner.open){window.alert('Koneksi terputus. Coba lagi.');input.focus()}
@@ -2584,6 +2678,42 @@ function command(id,run){
  run();owner.close();dirty=true
  }
 }
+function createWish(){
+ const kind=$('buildType').value,tile=Number($('material').value);
+ const turn=(Math.round(yaw/(Math.PI/2))%4+4)%4;
+ const [dx,dz]=[[0,-1],[1,0],[0,1],[-1,0]][turn];
+ const radius=kind==='blok'?0:kind==='piramida'?3:2;
+ const depth=kind==='jembatan'?3:radius;
+ const baseX=Math.floor(X),baseZ=Math.floor(Z);
+ const side=Math.sin(yaw-turn*Math.PI/2)>=0?1:-1;
+ for(const d of [6,5,7,4,8,9])for(const offset of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){
+  const x=baseX+dx*d-dz*side*offset,z=baseZ+dz*d+dx*side*offset;
+  let y=SEA,clear=true;
+  for(let u=-radius;u<=radius;u++)for(let v=-depth;v<=depth;v++){
+   const a=x-dz*u+dx*v,b=z+dx*u+dz*v;
+   if(mode==='explore'&&(Math.abs(a)<=2&&b>=-9&&b<=0||Math.abs(Math.hypot(a,b)-12)<=2)
+      ||expedition()&&a>=-5&&a<=-1&&b>=-9&&b<=-6)clear=false;
+   if(crew.some(q=>q.area===mode&&Math.abs(q.pos[0]-a-.5)<.8&&Math.abs(q.pos[2]-b-.5)<.8))clear=false;
+   y=Math.max(y,surface(a,b))
+  }
+  if(!clear||y>Math.max(Y+2,11)||y+8>=H||Math.hypot(x-X,z-Z,y+7-Y)>15)continue;
+  yaw=Math.atan2(x+.5-X,Z-z-.5);pitch=Math.atan2(y+1-Y,Math.hypot(x+.5-X,z+.5-Z));
+  moveOnline();send('create',{kind,tile,origin:[x,y,z],turn});return
+ }
+ toast('Cari tempat yang lebih lapang, jauh dari gerbang.')
+}
+command('create',createWish);
+command('undoBuild',()=>send('undoBuild'));
+command('morph',()=>send('morph',{form:Number($('monsterForm').value)}));
+command('human',()=>send('morph',{form:null}));
+function devour(){
+ if(!playing||!unlocked||$('devour').hidden)return;
+ const target=teammates().filter(o=>!o.q.boss&&o.d<=4.5&&Math.abs(o.u)<o.d*.68)
+  .sort((a,b)=>Math.abs(a.u)/a.d-Math.abs(b.u)/b.d||a.d-b.d)[0];
+ if(!target)return toast('Hadap pemain dalam jarak 4,5 m');
+ moveOnline();send('devour',{id:target.q.id})
+}
+$('devour').onclick=devour;
 command('heal',()=>{send('heal');life=100;shield=MAX_ARMOR;armorMask=15;hud();remember();toast('HP dan armor pulih')});
 command('repair',()=>{for(let g of guns.slice(ROCK,BLADE+1))g.used=0n;remember();quick();$('ownerTip').textContent='Peralatan Bedrock sudah diperbaiki';toast('Peralatan Bedrock sudah diperbaiki')});
 command('warp',()=>begin(mode));
@@ -2687,7 +2817,7 @@ function sync(data){
  crew=data.players.map(([id,name,area,pos,hp,boss,angle,gun,mask=15])=>{
   let old=prev.find(p=>p.id===id);
   let from=old&&old.area===area?interpolate(old):pos;
-  return {id,name,area,pos,hp,boss,angle,gun,mask,from,time:performance.now(),walking:Math.hypot(pos[0]-from[0],pos[2]-from[2])>.06}
+  return {id,name,area,pos,hp,boss,form:data.forms?.[id]??null,angle,gun,mask,from,time:performance.now(),walking:Math.hypot(pos[0]-from[0],pos[2]-from[2])>.06}
  });
  progress=data.progress||{};royal=data.royal||[0,0];slain=data.slain;cleared=data.vs===normalIds.length;
  let rebuildMap=false;
@@ -2712,6 +2842,12 @@ function sync(data){
    if(ev.found!=null)toast('◆ '+treasure(mode,ev.found).name+' masuk Tas'+(remaining.length?'':' • Lengkap hari ini!'))
   }
   if(ev.correct&&playing){[X,Y,Z]=ev.correct;vy=0;generate(X,Z)}
+  if(ev.restore&&playing){
+   for(const [key,tile] of Object.entries(ev.restore)){
+    if(tile==null)delete changes[key];else changes[key]=tile
+   }
+   generate(X,Z);dirty=true
+  }
   if(ev.edit&&playing){
    for(let [key,tile] of Object.entries(ev.edit)){
     changes[key]=tile;
@@ -2731,11 +2867,17 @@ function sync(data){
  if(owner.open)$('vanish').disabled=!playing||!data.mobs.length;
  let self=crew.find(p=>p.id===me);
  if(!playing||!self||self.area!==mode)return;
+ $('devour').hidden=$('myForm').hidden=self.form==null;
+ $('myForm').textContent=self.form==null?'':'◆ '+forms.get(self.form).name+' · '+formHeight(self.form)+' blok';
  if(self.hp<life){hitTime=clock+.3;healingUntil=0}
  if(self.hp>life&&life>0)healingUntil=clock+1.1;
  if(life!==self.hp&&bag.open)$('playerName').textContent=self.name+' · '+self.hp+' HP';
  life=self.hp;
- if(!life){finish(false);return}
+ if(!life){
+  finish();
+  if(data.events.some(e=>e.devoured))$('verdict').textContent='Kamu ditelan monster Admin!';
+  return
+ }
  let next=[];
  for(let [uid,id,x,z,hp,target] of data.mobs){
   let e=spirits.find(s=>s.uid===uid);
@@ -2790,6 +2932,14 @@ function teammates(){
 function drawTeam(){
  for(let {q,x,y,s} of teammates()){
   let color=q.boss?'#ffd25e':['#52e8bd','#ff9275','#89acff','#f490ff'][parseInt(q.id[0],16)%4];
+  if(q.form!=null){
+   const bounds=formBounds(q.form),feet=y+1.1*s;
+   // Fit a close-up on screen without changing the player's collision box.
+   const height=Math.min(s*formHeight(q.form),B*.96,Math.max(B*.58,feet-46));
+   const scale=height/bounds.height;
+   drawForm(c,q.form,x,feet-bounds.base*scale,104*scale);
+   y=feet-height*.5;s=height*.5
+  }else{
   c.save();c.translate(x,y);c.scale(s/32,s/32);
   function box(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
   let step=q.walking?Math.sin(clock*12)*3:0;
@@ -2804,10 +2954,12 @@ function drawTeam(){
   if(q.gun)box(10,3,6,11,guns[q.gun].color);
   if(q.boss)for(let i=-1;i<=1;i++)box(i*7-2,-29,5,6,'#ffd850');
   c.restore();
+  }
   if(y+s*1.1<0)continue;
   c.save();c.font='bold 13px system-ui';c.textAlign='center';
-  let w=Math.max(64,c.measureText(q.name).width+20),top=Math.max(8,y-s-28);
-  c.fillStyle='#081629e8';c.fillRect(x-w/2,top,w,24);c.fillStyle=color;c.fillText(q.name,x,top+16);
+  const tag=q.form==null?q.name:q.name+' · '+forms.get(q.form).name;
+  let w=Math.max(64,c.measureText(tag).width+20),top=Math.max(8,y-s-28);
+  c.fillStyle='#081629e8';c.fillRect(x-w/2,top,w,24);c.fillStyle=color;c.fillText(tag,x,top+16);
   c.fillStyle=pvp?'#ff7163':color;c.fillRect(x-w/2,top+21,w*q.hp/100,3);c.restore()
  }
 }
