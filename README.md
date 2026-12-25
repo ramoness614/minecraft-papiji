@@ -35,7 +35,7 @@ Buka T dan pilih Bazooka untuk ledakan radius 10 m (750 HP per bos), Pedang Keys
 ## Bermain bersama
 
 - Login langsung membawa pemain ke pulau Jelajah yang sama. Gunakan ⌂ untuk memilih Vs Monster atau Portal Pelangi. Tiap area punya peta dan progres bersama.
-- Klik Teman atau tekan Enter untuk chat global dan Susul. Admin juga bisa memakai Panggil. Posisi karakter, nama dan HP terlihat di area yang sama.
+- Tekan Enter untuk langsung mengetik chat, lalu Enter lagi untuk mengirim dan kembali bermain. Klik Teman untuk chat dan Susul. Admin juga bisa memakai Panggil. Posisi karakter, nama dan HP terlihat di area yang sama.
 - Atur HUNTER_PANEL_CODE di konfigurasi privat server. Tekan A untuk panel Admin. Setiap kali panel dibuka, masukkan kode yang ditampilkan. Kode ini hanya konfirmasi antarmuka. Hak Admin tetap ditentukan oleh login server. PvP awalnya nonaktif dan kembali nonaktif saat server dimulai ulang. Dalam PvP, armor mengurangi kerusakan pemain sekitar separuh. Admin mulai dengan kekebalan aktif. Buka panel untuk terbang, membekukan monster di area sendiri, mengalahkan lawan, atau mengelola ban.
 - Server menyimpan perubahan blok (hingga 60.000 koordinat per area), progres musuh dan HP boss di SQLite. Setelah 19 musuh Vs Monster kalah, tim kembali menjelajah tanpa respawn monster. Portal punya 15 musuh dan Raja Spektrum dengan lima lapisan perisai.
 - Dunia bersama dimulai baru. Peta pribadi lama di browser tidak diimpor. Inventaris dan jurnal tetap lokal. Chat, posisi pemain dan sesi pertarungan aktif ada dalam memori. Chat tidak pribadi. Pemain tetap dapat terkena serangan saat membuka tas atau chat.
