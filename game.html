@@ -105,7 +105,7 @@ footer{bottom:9px;gap:3px}footer button{width:clamp(41px,13vw,55px);height:47px;
 #landing *{touch-action:pan-y}
 #poster{position:fixed;z-index:-2;cursor:default;image-rendering:pixelated}
 #landing:before{content:'';position:fixed;inset:0;background:linear-gradient(90deg,#080f27ed,#100c2b78 45%,transparent 77%),linear-gradient(0deg,#070c24bb,transparent 60%);z-index:-1}
-#intro{padding:6vh 7vw;min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#intro{padding:6vh 7vw;min-height:100%;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start}
 #intro h1{font:1000 clamp(52px,min(8vw,10vh),135px)/.87 system-ui;letter-spacing:-.065em;margin:20px 0 26px;text-shadow:0 .055em #332549,0 .09em #10102e;transform:skew(-5deg)}
 #intro h1 span{color:#ffcd68}
 .kicker{font:800 12px monospace;letter-spacing:3px;color:#84fff0}
@@ -153,13 +153,37 @@ body:has(#alertHand:not(:empty)) #notice{display:none}
 #quick{color:#ffda78}
 #notice{top:21%;max-width:95%;white-space:normal;text-align:center;width:max-content}
 @media(max-width:700px){
-#intro{padding:5vh 6vw;justify-content:flex-end}#intro h1{margin-top:14px;font-size:clamp(42px,12vw,63px)}
+#intro{padding:5vh 6vw;justify-content:safe flex-end}#intro h1{margin-top:14px;font-size:clamp(42px,12vw,63px)}
 #landing:before{background:linear-gradient(0deg,#070d25fa 0%,#080b20b8 47%,transparent 94%)}
 #grid{grid-template-columns:repeat(2,1fr)}#grid button{grid-template-columns:34px 1fr;font-size:12px;padding:5px;min-height:76px}#grid canvas{width:32px;height:45px}#bag{padding:12px}
 #health{width:127px;font-size:10px}#health div{height:4px}#coords{display:none}#status{font-size:10px}
 nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:31px;padding:0 6px;font-size:11px}
 #arms button{max-width:22vw;font-size:10px}#tips{display:none}#notice{top:24%}}
 @media(max-height:540px){#intro{padding:16px 6vw}#intro h1{font-size:42px;margin:9px 0 15px}#options{gap:5px;width:min(355px,93%)}#options button{padding:6px 11px}#load{margin-top:8px;padding:5px;min-height:34px}#health{width:140px;font-size:10px}#health div{height:4px}#coords{display:none}#notice{top:19%;max-width:43%}}
+/* Fit the actual browser viewport, including when the toolbar or zoom changes. */
+#intro>*{flex-shrink:0}
+#identity{overflow-wrap:anywhere}
+#options button span{min-width:0}
+@media(min-width:701px) and (max-height:840px){
+ #intro{padding:clamp(14px,3dvh,26px) 6vw}
+ #intro h1{font-size:clamp(42px,8.5dvh,72px);margin:12px 0 18px}
+ #options{gap:clamp(5px,1dvh,9px);width:min(440px,100%)}
+ #options button{padding:clamp(5px,calc(3dvh - 12px),12px) 14px;line-height:1.2}
+ #options small{margin-top:2px}
+ #load{margin-top:12px;padding:8px 14px;min-height:40px}
+}
+@media(min-width:701px) and (max-height:595px){
+ #intro{display:grid;grid-template-columns:minmax(0,clamp(250px,32vw,390px)) minmax(0,420px);grid-template-rows:1fr auto 1fr;column-gap:4vw;align-items:center;justify-content:start;align-content:safe center;padding:16px 5vw}
+ #intro .kicker{align-self:end;letter-spacing:1px}
+ #intro h1{font-size:clamp(45px,6vw,78px)}
+ #options{grid-column:2;grid-row:1/4}
+ #options button{gap:9px;padding:5px 10px}
+ #load{align-self:start;justify-self:start;margin:0}
+ #landing:before{background:linear-gradient(90deg,#080f27ed,#100c2b88 65%,transparent)}
+ #gate{padding:14px 22px}
+ #gate .loginTabs,#gate h2,#gate label{margin:6px 0}
+ #gate #loginGo{margin-top:12px}
+}
 </style>
 <style>
 #riftUI #squad{background:#062e38;color:#85ffda;border-color:#3bdaa1}
@@ -1021,7 +1045,7 @@ function renderArmor(){
 }
 
 function inventory(){
- if(!bag.open){refreshBag();bag.scrollTop=0;$('lootList').scrollTop=0}
+ if(!bag.open){refreshBag();$('lootList').scrollTop=0}
  keys={};autoFire=false;pointer=null;document.exitPointerLock?.();
  renderFinds();
  $('slots').replaceChildren();$('grid').replaceChildren();
@@ -1040,7 +1064,7 @@ function inventory(){
  $('grid').append(b)
  });
  renderArmor();
- if(!bag.open)bag.showModal()
+ if(!bag.open){bag.showModal();bag.scrollTop=0}
 }
 // Old portal finds retain their saved area/kind. Never draw their combat template.
 function drawPortalTool(p,g){
@@ -1216,7 +1240,7 @@ function hud(){
 function release(){keys={};autoFire=false;pointer=null;document.exitPointerLock?.()}
 function home(){spirits=[];releaseHand();$('parry').textContent='';missiles=[];
  release();playing=false;
- mode='';roaming=false;remaining=[];shield=MAX_ARMOR;life=100;hitTime=0;$('landing').hidden=false;poster();remember();$('hurt').style.opacity=0
+ mode='';roaming=false;remaining=[];shield=MAX_ARMOR;life=100;hitTime=0;$('landing').hidden=false;$('landing').scrollTop=0;poster();remember();$('hurt').style.opacity=0
 }
 function begin(m,pos,tour=m===mode&&roaming){
  if(!pos){send('area',{area:m,roaming:tour});return}
@@ -1445,7 +1469,8 @@ let W,B,F,sy,cy,sp,cp,sky;
 function resize(){
  let scale=Math.min(devicePixelRatio,1120/innerWidth,820/innerHeight,2);
  W=cv.width=Math.round(innerWidth*scale);B=cv.height=Math.round(innerHeight*scale);
- F=Math.min(W*.78,Math.max(B*.72,W*.48))*(zoomed?3:1);dirty=true
+ // Keep vertical headroom on wide or short desktop windows.
+ F=Math.min(B*.84,W*.78,Math.max(B*.72,W*.48))*(zoomed?3:1);dirty=true
 }
 function camera(x,y,z){
  x-=X;y-=Y+1.58;z-=Z;let f=x*sy-z*cy;
@@ -2718,8 +2743,9 @@ function drawTeam(){
   if(q.gun)box(10,3,6,11,guns[q.gun].color);
   if(q.boss)for(let i=-1;i<=1;i++)box(i*7-2,-29,5,6,'#ffd850');
   c.restore();
+  if(y+s*1.1<0)continue;
   c.save();c.font='bold 13px system-ui';c.textAlign='center';
-  let w=Math.max(64,c.measureText(q.name).width+20),top=y-s-28;
+  let w=Math.max(64,c.measureText(q.name).width+20),top=Math.max(8,y-s-28);
   c.fillStyle='#081629e8';c.fillRect(x-w/2,top,w,24);c.fillStyle=color;c.fillText(q.name,x,top+16);
   c.fillStyle=pvp?'#ff7163':color;c.fillRect(x-w/2,top+21,w*q.hp/100,3);c.restore()
  }
