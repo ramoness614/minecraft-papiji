@@ -37,17 +37,17 @@ unset panel
 fi
 step=2
 echo "[2/5] Memeriksa paket dan mencadangkan data"
-base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/30d3536c7507096ce66394fe628cf9442ce3f889
+base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/3383c17f1e7cc18f40ecf90a4ad47b9c00fc866b
 (
  cd "$backup/new"
  for f in "${files[@]}"; do
   curl -fSsL --retry 2 --max-time 45 "$base/$f" -o "$f"
  done
  sha256sum -c <<'CHECK'
-0d485fb07cca9447639eda86da7e5a3da9fee87777ca68e247f7511344bdd4ec  game.html
+6961907f87757510c5df5fece98d1631e32bc2853dba37532b6e61e8a9044b45  game.html
 4b47da0ded2e7b3876ea9464d3b59d5e7e9c8f70c9c805ddcb0eccaca09c5e7f  server.py
-af4872ca9a8853a0bab1632eb21169b8a338f5f29e06cbd59386f4102ec8c3fc  multiplayer.py
-faa3a835a98bf353a5d6d6a35d5253ee9009d0619bc68a5b8dadcb81c347833f  test_multi.py
+52da85bc6568f0f1c2d13720a3da25711dbbaed18a87184d9aa6bf3385f07d2e  multiplayer.py
+8ac25abefb1ea64419ed6676868e65a84ccb7e986d50d11343887b6efc239385  test_multi.py
 1bfa2cbeebffc398bb06610d474b88d2391bf5b533d6aa11709a029e12b09bb2  test_server.py
 CHECK
 )
@@ -61,9 +61,9 @@ next="local-hunter:$key-new"
 docker tag "$old" "$base"
 printf 'FROM %s\nCOPY --chown=10001:10001 game.html server.py multiplayer.py test_multi.py test_server.py /game/\n' "$base" > "$backup/new/Dockerfile"
 docker build --pull=false --network=none -t "$next" "$backup/new"
-docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_royal_campaign test_multi.LiveTest.test_unique_relics test_multi.LiveTest.test_regeneration test_multi.LiveTest.test_infinite_bag test_multi.LiveTest.test_rainbow_armor test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
+docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_royal_migration test_multi.LiveTest.test_royal_campaign test_multi.LiveTest.test_unique_relics test_multi.LiveTest.test_regeneration test_multi.LiveTest.test_infinite_bag test_multi.LiveTest.test_rainbow_armor test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
 step=4
-echo "[4/5] Mengaktifkan Portal Ajaib"
+echo "[4/5] Mengaktifkan Bazooka dan 4 gelombang"
 restore(){
  result=$?
  trap - ERR EXIT
@@ -93,7 +93,7 @@ dc exec -T game python -c 'import server; from websockets.sync.client import con
 trap - EXIT ERR
 echo 'INVENTARIS SIAP'
 if curl -fsS --max-time 8 --resolve minecraft14.cloud:443:127.0.0.1 https://minecraft14.cloud/ -o "$backup/https" && cmp -s "$backup/new/game.html" "$backup/https";then
- echo 'HTTPS OK - Portal Ajaib aktif'
+ echo 'HTTPS OK - Bazooka dan 4 gelombang aktif'
 else
  echo 'Halaman HTTPS belum terverifikasi. Kirim foto pesan ini jika login gagal.'
 fi

@@ -165,7 +165,7 @@ class LiveTest(unittest.TestCase):
                 self.act(self.a,'area',area=area,roaming=True)
                 self.act(self.b,'area',area=area)
                 self.assertFalse(self.w.snapshot(self.a)['mobs'])
-                self.assertEqual(len(self.w.snapshot(self.b)['mobs']),10 if area=='ajaib' else 5)
+                self.assertEqual(len(self.w.snapshot(self.b)['mobs']),3 if area=='ajaib' else 5)
                 self.w.step(self.now)
                 self.assertTrue(all(m[5]==self.b.id for m in self.w.mobs[area].values()))
                 today=list(daily_tools(area,21000))
@@ -320,37 +320,47 @@ class LiveTest(unittest.TestCase):
         self.assertFalse(self.w.players)
         self.assertTrue(call('sync',user)['expired'])
 
+    def test_royal_migration(self):
+        import sqlite3
+        for old,expected in [({'base':20,'20':0,'21':0,'22':0,'23':0},7),
+                             ({'base':15000},12),({'base':18000},13)]:
+            with sqlite3.connect(self.w.path) as db:
+                db.execute("INSERT OR REPLACE INTO campaign VALUES('ajaib',?)",(json.dumps(old),))
+            for _ in range(2):
+                game=World(self.w.path)
+                self.assertEqual(game.killed('ajaib'),expected)
+                self.assertEqual(len(game.mobs['ajaib']),{7:2,12:1,13:0}[expected])
+
     def test_royal_campaign(self):
         self.team()
         a='ajaib'
         self.act(self.a,'area',area=a)
-        self.act(self.a,'move',pos=self.a.pos,weapon=18)
-        self.act(self.a,'hit',targets=[0,1])
-        self.assertEqual(self.w.royal_counts(),[1,0])
-        self.assertEqual(self.w.mobs[a][1][4],300)
-        resumed=World(self.w.path)
-        self.assertNotIn(0,resumed.mobs[a])
-        self.assertEqual(resumed.mobs[a][1][4],300)
-        self.act(self.a,'move',pos=self.a.pos,weapon=19)
-        self.act(self.a,'hit',targets=[1,3])
-        self.assertEqual(self.w.royal_counts(),[1,1])
-        self.assertEqual(self.w.mobs[a][3][4],200)
-        self.act(self.admin,'area',area=a)
-        for wave in range(1800):
+        self.act(self.a,'move',pos=self.a.pos,weapon=20)
+        for wave in range(4):
             ids=list(self.w.mobs[a])
-            self.assertEqual(len(ids),8 if wave==0 else 10)
-            self.act(self.admin,'vanish',targets=ids)
-            self.assertEqual(self.w.royal_counts(),[(wave+1)*5]*2)
+            self.assertEqual(len(ids),3)
+            self.assertEqual([m[1] for m in self.w.mobs[a].values()],[17,18,19])
+            if wave==0:
+                self.act(self.a,'hit',targets=[ids.pop(0)])
+                self.assertEqual(len(World(self.w.path).mobs[a]),2)
+            self.act(self.a,'hit',targets=ids)
+            self.assertEqual(self.w.royal_counts(),[(wave+1)*3,0])
             self.now+=2
             self.w.step(self.now)
+        self.assertEqual(list(self.w.mobs[a]),[12])
+        self.assertEqual(self.w.mobs[a][12][1],20)
+        self.act(self.a,'hit',targets=[12])
+        self.assertEqual(World(self.w.path).mobs[a][12][4],2250)
+        for _ in range(3):
+            self.act(self.a,'hit',targets=[12])
         self.assertFalse(self.w.mobs[a])
-        self.assertEqual(self.w.snapshot(self.a)['royal'],[9000,9000])
-        self.assertEqual(World(self.w.path).killed(a),18000)
+        self.assertEqual(self.w.snapshot(self.a)['royal'],[12,1])
+        self.assertEqual(World(self.w.path).killed(a),13)
         self.act(self.a,'area',area='explore')
         self.act(self.a,'area',area=a,roaming=True)
-        self.assertEqual(self.w.killed(a),18000)
+        self.assertEqual(self.w.killed(a),13)
         self.act(self.a,'area',area=a)
-        self.assertEqual(len(self.w.mobs[a]),10)
+        self.assertEqual(len(self.w.mobs[a]),3)
         self.assertEqual(self.w.killed(a),0)
 
     def test_portal_campaigns(self):
