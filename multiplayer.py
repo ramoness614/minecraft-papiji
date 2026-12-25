@@ -24,7 +24,7 @@ DUNGEONS=STANDARD+(ROYAL,)
 # 0 removes a block, 11 is simulated water. Each realm adds four solid blocks.
 BUILDABLE = frozenset(range(11)) | frozenset(range(12,24+4*(len(REALMS)+1)))
 AREAS = ('explore', 'vs') + DUNGEONS
-ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16)
+ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16,21,22)
 DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1,.2,.85,1.5)
 RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32,15,18,32)
 LIMIT = 20
@@ -213,7 +213,7 @@ class World:
 
     def travel(self,p,a,friend=None,roaming=False):
         roaming=a in DUNGEONS and (friend.roaming if friend else roaming)
-        if a=='vs' and self.killed(a)==17:
+        if a=='vs' and self.killed(a)==len(ORDER):
             p.note('Semua monster Vs Monster sudah dikalahkan!')
             a,friend='explore',None
         # Only a new arrival can restart a completed fight. Keep terrain and active waves.
@@ -280,11 +280,11 @@ class World:
                 self.mobs[a][k]=[k,i,round(.5+radius*math.sin(angle),2),round(.5-radius*math.cos(angle),2),hp,'']
             return
         if a=='explore':
-            if self.killed('vs')==17:
-                return
-            ids=range(17)
+            # A completed legacy campaign keeps its original 17 enemies defeated.
+            done=self.killed('vs')
+            ids=range(0 if done<17 else done,len(ORDER))
         elif a=='vs':
-            ids=[self.killed(a)] if self.killed(a)<17 else []
+            ids=[self.killed(a)] if self.killed(a)<len(ORDER) else []
         else:
             start=self.killed(a)//5*5
             ids=range(start,min(start+5,16))
@@ -292,6 +292,11 @@ class World:
             if str(k) in dead and dead[str(k)]==0:
                 continue
             i=k if a=='explore' else ORDER[k] if a=='vs' else 20 if k==15 else 17+k%3
+            if a=='explore' and k>=17:
+                # Slots 17 and 18 use distinct non-portal species IDs.
+                i=ORDER[k]
+                self.mobs[a][k]=[k,i,-7.5 if i==21 else 8.5,-17.5,dead.get(str(k),100+10*i),'']
+                continue
             angle=k*2.4 if a=='explore' else (0,-.55,.55,-1.12,1.12)[k%5] if a in DUNGEONS else 0
             dist=15+k%4 if a=='explore' else 12
             hp=100+10*i if a=='explore' else 180+35*i if a=='vs' else 500 if i==20 else 80+30*(k//5)
@@ -320,6 +325,8 @@ class World:
                 q=min(team,key=distance)
                 d=distance(q)
                 m[5]=q.id
+                if a=='explore' and m[1] in (21,22):
+                    continue
                 if d>26:
                     m[2],m[3]=q.pos[0]+(m[0]%5-2)*4,q.pos[2]-13
                 elif (a!='explore' and d>5) or (a=='explore' and m[1]==0 and d>10):
@@ -408,7 +415,7 @@ class World:
             p.note(q.name+' • '+str(q.hp)+' HP')
             return
         targets=d.get('targets')
-        if not isinstance(targets,list) or not targets or len(targets)>17 or not all(type(k)==int for k in targets):
+        if not isinstance(targets,list) or not targets or len(targets)>len(ORDER) or not all(type(k)==int for k in targets):
             return
         if op!='vanish' and (op=='reflect' or w in (1,3,10,17)):
             targets=targets[:1]
@@ -438,7 +445,7 @@ class World:
         with sqlite3.connect(self.path) as db:
             db.execute('INSERT OR REPLACE INTO campaign VALUES(?,?)',(a,json.dumps(self.state[a])))
         if not self.mobs[a]:
-            if a=='vs' and self.killed(a)==17:
+            if a=='vs' and self.killed(a)==len(ORDER):
                 self.mobs['explore'].clear()
                 for q in self.players.values():
                     if q.area=='vs':
