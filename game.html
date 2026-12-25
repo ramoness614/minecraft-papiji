@@ -183,14 +183,14 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 #finds{background:#09162b;border-radius:12px;padding:10px;margin:10px 0}
 #lootTitle{color:#87ffe2;font-size:14px}
 #lootList button.active{background:#125042;box-shadow:inset 0 0 0 1px #76ffe3}
-#lootList button{overflow-wrap:anywhere;display:grid;grid-template-columns:42px 1fr;align-items:center;gap:6px}
-#lootList canvas{position:static;width:42px;height:46px;cursor:pointer}
+#lootList button{overflow-wrap:anywhere;display:grid;grid-template-columns:56px 1fr;align-items:center;gap:6px}
+#lootList canvas{position:static;width:56px;height:62px;cursor:pointer}
 #lootPages button{height:30px;font-size:13px}
 #lootList button small{opacity:.85}
 #bag #crystals{color:#e5b6ff}
 #hpBar{transition:width .16s}
 #hpText.healing{color:#83ffc3}
-#lootList{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;max-height:32dvh;overflow:auto}
+#lootList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:6px;max-height:32dvh;overflow:auto}
 #lootList button{font-size:13px;height:auto;padding:10px;text-align:left}
 #lootList small{display:block;margin-top:3px;color:inherit}
 #atlas h2{margin:0;font-size:23px}
@@ -303,7 +303,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <p>Pilih slot, lalu pilih senjata atau alat di bawah.</p>
 <div id="finds"><div id="lootTitle" role="status"></div><p id="crystals"></p><div id="lootPages"></div><div id="lootList"></div></div>
 
-<div id="grid"></div><p id="mem">Susunan alat, armor, dan pemakaian Bedrock tersimpan di browser ini.</p></section></div></dialog>
+<strong style="font-size:14px">Peralatan dasar</strong><div id="grid"></div><p id="mem">Susunan alat, armor, dan pemakaian Bedrock tersimpan di browser ini.</p></section></div></dialog>
 <dialog id="result"><div class="kicker" id="roundName"></div><h2 id="verdict"></h2><p id="summary"></p><button id="retry">Main lagi</button><button id="exit">Menu utama</button></dialog>
 
 <canvas id="view"></canvas>
@@ -736,8 +736,9 @@ function blocked(x,y,z){
 function physics(dt){if(grab?.holding)return;
  let old=[X,Y,Z],f=+!!keys.ArrowUp-!!keys.ArrowDown,r=+!!keys.ArrowRight-!!keys.ArrowLeft;
  let wet=Y<SEA-.15;let speed=(wet?.62:1)*dt*(keys.ShiftLeft?7:4.6)/Math.max(1,Math.hypot(f,r));
- const relic=skins.get(weapon);
+ const relic=activeVariant();
  if(relic?.form===4||wet&&relic?.form===0)speed*=relic.boost;
+ if(hasBoon(wet?'w':'s'))speed*=wet?1.4:1.2;
  if(admin.fast)speed*=3;
  let nx=X+(f*Math.sin(yaw)+r*Math.cos(yaw))*speed,nz=Z+(-f*Math.cos(yaw)+r*Math.sin(yaw))*speed;
  if(!blocked(nx,Y,Z))X=nx;if(!blocked(X,Y,nz))Z=nz;
@@ -746,8 +747,9 @@ function physics(dt){if(grab?.holding)return;
  let h=Math.max(SEA-.88,Math.min(H+10,Y+up*10*dt));
  if(!blocked(X,h,Z))Y=h
  }else{
- if((grounded||Y<=SEA-.84)&&keys.Space){vy=relic?.form===1?8.4*relic.boost:8.4;grounded=false}
+ if((grounded||Y<=SEA-.84)&&keys.Space){vy=8.4*(relic?.form===1?relic.boost:1)*(hasBoon("j")?1.15:1);grounded=false}
  vy-=24*dt;
+ if(hasBoon("f"))vy=Math.max(vy,-5);
  if(relic?.form===2&&keys.Space)vy=Math.max(vy,-2);
  let ny=Y+vy*dt;
  if(ny<SEA-.88&&vy<=0){Y=SEA-.88;vy=0;grounded=false}
@@ -776,7 +778,7 @@ const QI=10n**18n;
 function fmt(v){if(v>=QI&&v%QI===0n)return (v/QI)+"QI";return v>=TRILLION?((v+TRILLION/2n)/TRILLION)+'T':String(v)}
 function absorbDamage(n){
  if(!armorMask)return 0;
- n=Math.floor(n*armorCount()/4);
+ n=Math.floor(n*Math.min(1,armorCount()/4+(hasBoon("g")?.15:0)));
  const used=shield<BigInt(n)?shield:BigInt(n);
  shield-=used;return Number(used)
 }
@@ -849,13 +851,13 @@ try{let g=JSON.parse(localStorage.getItem(gearKey));if(g&&g.slots.length===3&&g.
  guns.slice(ROCK,BLADE+1).forEach((item,i)=>{let v=g.used?.[i];if(typeof v==='string'&&/^\d{1,48}$/.test(v)&&BigInt(v)<=item.max)item.used=BigInt(v)})}}catch{}
 function remember(){
  try{localStorage.setItem(gearKey,JSON.stringify({slots:loadout,slot,armorMask,used:guns.slice(ROCK,BLADE+1).map(g=>String(g.used))}))}catch{$('mem').textContent='Penyimpanan browser tidak tersedia.'}
- $('load').textContent='▣  Tas (T)   ·   '+(skins.get(loadout[slot])||guns[loadout[slot]]).name
+ $('load').textContent='▣  Tas (T)   ·   '+(variants[slot]||guns[loadout[slot]]).name
 }
 function quick(){
  for(let i=0;i<3;i++){
- let b=$('gun'+(i+1)),g=skins.get(loadout[i])||guns[loadout[i]];
+ let b=$('gun'+(i+1)),g=variants[i]||guns[loadout[i]];
  b.innerHTML=(i+7)+' · '+g.name+'<small>'+(g.max?durability(g):fmt(g.damage)+(g===guns[PICK]?'':' DMG'))+'</small>';
- b.className=weapon===loadout[i]?'on':''
+ b.className=weapon&&slot===i?'on':''
  }
 }
 function activate(i){slot=i;remember();equip(loadout[i]);quick()}
@@ -927,7 +929,7 @@ function portrait(p,mask,id){
  }
  box(-8,72,16,3,'#9a4637');
  for(let i=0;i<4;i++)if(mask&(1<<i))armorArt(p,i);
- p.save();p.translate(42,151);p.rotate(.49);p.scale(.47,.47);tool(p,id,skins.get(id));p.restore();
+ p.save();p.translate(42,151);p.rotate(.49);p.scale(.47,.47);tool(p,id,variants[slot]);p.restore();
  box(32,146,18,11,'#324869');box(34,146,14,3,'#8cabb7');
  p.restore()
 }
@@ -960,14 +962,14 @@ function inventory(){
  renderFinds();
  $('slots').replaceChildren();$('grid').replaceChildren();
  loadout.forEach((id,i)=>{
- let b=document.createElement('button');b.className='slot'+(slot===i?' on':'');b.textContent=(7+i)+' · '+(skins.get(id)||guns[id]).name;
+ let b=document.createElement('button');b.className='slot'+(slot===i?' on':'');b.textContent=(7+i)+' · '+(variants[i]||guns[id]).name;
  b.onclick=()=>{slot=i;remember();if(playing)activate(i);inventory()};$('slots').append(b)
  });
  guns.forEach((g,n)=>{
  if(!n)return;
  let b=document.createElement('button'),icon=document.createElement('canvas');icon.width=90;icon.height=104;
  let ctx=icon.getContext('2d');ctx.translate(33,75);ctx.scale(.34,.34);ctx.rotate(.5);tool(ctx,n);
- b.className=loadout[slot]===n&&!skins.has(n)?'active':'';
+ b.className=loadout[slot]===n&&!variants[slot]?'active':'';
  let label=document.createElement('span');label.innerHTML=g.max?g.name+'<small style="color:'+g.color+'">Ketahanan '+durability(g)+'</small><small>'+g.desc+'<br>Terpakai '+g.used.toLocaleString('id-ID')+'</small>':g.name+'<small>'+fmt(g.damage)+' DMG · '+(g.desc||['','Zoom 3×','Ledakan area','Cepat'][n])+'</small>';
  b.append(icon);b.append(label);
  b.onclick=()=>{assignTool(n);inventory()};
@@ -1090,8 +1092,9 @@ function boltPos(m){
 function inReach(m){
  if(m.back||!m.source.hp||clock>=m.start+m.duration)return false;
  let [x,y,z]=boltPos(m),dx=x-X,dy=y-Y-1.25,dz=z-Z,d=Math.hypot(dx,dy,dz);
- if(skins.get(weapon)?.form===3)return d<=7;
- return d<=4.5&&(d<.75||((dx*Math.sin(yaw)-dz*Math.cos(yaw))*Math.cos(pitch)+dy*Math.sin(pitch))>=.4*d)
+ const extra=hasBoon('p')?2:0;
+ if(activeVariant()?.form===3)return d<=7+extra;
+ return d<=4.5+extra&&(d<.75||((dx*Math.sin(yaw)-dz*Math.cos(yaw))*Math.cos(pitch)+dy*Math.sin(pitch))>=.4*d)
 }
 function parry(){
  let m=missiles.filter(inReach).sort((a,b)=>a.start+a.duration-b.start-b.duration)[0];
@@ -1120,13 +1123,13 @@ function equip(n){autoFire=false;
  $('bar').style.display=n?'none':'flex';$('arms').style.display=n?'flex':'none';
  quick();
  $('hint').textContent=n?'F / klik kiri · Tembak    1–6 · Blok':'7–9 Senjata · T Tas';
- if(skins.has(n))toast(skins.get(n).name);else if(guns[n]?.max)toast(guns[n].name+' • '+guns[n].desc);else if(n===PICK)toast('Pickaxe Pelangi • F gali • E gali 3×3');else if(n)toast(guns[n].name+(n===1?' • E untuk zoom 3×':n===2?' • Ledakan area':' • '+fmt(guns[n].damage)+' DMG'))
+ if(activeVariant())toast(activeVariant().name);else if(guns[n]?.max)toast(guns[n].name+' • '+guns[n].desc);else if(n===PICK)toast('Pickaxe Pelangi • F gali • E gali 3×3');else if(n)toast(guns[n].name+(n===1?' • E untuk zoom 3×':n===2?' • Ledakan area':' • '+fmt(guns[n].damage)+' DMG'))
 }
 function alternate(){if(weapon===1)zoom(!zoomed);else choose(selected)}
 function fire(){
  if(ready[weapon]>clock)return;
  if(dirty||weapon===AK)draw();
- let g=skins.get(weapon)||guns[weapon],target=focus,targets=[];
+ let g=activeVariant()||guns[weapon],target=focus,targets=[];
  moveOnline();
  let enemy=pvp&&!roaming&&teammates().reverse().find(o=>o.d<=(g.range||32)&&Math.abs(o.u)<.48&&Math.abs(o.v)<1.05);
  if(enemy&&(!focus||enemy.d<focus.depth)&&!grab?.holding){
@@ -1155,7 +1158,7 @@ function fire(){
 }
 function weaponArt(){
  if(!weapon)return;
- const g=skins.get(weapon)||guns[weapon],age=effect&&effect.id===weapon?clock-effect.time:10;
+ const g=activeVariant()||guns[weapon],age=effect&&effect.id===weapon?clock-effect.time:10;
  c.save();
  const mid=W/2,center=B/2,scale=Math.min(W/680,B/475),kick=Math.max(0,1-age*5);
  if(zoomed){
@@ -1456,9 +1459,7 @@ function variantKey(){
 function saveVariants(){
  const key=variantKey();
  if(key)try{
-  localStorage.setItem(key,JSON.stringify(loadout.map(n=>{
-   const v=skins.get(n);return v?[v.area,v.kind]:null
-  })))
+  localStorage.setItem(key,JSON.stringify(variants.map(v=>v?[v.area,v.kind]:null)))
  }catch{}
 }
 function restoreVariants(){
@@ -1467,12 +1468,20 @@ function restoreVariants(){
   if(!Array.isArray(saved))return;
   saved.forEach((v,i)=>{
    if(v&&collection.some(([a,k])=>a===v[0]&&k===v[1])&&treasure(...v).id===loadout[i])
-    skins.set(loadout[i],treasure(v[0],v[1]))
+    variants[i]=treasure(v[0],v[1])
   });
   remember();quick()
  }catch{}
 }
-const skins=new Map();
+// Slot identity includes the portal and drop, even for identical combat IDs.
+const variants=[null,null,null];
+function activeVariant(){return weapon===loadout[slot]?variants[slot]:null}
+function sameDrop(a,b){return a?.area===b?.area&&a?.kind===b?.kind}
+function expandStacks(rows){
+ // Legacy stacks keep their first item. Extra copies have stable individual IDs.
+ return rows.flatMap(([area,kind,n])=>Array.from({length:n},(_,i)=>
+  [area,i===0?kind:-(1+kind+7*(i-1)),1]))
+}
 const materials={
  prism:'Spektrum',forest:'Beringin',river:'Arus',desert:'Oasis',wild:'Duri Beracun',
  snow:'Embun Beku',volcano:'Magma',abyss:'Palung',ancient:'Fosil Rex',cosmos:'Meteor',
@@ -1490,79 +1499,126 @@ const relicForms=[
 ];
 function treasure(area,kind){
  const color=worlds.find(w=>w.key===area)?.light||'#ffadf1';
- if(kind<7){
+ if(kind>=0&&kind<7){
   const id=types[kind];
   return {...guns[id],id,color,area,kind,name:['Pickaxe','Sekop','Kapak','Pedang','Palu','Sabit','Katana'][kind]+' '+materials[area]}
  }
  // 100 codes per WITA day, three consecutive codes per portal.
- const day=Math.floor((kind-7)/100),offset=(kind-7)%100;
+ const bonus=kind<0;
+ const day=bonus?Math.floor((-kind-1)/7):Math.floor((kind-7)/100);
+ const offset=bonus?(-kind-1)%7:(kind-7)%100;
+ const set=relicSets[area],design=offset%3,petals=set[3],pattern=set[4],boons=set[5];
  const form=(day*3+offset+Math.floor(offset/3)*2)%6;
- const [title,id,ability]=relicForms[form];
+ const [,id,ability]=relicForms[form];
  const seed=Math.imul(kind,2654435761)>>>0;
  const accent='hsl('+((offset*137+day*79)%360)+',95%,67%)';
  const mark=['Fajar','Senja','Ombak','Surya','Komet','Kabut','Bara','Nilam','Badai','Bulan','Rasi','Rimba','Lazuardi'][seed%13];
  const boost=1.5+((seed>>>8)%41)/100;
- const name=title+' '+materials[area]+' · '+mark+' '+day.toString(36).toUpperCase();
- return {...guns[id],area,kind,id,form,name,color,accent,seed,boost,desc:ability,
+ const edition=bonus?'Warisan '+(-kind):mark+' '+day.toString(36).toUpperCase();
+ const stamp=bonus?'Bonus koleksi lama':new Date(day*86400000).toISOString().slice(0,10).split('-').reverse().join('/');
+ const name=set[design]+' · '+edition;
+ const desc=ability+' · '+[...boons].map(c=>boonNames[c]).join(' · ');
+ return {...guns[id],area,kind,id,form,name,stamp,color,accent,seed,boost,desc,design,petals,pattern,boons,
   range:guns[id].range+(1+(offset*17+day*7)%57)/30}
 }
+// Each portal has a crest, three silhouettes and a pair of passive bonuses.
+// The loot ID stays unchanged so older discoveries get the new art too.
+const relicSets={
+ prism:['Pecahan Spektrum','Mahkota Bias','Mata Prisma',3,0,'sf'],
+ forest:['Pucuk Beringin','Tanduk Rusa','Bunga Lumut',5,1,'sj'],
+ river:['Sirip Arus','Kait Pusaran','Riak Giok',4,2,'wp'],
+ desert:['Duri Kaktus','Sayap Kumbang','Surya Oasis',8,0,'sg'],
+ wild:['Taring Racun','Rahang Belukar','Kelopak Maut',7,3,'sp'],
+ snow:['Jarum Embun','Sayap Salju','Bintang Es',6,4,'jf'],
+ volcano:['Tombak Obsidian','Capit Lava','Inti Kaldera',5,3,'gj'],
+ abyss:['Gigi Kraken','Sungut Palung','Mutiara Laut',8,2,'wg'],
+ ancient:['Gading Purba','Cakar Raptor','Fosil Amonit',3,3,'jp'],
+ cosmos:['Komet Perak','Busur Nebula','Orbit Pulsar',4,4,'fp'],
+ sakura:['Kuncup Fajar','Kipas Sakura','Mekar Senja',5,2,'fh'],
+ temple:['Pilar Titan','Gerbang Emas','Segel Raksasa',4,5,'gp'],
+ angel:['Bulu Serafim','Sayap Langit','Halo Suci',9,1,'fg'],
+ hell:['Paku Neraka','Tanduk Bara','Pusaran Jiwa',6,3,'sh'],
+ eclipse:['Bilah Fajar','Bulan Kembar','Gerhana Hitam',3,2,'ph'],
+ magic:['Akar Rune','Cabang Peri','Teratai Mana',7,1,'jh'],
+ alien:['Sengat Plasma','Antena Xenon','Reaktor UFO',6,5,'sw'],
+ stormlands:['Kilat Biru','Garpu Guntur','Topan Petir',5,4,'wf'],
+ tundra:['Kristal Kutub','Lengkung Aurora','Kompas Utara',8,5,'wj']
+};
+const boonNames={s:'lari +20%',j:'lompat +15%',f:'jatuh lambat',w:'renang +40%',p:'tangkis +2 m',g:'armor parsial +15%',h:'tembus kabut'};
+function hasBoon(code){return !!activeVariant()?.boons?.includes(code)}
+// Half outlines from the tip down to the grip, mirrored about the shaft.
+const outlines={
+ prism:[[0,-110,25,-56,10,-15,30,15],[0,50,78,0,54,-86,43,-16,0,20]],
+ forest:[[0,-94,28,-73,37,-36,18,-8,7,12],[0,53,45,28,58,-27,80,-72,52,-54,48,-85,31,-43,35,-10,0,24]],
+ river:[[0,-60,34,-108,33,-55,65,-76,24,-10,10,12],[0,52,55,30,78,-18,68,-63,42,-79,25,-56,52,-55,53,-25,0,19]],
+ desert:[[0,-106,13,-91,13,-43,35,-43,35,-70,51,-70,51,-16,14,-16,14,12],[0,52,54,49,80,1,68,-60,35,-81,53,-32,18,23]],
+ wild:[[0,-93,8,-25,50,-97,42,-34,65,-52,22,17],[0,55,76,21,83,-51,55,-75,58,-29,27,-47,44,-4,17,-11,0,20]],
+ snow:[[0,-112,13,-71,43,-87,23,-48,56,-48,15,-17,12,18],[0,55,56,10,88,1,58,-14,79,-56,45,-43,35,-91,23,-23,0,26]],
+ volcano:[[0,-85,15,-54,28,-102,46,-41,29,-17,47,-23,13,15],[0,60,34,26,70,28,58,-7,84,-18,56,-89,45,-36,27,-50,34,-3,0,9]],
+ abyss:[[0,-112,19,-91,7,-90,30,-61,10,-63,42,-27,12,-24,9,12],[0,55,26,21,50,34,77,4,65,-36,80,-76,48,-47,50,-1,32,-15,0,12]],
+ ancient:[[0,-32,10,-55,48,-92,58,-94,29,-33,24,15],[0,56,51,26,86,-43,44,-31,41,-85,18,-61,29,2,0,14]],
+ cosmos:[[0,-110,12,-63,49,-51,12,-41,18,-9,0,11],[0,54,75,-41,78,-81,0,-3,50,-31,0,20]],
+ sakura:[[0,-77,16,-104,35,-84,33,-44,8,16],[0,52,88,-25,70,-56,57,-41,57,-76,33,-84,14,5]],
+ temple:[[0,-98,31,-98,31,-81,18,-81,18,-38,45,-38,45,-10,25,-10,25,12],[0,53,70,53,70,-49,82,-49,82,-69,36,-69,36,-48,47,-48,47,23,0,23]],
+ angel:[[0,-110,15,-87,14,-53,54,-80,32,-38,47,-43,10,12],[0,54,56,28,80,-12,56,-7,88,-47,62,-43,73,-91,23,-5,0,14]],
+ hell:[[0,-108,10,-29,26,-37,54,-91,57,-36,30,-2,21,23],[0,67,51,12,71,-48,46,-98,45,-55,18,3,0,-8]],
+ eclipse:[[0,-99,28,-65,12,-61,45,-12,11,9],[0,52,49,27,74,-30,44,-94,43,-42,0,0]],
+ magic:[[0,-101,12,-80,11,-39,45,-81,40,-39,16,-12,51,-20,9,16],[0,56,70,24,61,-3,82,-39,56,-45,44,-77,24,-44,37,-5,0,15]],
+ alien:[[0,-110,11,-49,33,-64,52,-44,32,-20,17,14],[0,56,78,4,78,-36,63,-36,63,-80,39,-80,39,-4,0,14]],
+ stormlands:[[0,-111,33,-54,14,-54,50,-1,13,-14,0,17],[0,67,73,-2,50,-3,86,-73,27,-26,43,-21,0,20]],
+ tundra:[[0,-110,22,-63,18,4,8,18],[0,58,80,-19,69,-68,35,-19,26,-83,13,-54,20,-7]]
+};
 function drawRelic(p,g){
- const {color,accent,form,seed}=g;
+ const {color,accent,design,petals,pattern,seed}=g;
  p.save();
- p.lineJoin='round';p.lineWidth=4;p.strokeStyle='#08152c';p.shadowColor=accent;p.shadowBlur=9;
+ p.lineJoin='round';p.lineWidth=3;p.strokeStyle='#07112a';p.shadowColor=accent;p.shadowBlur=7;
  function poly(fill,...xy){
   p.beginPath();p.moveTo(xy[0],xy[1]);
   for(let i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1]);
   p.closePath();p.fillStyle=fill;p.fill();p.stroke()
  }
- function jewel(y,r){
-  poly(color,0,y-r,r*.7,y,0,y+r,-r*.7,y);
-  poly('#ffffff',0,y-r*.66,r*.36,y,0,y+r*.38,-r*.25,y)
+ const gold='#ffcf70',dark='#172144',r=40+(seed%9);
+ function mirror(fn){for(const side of [-1,1]){p.save();p.scale(side,1);fn();p.restore()}}
+ function crest(size){
+  p.save();p.scale(size/72,size/72);
+  for(let i=0;i<petals;i++){
+   p.rotate(2*Math.PI/petals);
+   const fill=i%2?accent:color;
+   switch(pattern){
+    case 0:poly(fill,-12,-18,0,-83,16,-27,0,-6);break;
+    case 1:poly(fill,0,-10,-18,-41,0,-79,18,-42);break;
+    case 2:poly(fill,-9,-16,-24,-48,-5,-72,18,-67,26,-39,7,-15);break;
+    case 3:poly(fill,0,-12,-18,-46,9,-39,31,-79,28,-26);break;
+    case 4:poly(fill,-10,-12,-8,-31,-27,-56,-7,-47,0,-84,12,-43,23,-54,8,-21);break;
+    case 5:poly(fill,-13,-14,-20,-54,-9,-54,-9,-74,9,-74,9,-54,20,-54,13,-14);break
+   }
+  }
+  p.restore()
  }
- const dark='#172144',gold='#ffd97e',r=38+seed%13;
- poly(dark,-9,56,-8,-108,8,-108,9,56);
+ poly(dark,-9,58,-10,-107,10,-107,9,58);
  for(let j=0;j<4;j++){p.fillStyle=j%2?accent:gold;p.fillRect(-9,j*13,18,5)}
- p.translate(0,-91);
- if(form===0){
-  poly(color,-13,44,-9,-45,0,-105,9,-45,13,44);
-  for(let side of [-1,1]){
-   p.save();p.scale(side,1);poly(accent,0,37,55,-6,47,-76,70,-49,65,7,0,61);p.restore()
-  }
- }else if(form===1){
-  for(let i=0;i<8;i++){
-   p.rotate(Math.PI/4);poly(i%2?accent:color,-14,-r,11,-r-42,25,-r+8,0,-16)
-  }
- }else if(form===2){
-  for(let side of [-1,1]){
-   p.save();p.scale(side,1);poly(gold,0,67,63,-10,36,-67,40,-10,0,36);
-   poly(accent,36,15,75,-12,64,9,10,53);p.restore()
-  }
-  jewel(-63,24)
- }else if(form===3){
-  poly(gold,-72,-42,0,-79,72,-42,59,32,0,89,-59,32);
-  poly(dark,-61,-34,0,-67,61,-34,49,28,0,72,-49,28);
-  for(let x of [-1,1])poly(accent,0,48,52*x,-24,27*x,-23,0,0)
- }else if(form===4){
-  for(let i=-1;i<=1;i++){
-   const x=i*33;poly(i?color:accent,x-15,39,x-10,-34,x+32,-102+Math.abs(i)*22,x+11,-27,x+9,29)
-  }
-  poly(gold,-55,30,-42,12,48,12,54,33,0,48)
+ p.translate(0,-85);
+ if(design===0){
+  mirror(()=>{poly(color,...outlines[g.area][0],0,22)});
+  poly('#fff',0,-62,6,-28,0,0,-6,-28);
+  mirror(()=>{poly(gold,0,17,31,8,45+pattern*4,-petals*3,41,18,0,39)});
+  p.translate(0,14);crest(34+pattern*2)
+ }else if(design===1){
+  mirror(()=>{poly(accent,...outlines[g.area][1])});
+  p.translate(0,-30);crest(r)
  }else{
-  poly(accent,-53,-36,0,-75,53,-36,40,38,0,69,-40,38);
-  poly(dark,-41,-30,41,-30,31,32,-31,32);
-  for(let x of [-1,1])poly(gold,25*x,25,57*x,34,48*x,76,39*x,43)
+  crest(r+26);
+  p.beginPath();p.arc(0,0,r-11,0,Math.PI*2);p.fillStyle=dark;p.fill();p.strokeStyle=gold;p.stroke();p.strokeStyle='#07112a'
  }
- jewel(0,form===2?32:22);
- for(let i=0;i<6;i++){
-  p.rotate(Math.PI/3);p.fillStyle=seed&(1<<i)?'#fff':accent;
-  p.fillRect(-4,-r-36,8,8)
- }
+ poly(gold,0,-27,22,0,0,27,-22,0);
+ poly(accent,0,-21,15,0,0,21,-15,0);
+ poly('#fff',0,-14,6,0,-3,7,-7,-1);
  p.restore()
 }
 function renderFinds(page=0){
  const list=$('lootList');list.replaceChildren();
  const total=collection.reduce((sum,item)=>sum+item[2],0);
- $('lootTitle').textContent='Alat portal · '+total+' item · '+collection.length+' jenis · ∞';
+ $('lootTitle').textContent='Koleksi 19 Portal · '+total+' item · ∞';
  $('crystals').textContent='◆ '+collected+' kristal lokal · 3 slot cepat · Penyimpanan tanpa batas';
  if(!collection.length){
   const msg=document.createElement('small');msg.textContent='Buka Portal (G) → Jelajah lalu dekati cahaya emas.';list.append(msg)
@@ -1580,22 +1636,23 @@ function renderFinds(page=0){
  for(const [area,k,count] of [...collection].reverse().slice(start,start+perPage)){
   const g=treasure(area,k),b=document.createElement('button');
   b.style.borderColor=g.color;
-  const equipped=loadout.includes(g.id)&&skins.get(g.id)?.area===area&&skins.get(g.id)?.kind===k;
-  b.className=equipped?'active':'';
+  const equipped=variants.findIndex(v=>sameDrop(v,g));
+  b.className=equipped>=0?'active':'';
   const icon=document.createElement('canvas'),caption=document.createElement('span');
   icon.width=110;icon.height=120;
   const ctx=icon.getContext('2d');ctx.translate(48,86);ctx.scale(.44,.44);ctx.rotate(.3);tool(ctx,g.id,g);
-  caption.innerHTML=(equipped?'✓ ':'')+g.name+(count>1?' ×'+count:'')+'<small>'+labels[area]+' · '+g.desc+' · '+g.range.toFixed(2)+' m</small>';
+  caption.innerHTML=(equipped>=0?'✓ '+(7+equipped)+' · ':'')+g.name+(count>1?' ×'+count:'')+'<small>'+labels[area]+' · '+(g.stamp||'Koleksi lama')+'</small><small>'+g.desc+' · '+g.range.toFixed(2)+' m</small>';
   b.append(icon,caption);
   b.onclick=()=>{assignTool(g.id,g);bag.close();toast(g.name+' • '+g.desc)};
   list.append(b)
  }
 }
 function assignTool(n,variant){
- const prev=loadout.indexOf(n);
- if(prev>=0)loadout[prev]=loadout[slot];
- loadout[slot]=n;
- if(variant)skins.set(n,variant);else skins.delete(n);
+ const prev=loadout.findIndex((id,i)=>id===n&&sameDrop(variants[i],variant));
+ if(prev>=0&&prev!==slot){
+  loadout[prev]=loadout[slot];variants[prev]=variants[slot]
+ }
+ loadout[slot]=n;variants[slot]=variant||null;
  saveVariants();remember();if(playing)activate(slot)
 }
 function drawFinds(){
@@ -1754,7 +1811,7 @@ function draw(){
  patch(o,a,b,.125,t===3&&side?.25:.083,j%2?'#ffffff24':'#142a411d')
  }}
  if(o.shade)patch(o,0,0,1,1,'#16243421');
- if(dist>14&&skins.get(weapon)?.form!==5)patch(o,0,0,1,1,'rgba(190,232,249,'+Math.min(.65,(dist-14)*.022)+')');
+ if(dist>14&&activeVariant()?.form!==5&&!hasBoon("h"))patch(o,0,0,1,1,'rgba(190,232,249,'+Math.min(.65,(dist-14)*.022)+')');
  if(target&&target.pos[0]===x&&target.pos[1]===y&&target.pos[2]===z){
  c.lineWidth=2;patch(o,0,0,1,1,'#ffffff17','#fffbd4');c.lineWidth=1
  }
@@ -2265,7 +2322,7 @@ function sync(data){
  progress=data.progress||{};slain=data.slain;cleared=data.vs===17;
  let rebuildMap=false;
  for(let ev of data.events){
-  if(ev.welcome){bagRevision=0;nextRefresh=0;healingUntil=0;skins.clear();collection=[];remaining=[];me=ev.welcome;ev.history.forEach(chatLine)}
+  if(ev.welcome){bagRevision=0;nextRefresh=0;healingUntil=0;variants.fill(null);collection=[];remaining=[];me=ev.welcome;ev.history.forEach(chatLine)}
   if(ev.chat){
    chatLine(ev.chat);
    if(!social.open&&ev.chat[0]!==crew.find(q=>q.id===me)?.name){unread++;toast(ev.chat.join(' • '))}
@@ -2278,7 +2335,7 @@ function sync(data){
   }
   if(ev.remaining){
    const initial=bagRevision===0,bagChanged=bagRevision!==ev.bagRevision;
-   remaining=ev.remaining;collection=ev.bag;dirty=true;
+   remaining=ev.remaining;collection=expandStacks(ev.bag);dirty=true;
    bagRevision=ev.bagRevision||1;
    if(initial)restoreVariants();
    if(bag.open&&(initial||ev.found!=null||bagChanged)){renderFinds();if(ev.found!=null)$('lootList').scrollTop=0}
