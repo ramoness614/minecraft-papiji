@@ -344,6 +344,38 @@ class LiveTest(unittest.TestCase):
                 self.assertEqual(game.killed('ajaib'),expected)
                 self.assertEqual(len(game.mobs['ajaib']),{7:2,12:1,13:0}[expected])
 
+    def test_rocket_missile(self):
+        from multiplayer import ROCKET, MISSILE
+        self.team()
+        self.act(self.a,'area',area='ajaib')
+        self.act(self.a,'move',pos=self.a.pos,weapon=MISSILE)
+        mobs=self.w.mobs['ajaib']
+        self.act(self.a,'hit',targets=[1])
+        self.assertEqual(len(mobs),3)
+        # The moving target takes its blast with it. Only its new neighbor is hit.
+        mobs[1][2]=14
+        self.w.step(self.now+.7)
+        self.assertEqual(list(mobs),[0])
+        self.act(self.a,'hit',targets=[0])
+        self.w.travel(self.a,'explore')
+        self.w.step(self.now+.7)
+        self.assertIn(0,mobs)
+        self.w.state['ajaib']={'cleared':12}
+        self.w.wave('ajaib')
+        self.act(self.a,'area',area='ajaib')
+        boss=self.w.mobs['ajaib'][12]
+        self.act(self.a,'move',pos=self.a.pos,weapon=ROCKET)
+        self.act(self.a,'hit',targets=[12])
+        self.assertEqual(boss[4],2800)
+        self.w.handle(self.a,dict(op='hit',targets=[12],epoch=self.a.epoch),self.now+.1)
+        self.assertEqual(boss[4],2800)
+        self.act(self.a,'move',pos=self.a.pos,weapon=MISSILE)
+        self.act(self.a,'hit',targets=[12])
+        self.w.step(self.now+.3)
+        self.assertEqual(boss[4],2800)
+        self.w.step(self.now+.8)
+        self.assertEqual(World(self.w.path).mobs['ajaib'][12][4],1600)
+
     def test_royal_campaign(self):
         self.team()
         a='ajaib'

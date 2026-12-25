@@ -28,6 +28,8 @@ Tekan G lalu pilih Portal Ajaib, terpisah dari Hutan Ajaib. Dalam mode Jelajah, 
 
 Dalam mode Bertarung, tim menghadapi 4 gelombang berisi tiga monster. Setelah 12 monster kalah, Raja Mahkota muncul sendirian dengan 3.000 HP. Gelombang lama yang selesai tetap dihitung hingga 4, dengan progres parsial dibulatkan ke bawah sesuai proporsi. Progres dan HP musuh tersimpan di server. Setelah menang, keluar dan masuk kembali dalam mode Bertarung untuk mengulang.
 
+Tekan T untuk memilih Pistol Roket atau Rudal. Pistol Roket bisa ditembakkan tiap 0,45 detik dengan radius 4 m dan 200 HP kerusakan pada bos. Untuk Rudal, bidik monster hingga namanya muncul lalu tekan F. Rudal mengikuti monster hingga 0,6 detik dan meledak dalam radius 12 m di posisi terakhir target (1.200 HP per bos). Jarak penguncian 36 m dan jeda tembak 2,4 detik. Kunci terlepas jika target kalah lebih dulu atau pemain pindah dunia.
+
 Buka T dan pilih Bazooka untuk ledakan radius 10 m (750 HP per bos), Pedang Keys Keys Keys untuk serangan cepat ke depan (300 HP per raja), atau Palu Ajaib untuk serangan melingkar (500 HP per raja). Tekan F untuk menyerang dan P untuk pulang.
 
 ## Bermain bersama
