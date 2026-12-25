@@ -82,6 +82,32 @@ class LiveTest(unittest.TestCase):
         self.w.step(self.now+90)
         self.assertEqual(self.b.hp,0)
 
+    def test_unique_relics(self):
+        import sqlite3
+        from multiplayer import daily_tools, DUNGEONS
+        seen=set(range(7))
+        for day in range(20000,20365):
+            for area in DUNGEONS:
+                for kind,x,z in daily_tools(area,day):
+                    self.assertNotIn(kind,seen)
+                    seen.add(kind)
+        with sqlite3.connect(self.w.path) as db:
+            db.execute("INSERT INTO finds VALUES(1,'forest',0,20000,5)")
+        with patch('multiplayer.loot_day',return_value=20000):
+            self.team()
+            self.act(self.a,'area',area='forest',roaming=True)
+            k,x,z=next(daily_tools('forest',20000))
+            self.act(self.a,'move',pos=[x,9,z])
+            restored=World(self.w.path)
+            user=Player(1,'Laut')
+            restored.join(user)
+            restored.travel(user,'forest',roaming=True)
+            user.pos=[x,9,z]
+            restored.collect(user)
+            packet=restored.snapshot(user)['events'][-1]
+            self.assertEqual(len(packet['remaining']),2)
+            self.assertEqual(packet['bag'],[['forest',0,5],['forest',k,1]])
+
     def test_infinite_bag(self):
         from multiplayer import daily_tools, DUNGEONS
         self.team()
@@ -99,7 +125,8 @@ class LiveTest(unittest.TestCase):
                 self.assertEqual(event['bagRevision'],rev)
                 self.assertEqual(event['bag'][-1][:2],[area,k])
         bag=event['bag']
-        self.assertEqual(len(bag),19*7)
+        self.assertEqual(len({k for a,k,n in bag}),8*19*3)
+        self.assertTrue(all(n==1 and k>=7 for a,k,n in bag))
         self.assertEqual(sum(n for a,k,n in bag),8*19*3)
         self.assertEqual(self.b.finds,{})
         restarted=World(self.w.path)
