@@ -200,6 +200,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 #riftUI #squad{background:#062e38;color:#85ffda;border-color:#3bdaa1}
 #social{background:#101e35;border:1px solid #5a819a;width:min(94vw,465px);padding:20px}
 #social *{touch-action:pan-y}
+#social.quickChat :is(#friends,#online),#social.quickChat>strong{display:none}
 #social h2{margin:0;color:#e4faff}#closeSocial{float:right}
 #friends,#messages{overflow-y:auto;overflow-wrap:anywhere;max-height:24vh;margin:10px 0;scrollbar-width:thin}
 #friends>div{display:flex;align-items:center;border-bottom:1px solid #ffffff24;padding:6px 0}
@@ -289,7 +290,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <small id="online"></small><div id="friends"></div>
 <strong>Chat dunia</strong><div id="messages" role="log"></div>
 <div id="monsterChat" hidden><strong id="speakingAs"></strong><button id="sayHelp">Tolong aku</button><button id="sayWatch">Aku melihatmu</button></div>
-<form id="chatForm"><input id="say" maxlength="160" placeholder="Kirim pesan ke semua…" aria-label="Pesan" autocomplete="off"><button>Kirim</button></form>
+<form id="chatForm"><input id="say" enterkeyhint="send" maxlength="160" placeholder="Kirim pesan ke semua…" aria-label="Pesan" autocomplete="off"><button>Kirim</button></form>
 </dialog>
 <div id="hurt"></div><div id="alertHand" role="status"></div>
 <dialog id="gate"><div class="kicker">SEA MONSTER HUNTER</div><h2 id="gateTitle">Masuk ke permainan</h2>
@@ -375,7 +376,7 @@ nav{max-width:48vw;flex-wrap:wrap;justify-content:end;gap:3px}nav button{height:
 <p><b>Komputer</b> • Klik layar untuk mengunci mouse. Tombol panah untuk jalan, Spasi untuk lompat, Shift untuk lari. Klik kiri untuk gali, klik kanan untuk pasang. Tekan 1–6 untuk bahan dan Esc untuk melepas mouse.</p>
 <p>Jika mouse tidak terkunci, seret layar untuk menoleh. Gunakan F untuk menggali dan E untuk memasang.</p>
 <p><b>Layar sentuh</b> • Seret layar untuk melihat sekeliling. Tahan panah untuk jalan. Pilih bahan di bawah, lalu ketuk Pasang.</p>
-<p id="saved">Tekan Enter untuk chat atau menyusul teman. Dunia dan pertarungan disimpan bersama di server. Di Tas (T), ketuk bagian armor untuk memasang atau melepasnya. Armor lengkap mengurangi separuh kerusakan PvP. Tombol ⌂ membuka menu utama. Setelah menang, kamu langsung masuk mode Jelajah.</p>
+<p id="saved">Tekan Enter untuk mengetik chat dan Enter lagi untuk mengirim. Pilih Teman untuk menyusul pemain. Dunia dan pertarungan disimpan bersama di server. Di Tas (T), ketuk bagian armor untuk memasang atau melepasnya. Armor lengkap mengurangi separuh kerusakan PvP. Tombol ⌂ membuka menu utama. Setelah menang, kamu langsung masuk mode Jelajah.</p>
 <button id="resume" class="on">Lanjut</button><button id="reset">Ke titik awal</button></dialog>
 <script>
 (()=>{
@@ -2465,7 +2466,7 @@ $('help').onclick=()=>{keys={};menu.showModal()};
 $('resume').onclick=()=>menu.close();
 $('reset').onclick=()=>{menu.close();begin(mode)};
 window.onkeydown=e=>{if(gate.open||!connected||social.open||atlas.open)return;
- if(e.code==='Enter'&&!e.repeat&&playing&&!owner.open&&!menu.open&&!bag.open&&!$('book').open){e.preventDefault();openFriends();return}
+ if((e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter')&&!e.isComposing&&!e.repeat&&playing&&!owner.open&&!menu.open&&!bag.open&&!$('book').open){e.preventDefault();openFriends(true);return}
  if(owner.open)return;
  if(!e.repeat&&!bag.open&&!menu.open&&!$('book').open&&!end.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
   if(e.code==='KeyP'||e.key==='p'||e.key==='P'){e.preventDefault();returnHome();return}
@@ -2916,7 +2917,11 @@ function sync(data){
 for(const id of ['sayWatch','sayHelp'])$(id).onclick=()=>{
  send('chat',{text:$(id).textContent});$('say').focus()
 };
-function openFriends(){
+let resumeMouse=false;
+function openFriends(quick=false){
+ resumeMouse=quick&&document.pointerLockElement===cv;
+ social.className=quick?'quickChat':'';
+ $('teamTitle').textContent=quick?'Chat dunia':'Teman & chat';
  const form=crew.find(q=>q.id===me)?.form;
  $('monsterChat').hidden=form==null;
  $('speakingAs').textContent=form==null?'':'Bicara sebagai '+forms.get(form).name;
@@ -2924,11 +2929,18 @@ function openFriends(){
  release();unread=0;friends();social.showModal();
  $('messages').scrollTop=$('messages').scrollHeight;$('say').focus()
 }
-$('squad').onclick=openFriends;
+$('squad').onclick=()=>openFriends();
 $('closeSocial').onclick=()=>social.close();
 $('togglePvp').onclick=()=>send('pvp',{on:!pvp});
 $('chatForm').onsubmit=e=>{
- e.preventDefault();let input=$('say');if(input.value.trim())send('chat',{text:input.value});input.value='';input.focus()
+ e.preventDefault();
+ const input=$('say'),text=input.value.trim();
+ if(text)send('chat',{text});
+ input.value='';
+ if(social.className==='quickChat'){
+  social.close();
+  if(resumeMouse&&playing){try{cv.requestPointerLock()?.catch(()=>{})}catch{}}
+ }else input.focus()
 };
 function interpolate(p){
  let t=Math.min(1,(performance.now()-p.time)/100);
