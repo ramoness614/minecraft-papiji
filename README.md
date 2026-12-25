@@ -24,9 +24,9 @@ Setiap portal selain Portal Ajaib memiliki tiga gelombang lima monster dan satu 
 
 Tekan G lalu pilih Portal Ajaib, terpisah dari Hutan Ajaib. Dalam mode Jelajah, ikuti arah di layar untuk mengumpulkan 57 pusaka per hari, terdiri dari 19 keris, 19 tongkat kerajaan dan 19 medali. Pusaka juga dapat diambil saat bertarung. Koleksi berganti pukul 00.00 WITA dan semua temuan tetap ada di Tas.
 
-Dalam mode Bertarung, tim menghadapi 1.800 gelombang berisi lima monster dan lima raja, total 9.000 monster dan 9.000 raja. Progres dan HP musuh tersimpan di server. Setelah menang, keluar dan masuk kembali dalam mode Bertarung untuk mengulang.
+Dalam mode Bertarung, tim menghadapi 4 gelombang berisi tiga monster. Setelah 12 monster kalah, Raja Mahkota muncul sendirian dengan 3.000 HP. Gelombang lama yang selesai tetap dihitung hingga 4, dengan progres parsial dibulatkan ke bawah sesuai proporsi. Progres dan HP musuh tersimpan di server. Setelah menang, keluar dan masuk kembali dalam mode Bertarung untuk mengulang.
 
-Buka T dan pilih Pedang Keys Keys Keys untuk serangan cepat ke depan (300 HP per raja), atau Palu Ajaib untuk serangan melingkar (500 HP per raja). Tekan F untuk menyerang dan P untuk pulang.
+Buka T dan pilih Bazooka untuk ledakan radius 10 m (750 HP per bos), Pedang Keys Keys Keys untuk serangan cepat ke depan (300 HP per raja), atau Palu Ajaib untuk serangan melingkar (500 HP per raja). Tekan F untuk menyerang dan P untuk pulang.
 
 ## Bermain bersama
 

@@ -9,8 +9,8 @@ function section(start,end){
  return html.slice(a,b)
 }
 const check=vm.runInNewContext(`
-const worlds=[{key:'snow',blocks:[40,41,42,43]}],guns=Array.from({length:20},()=>({range:6,used:0n,max:100n,delay:.16}));
-const endurance=100n,UD=1n,AK=17,KEYS=18,HAMMER=19,PICK=12;
+const worlds=[{key:'snow',blocks:[40,41,42,43]}],guns=Array.from({length:21},()=>({range:6,used:0n,max:100n,delay:.16}));
+const endurance=100n,UD=1n,AK=17,KEYS=18,HAMMER=19,BAZOOKA=20,PICK=12;
 const clock=1,X=0,Y=9,Z=0,sy=0,cy=1,yaw=0,pitch=0;
 let dirty=false,focus=null,grab=null,spirits=[],pvp=false,seen=0,effect,packet;
 const sizes=[1],ready=[],SEA=6,changes={},mode='explore';

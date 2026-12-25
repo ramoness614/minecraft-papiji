@@ -14,16 +14,19 @@ from websockets.server import ServerProtocol
 # Append new keys to preserve existing boss HP. Display order lives in the client.
 REALMS = ('forest', 'river', 'desert', 'wild', 'snow', 'volcano', 'abyss', 'ancient', 'cosmos', 'sakura', 'temple', 'angel', 'hell', 'eclipse', 'magic', 'alien', 'stormlands', 'tundra')
 ROYAL='ajaib'
-ROYAL_TOTAL=18000
-ROYAL_WAVE=10
+ROYAL_WAVES=4
+ROYAL_WAVE=3
+ROYAL_MONSTERS=ROYAL_WAVES*ROYAL_WAVE
+ROYAL_TOTAL=ROYAL_MONSTERS+1
+BAZOOKA=20
 STANDARD=('prism',) + REALMS
 DUNGEONS=STANDARD+(ROYAL,)
 # 0 removes a block, 11 is simulated water. Each realm adds four solid blocks.
 BUILDABLE = frozenset(range(11)) | frozenset(range(12,24+4*(len(REALMS)+1)))
 AREAS = ('explore', 'vs') + DUNGEONS
 ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16)
-DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1,.2,.85)
-RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32,15,18)
+DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1,.2,.85,1.5)
+RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32,15,18,32)
 LIMIT = 20
 TICK = .1
 
@@ -121,6 +124,19 @@ class World:
             self.state = {a:{} for a in AREAS}
             for a,data in db.execute('SELECT * FROM campaign'):
                 self.state[a] = json.loads(data)
+            old=self.state[ROYAL]
+            if old and 'cleared' not in old:
+                # The old format stored ten opponents per wave and no final boss.
+                base=old.get('base',0)
+                done=min(base//10,ROYAL_WAVES)*ROYAL_WAVE
+                if base>=18000:
+                    done=ROYAL_TOTAL
+                elif done<ROYAL_MONSTERS:
+                    done+=sum(k!='base' and hp==0 for k,hp in old.items())*ROYAL_WAVE//10
+                start=done if done==ROYAL_TOTAL else done-done%ROYAL_WAVE
+                self.state[ROYAL]={'cleared':start,**{str(i):0 for i in range(start,done)}}
+                db.execute('UPDATE campaign SET state=? WHERE area=?',
+                           (json.dumps(self.state[ROYAL]),ROYAL))
         self.pvp = False
         self.mobs = {}
         self.respawn = {a:0 for a in AREAS}
@@ -234,16 +250,13 @@ class World:
         if replay:
             for q in self.players.values():
                 if q.area==a and not q.roaming:
-                    q.note('Pertarungan dimulai lagi! Gelombang 1 dari 1.800.' if a==ROYAL else 'Pertarungan dimulai lagi! Gelombang 1 dari 3.')
+                    q.note('Pertarungan dimulai lagi! Gelombang 1 dari 4.' if a==ROYAL else 'Pertarungan dimulai lagi! Gelombang 1 dari 3.')
 
     def royal_counts(self):
         # Completed waves are compacted. Only active HP and the offset are saved.
         state=self.state[ROYAL]
-        counts=[state.get('base',0)//2]*2
-        for key,hp in state.items():
-            if key!='base' and not hp:
-                counts[int(key)%2]+=1
-        return counts
+        done=state.get('cleared',0)+sum(v==0 for k,v in state.items() if k!='cleared')
+        return [min(done,ROYAL_MONSTERS),int(done==ROYAL_TOTAL)]
 
     def killed(self,a):
         if a==ROYAL:
@@ -254,16 +267,16 @@ class World:
         dead=self.state[a]
         self.mobs[a]={}
         if a==ROYAL:
-            start=dead.get('base',0)
+            start=dead.setdefault('cleared',0)
             for j in range(ROYAL_WAVE):
                 k=start+j
                 if k>=ROYAL_TOTAL or dead.get(str(k))==0:
                     continue
-                king=k%2
-                i=20 if king else 17+(k//2)%3
-                angle=(j//2-2)*.62+king*.24
+                king=k==ROYAL_MONSTERS
+                i=20 if king else 17+j
+                angle=0 if king else (j-1)*.63
                 radius=14 if king else 9
-                hp=dead.get(str(k),600+100*((k//2)%4) if king else 120)
+                hp=dead.get(str(k),3000 if king else 120)
                 self.mobs[a][k]=[k,i,round(.5+radius*math.sin(angle),2),round(.5-radius*math.cos(angle),2),hp,'']
             return
         if a=='explore':
@@ -410,8 +423,8 @@ class World:
                 continue
             hit=True
             loss=m[4] if op=='vanish' else 100 if m[1]==20 else 9 if op=='reflect' and a in DUNGEONS else 19+m[1] if op=='reflect' else m[4]
-            if op=='hit' and m[1]==20 and w in (18,19):
-                loss=300 if w==18 else 500
+            if op=='hit' and m[1]==20:
+                loss={18:300,19:500,BAZOOKA:750}.get(w,100)
             m[4]=max(0,m[4]-loss)
             self.state[a][str(k)]=m[4]
             if not m[4]:
@@ -419,7 +432,7 @@ class World:
         if not hit:
             return
         if a==ROYAL and not self.mobs[a]:
-            self.state[a]={'base':self.state[a].get('base',0)+ROYAL_WAVE}
+            self.state[a]={'cleared':self.killed(a)}
         if w==9 and op=='hit':
             p.hp=min(100,p.hp+25)
         with sqlite3.connect(self.path) as db:
@@ -434,7 +447,7 @@ class World:
             elif a in DUNGEONS and self.killed(a)==(ROYAL_TOTAL if a==ROYAL else 16):
                 for q in self.players.values():
                     if q.area==a and not q.roaming:
-                        q.note('Menang! 9.000 monster dan 9.000 raja dikalahkan!' if a==ROYAL else 'Boss dikalahkan! Tekan P lalu masuk lagi untuk mengulang.')
+                        q.note('Menang! 12 monster dan Raja Mahkota dikalahkan!' if a==ROYAL else 'Boss dikalahkan! Tekan P lalu masuk lagi untuk mengulang.')
             elif a!='explore':
                 self.respawn[a]=now+1.2
 
