@@ -258,6 +258,19 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(self.w.snapshot(self.b)['slain'],65535)
         self.assertFalse(World(self.w.path).mobs['prism'])
 
+    def test_ocean_giants(self):
+        self.team()
+        mobs=self.w.mobs['explore']
+        self.assertEqual(len(mobs),19)
+        self.assertEqual([mobs[k][1:4] for k in (17,18)],[[21,-7.5,-17.5],[22,8.5,-17.5]])
+        self.w.state['vs']={str(k):0 for k in range(17)}
+        mobs.clear()
+        self.w.wave('explore')
+        self.assertEqual(list(self.w.mobs["explore"]),[17,18])
+        self.act(self.a,'move',pos=self.a.pos,weapon=1)
+        self.act(self.a,'hit',targets=[17])
+        self.assertNotIn(17,World(self.w.path).mobs['explore'])
+
     def test_team_victory(self):
         self.team()
         for p in (self.a,self.b):

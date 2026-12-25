@@ -16,7 +16,9 @@ Jalankan `node test_relics.cjs` untuk memeriksa perbedaan 57 desain dan kombinas
 
 Pulau utama memiliki 19 gerbang dunia dan satu gerbang Pelangi. Di Jelajah, gerbang berwarna membentuk lingkaran berjarak 12 blok dari titik awal. Gerbang Pelangi di jalur tengah tetap membuka Alam Prisma. Tekan P atau ketuk Pulang untuk langsung kembali ke titik awal Jelajah dari semua dunia portal, termasuk Alam Prisma. Progres tim tetap tersimpan.
 
-Stormlands berada sebelum Kosmik dan dijaga Naga Halilintar. Tundra berada setelah Malaikat dan dijaga Raja Aurora.
+Stormlands berada sebelum Kosmik dan dijaga Naga Halilintar. Tundra berada setelah Dunia Alien dan dijaga Raja Aurora.
+
+Di Jelajah, tekan J dan pilih Kraken atau Titan Karang untuk menghadap laut utara pulau utama. Keduanya juga menutup urutan Vs Monster. Tim yang sudah menuntaskan 17 lawan lama cukup menghadapi dua lawan baru.
 
 Setiap portal selain Portal Ajaib memiliki tiga gelombang lima monster dan satu boss dengan 600–900 HP. Serangan boss makin cepat ketika HP tersisa 300 atau kurang. Tekan J untuk mengarahkan kamera ke target. Teman bisa menyusul melalui menu Teman. Blok dan progres tiap dunia tersimpan terpisah di server. Setelah boss kalah, portal tetap tenang sampai ada pemain yang masuk dari area lain. Saat itu tiga gelombang dan boss dimulai lagi untuk semua pemain di portal tersebut. Bangunan dan progres pertarungan yang belum selesai tetap tersimpan. Aturan ini juga berlaku di Alam Prisma.
 
@@ -33,7 +35,7 @@ Buka T dan pilih Bazooka untuk ledakan radius 10 m (750 HP per bos), Pedang Keys
 - Login langsung membawa pemain ke pulau Jelajah yang sama. Gunakan ⌂ untuk memilih Vs Monster atau Portal Pelangi. Tiap area punya peta dan progres bersama.
 - Klik Teman atau tekan Enter untuk chat global dan Susul. Admin juga bisa memakai Panggil. Posisi karakter, nama dan HP terlihat di area yang sama.
 - Atur HUNTER_PANEL_CODE di konfigurasi privat server. Tekan A untuk panel Admin. Setiap kali panel dibuka, masukkan kode yang ditampilkan. Kode ini hanya konfirmasi antarmuka. Hak Admin tetap ditentukan oleh login server. PvP awalnya nonaktif dan kembali nonaktif saat server dimulai ulang. Dalam PvP, armor mengurangi kerusakan pemain sekitar separuh. Admin mulai dengan kekebalan aktif. Buka panel untuk terbang, membekukan monster di area sendiri, mengalahkan lawan, atau mengelola ban.
-- Server menyimpan perubahan blok (hingga 60.000 koordinat per area), progres musuh dan HP boss di SQLite. Setelah 17 musuh Vs Monster kalah, tim kembali menjelajah tanpa respawn monster. Portal punya 15 musuh dan Raja Spektrum dengan lima lapisan perisai.
+- Server menyimpan perubahan blok (hingga 60.000 koordinat per area), progres musuh dan HP boss di SQLite. Setelah 19 musuh Vs Monster kalah, tim kembali menjelajah tanpa respawn monster. Portal punya 15 musuh dan Raja Spektrum dengan lima lapisan perisai.
 - Dunia bersama dimulai baru. Peta pribadi lama di browser tidak diimpor. Inventaris dan jurnal tetap lokal. Chat, posisi pemain dan sesi pertarungan aktif ada dalam memori. Chat tidak pribadi. Pemain tetap dapat terkena serangan saat membuka tas atau chat.
 - Ditujukan untuk bermain santai. Server memeriksa sesi, peran, jarak dan jeda serangan. Gerakan, bidikan dan sebagian dampak serangan monster masih bergantung pada klien.
 - Untuk VPS Rumahweb yang sudah terpasang, gunakan pembaru multiplayer. Skrip deploy-rumahweb.sh lama hanya untuk instalasi awal versi lama.
