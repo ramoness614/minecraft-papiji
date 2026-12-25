@@ -52,6 +52,9 @@ class Player:
         self.day=None
         self.pos = [.5,9,.5]
         self.hp = 100
+        self.regen_at=None
+        self.bag_revision=0
+        self.next_sync=0
         self.god = uid==0
         self.freeze = False
         self.armor_mask = 15
@@ -61,6 +64,18 @@ class Player:
         self.last_move = time.monotonic()
         self.yaw = 0
         self.weapon = 0
+
+    def damage(self,amount,now):
+        if amount>0:
+            self.hp=max(0,self.hp-amount)
+            self.regen_at=now+3 if self.hp else None
+
+    def recover(self,now):
+        if self.regen_at is None or now<self.regen_at or not self.hp:
+            return
+        ticks=1+int(now-self.regen_at)
+        self.hp=min(100,self.hp+5*ticks)
+        self.regen_at=self.regen_at+ticks if self.hp<100 else None
 
     def note(self, text):
         self.events.append(dict(note=text))
@@ -128,18 +143,20 @@ class World:
             return 'Akun sudah aktif di tab lain. Tutup tab itu dulu.'
         with sqlite3.connect(self.path) as db:
             p.finds={(a,k):(day,n) for a,k,day,n in db.execute(
-                'SELECT area,kind,day,amount FROM finds WHERE uid=?',(p.uid,))}
+                'SELECT area,kind,day,amount FROM finds WHERE uid=? ORDER BY rowid',(p.uid,))}
         self.players[p.id] = p
         p.events.append(dict(welcome=p.id,history=list(self.chat)))
         self.travel(p,'explore')
         return ''
 
-    def loot_update(self,p,found=None):
+    def loot_update(self,p,found=None,refresh=False):
+        if not refresh:
+            p.bag_revision+=1
         remaining=[]
         if p.area in DUNGEONS:
             remaining=[row for row in daily_tools(p.area,p.day)
                        if p.finds.get((p.area,row[0]),(None,0))[0]!=p.day]
-        p.events.append(dict(remaining=remaining,found=found,
+        p.events.append(dict(remaining=remaining,found=found,bagRevision=p.bag_revision,
                              bag=[[a,k,n] for (a,k),(_,n) in p.finds.items()]))
 
     def collect(self,p):
@@ -155,6 +172,7 @@ class World:
             with sqlite3.connect(self.path) as db:
                 db.execute('INSERT OR REPLACE INTO finds VALUES(?,?,?,?,?)',
                            (p.uid,p.area,k,p.day,count+1))
+            p.finds.pop(key,None)  # Keep newest stack last, as in SQLite.
             p.finds[key]=(p.day,count+1)
             self.loot_update(p,k)
 
@@ -231,6 +249,8 @@ class World:
             return
         dt=min(.25,now-self.last)
         self.last=now
+        for player in self.players.values():
+            player.recover(now)
         for a in AREAS:
             if self.respawn[a] and now>=self.respawn[a]:
                 self.respawn[a]=0
@@ -266,7 +286,7 @@ class World:
         mobs=[[k,i,round(x,2),round(z,2),hp,target] for k,i,x,z,hp,target in self.mobs.get(p.area,{}).values()]
         events=list(p.events)
         p.events.clear()
-        return dict(events=events,players=[q.public() for q in team],pvp=self.pvp,
+        return dict(events=events,bagRevision=p.bag_revision,players=[q.public() for q in team],pvp=self.pvp,
                     mobs=[] if p.roaming else mobs,frozen=any(q.freeze and not q.roaming and q.area==p.area for q in team),
                     vs=self.killed('vs'),progress={a:self.killed(a) for a in DUNGEONS},
                     slain=sum(1<<int(k) for k,v in self.state.get(p.area,{}).items() if not v))
@@ -326,7 +346,7 @@ class World:
                 return
             loss=100 if not p.uid else 65 if w in (1,2,11,16) else 25
             pieces=bin(q.armor_mask).count("1")
-            q.hp=max(0,q.hp-loss*(8-pieces)//8)
+            q.damage(loss*(8-pieces)//8,now)
             q.note('Diserang '+p.name+' • '+str(q.hp)+' HP')
             p.note(q.name+' • '+str(q.hp)+' HP')
             return
@@ -372,7 +392,10 @@ class World:
 
     def handle(self,p,d,now):
         op=d.get('op')
-        if op=='chat':
+        if op=='inventory' and now>=p.next_sync:
+            p.next_sync=now+.5
+            self.loot_update(p,refresh=True)
+        elif op=='chat':
             msg=d.get('text')
             if isinstance(msg,str) and msg.strip() and now>=p.next_chat:
                 p.next_chat=now+.55
@@ -431,7 +454,7 @@ class World:
             elif op in ('hit','reflect','duel','vanish'):
                 self.strike(p,d,now)
             elif op=='hurt' and not p.god and type(d.get('amount'))==int:
-                p.hp=max(0,p.hp-max(0,min(75,d['amount'])))
+                p.damage(min(75,d['amount']),now)
             elif op=='heal' and not p.uid:
                 p.hp=100
 
