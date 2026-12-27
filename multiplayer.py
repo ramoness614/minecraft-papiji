@@ -25,7 +25,9 @@ DUNGEONS=STANDARD+(ROYAL,)
 BUILDABLE = frozenset(range(11)) | frozenset(range(12,24+4*(len(REALMS)+1)))
 AREAS = ('explore', 'vs') + DUNGEONS
 ORDER = (14,11,12,13,0,1,2,3,4,5,6,7,8,9,10,15,16,21,22)
-FORM_IDS = frozenset(ORDER) | frozenset(range(17,21)) | frozenset(range(23,23+4*(len(DUNGEONS)-1)))
+# Exploration-only slots, independent of Vs Monster and portal campaigns.
+REX_SPAWNS={19:(23,-6.5,5.5),20:(24,.5,8.5),21:(25,7.5,5.5)}
+FORM_IDS = frozenset((99,100,101)) | frozenset(ORDER) | frozenset(range(17,21)) | frozenset(range(23,23+4*(len(DUNGEONS)-1)))
 DELAYS = (0,1.15,1.65,.16,.28,.42,.15,1.2,.55,.84,.25,6,.18,.16,.16,.16,.16,.1,.2,.85,1.5,.45,2.4)
 RANGES = (0,32,32,32,8,5,6,6,7,6,32,32,8,8,7,8,12,32,15,18,32,32,36)
 LIMIT = 20
@@ -337,7 +339,7 @@ class World:
         if a=='explore':
             # A completed legacy campaign keeps its original 17 enemies defeated.
             done=self.killed('vs')
-            ids=range(0 if done<17 else done,len(ORDER))
+            ids=(*range(0 if done<17 else done,len(ORDER)),*REX_SPAWNS)
         elif a=='vs':
             ids=[self.killed(a)] if self.killed(a)<len(ORDER) else []
         else:
@@ -347,6 +349,10 @@ class World:
             if str(k) in dead and dead[str(k)]==0:
                 continue
             i=k if a=='explore' else ORDER[k] if a=='vs' else 20 if k==15 else 17+k%3
+            if a=='explore' and k in REX_SPAWNS:
+                i,x,z=REX_SPAWNS[k]
+                self.mobs[a][k]=[k,i,x,z,dead.get(str(k),100+10*i),'']
+                continue
             if a=='explore' and k>=17:
                 # Slots 17 and 18 use distinct non-portal species IDs.
                 i=ORDER[k]
@@ -388,6 +394,11 @@ class World:
                 q=min(team,key=distance)
                 d=distance(q)
                 m[5]=q.id
+                if a=='explore' and m[0] in REX_SPAWNS:
+                    _,x,z=REX_SPAWNS[m[0]]
+                    phase=now*.48+m[0]
+                    m[2],m[3]=x+.65*math.sin(phase),z+.4*math.cos(phase)
+                    continue
                 if a=='explore' and m[1] in (21,22):
                     continue
                 if d>26:
@@ -522,7 +533,7 @@ class World:
             p.note(q.name+' • '+str(q.hp)+' HP')
             return
         targets=d.get('targets')
-        if not isinstance(targets,list) or not targets or len(targets)>len(ORDER) or not all(type(k)==int for k in targets):
+        if not isinstance(targets,list) or not targets or len(targets)>len(ORDER)+len(REX_SPAWNS) or not all(type(k)==int for k in targets):
             return
         if op!='vanish' and (op=='reflect' or w in (1,3,10,17)):
             targets=targets[:1]
@@ -562,7 +573,8 @@ class World:
             db.execute('INSERT OR REPLACE INTO campaign VALUES(?,?)',(a,json.dumps(self.state[a])))
         if not self.mobs[a]:
             if a=='vs' and self.killed(a)==len(ORDER):
-                self.mobs['explore'].clear()
+                for slot in range(len(ORDER)):
+                    self.mobs['explore'].pop(slot,None)
                 for q in self.players.values():
                     if q.area=='vs':
                         self.travel(q,'explore')

@@ -37,17 +37,17 @@ unset panel
 fi
 step=2
 echo "[2/5] Memeriksa paket dan mencadangkan data"
-base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/a3dea5a0aa49286b1beb31deb843c4bf9bbb4600
+base=https://raw.githubusercontent.com/ramoness614/minecraft-papiji/1385293a227520c74dbd7613f46a3387916b4571
 (
  cd "$backup/new"
  for f in "${files[@]}"; do
   curl -fSsL --retry 2 --max-time 45 "$base/$f" -o "$f"
  done
  sha256sum -c <<'CHECK'
-1880de0312d28c4f7fc65cdec5a4ae6bed5e6867940f1383feb06e7eeb06d58d  game.html
+1dd5f5224a7b04d561df797781286790efd1342e02c9048fd4d7e1fba44f2065  game.html
 4b47da0ded2e7b3876ea9464d3b59d5e7e9c8f70c9c805ddcb0eccaca09c5e7f  server.py
-7e5e739b93712a8c787356513bb27aa47bcd40c28110e52ffc9f23879aa204b6  multiplayer.py
-d28e0100c3762484669ff5b962f62ce4541839aaed0f708923c12dbbdbeb1505  test_multi.py
+ff17cf0fea10a5c8afdbed14da93710536e7f041f1799eed479540d7f676bbd1  multiplayer.py
+e3e310f31117452fb36cd8072970778fdcec41a17a70fcf34b77d2723a010a6a  test_multi.py
 1bfa2cbeebffc398bb06610d474b88d2391bf5b533d6aa11709a029e12b09bb2  test_server.py
 CHECK
 )
@@ -61,9 +61,9 @@ next="local-hunter:$key-new"
 docker tag "$old" "$base"
 printf 'FROM %s\nCOPY --chown=10001:10001 game.html server.py multiplayer.py test_multi.py test_server.py /game/\n' "$base" > "$backup/new/Dockerfile"
 docker build --pull=false --network=none -t "$next" "$backup/new"
-docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_royal_migration test_multi.LiveTest.test_ocean_giants test_multi.LiveTest.test_team_victory test_multi.LiveTest.test_admin_build test_multi.LiveTest.test_monster_chat test_multi.LiveTest.test_monster_admin test_multi.LiveTest.test_rocket_missile test_multi.LiveTest.test_royal_campaign test_multi.LiveTest.test_unique_relics test_multi.LiveTest.test_regeneration test_multi.LiveTest.test_infinite_bag test_multi.LiveTest.test_rainbow_armor test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
+docker run --rm --network none "$next" python -m unittest -v test_multi.LiveTest.test_royal_migration test_multi.LiveTest.test_ocean_giants test_multi.LiveTest.test_team_victory test_multi.LiveTest.test_admin_build test_multi.LiveTest.test_monster_chat test_multi.LiveTest.test_normal_rex test_multi.LiveTest.test_monster_admin test_multi.LiveTest.test_rocket_missile test_multi.LiveTest.test_royal_campaign test_multi.LiveTest.test_unique_relics test_multi.LiveTest.test_regeneration test_multi.LiveTest.test_infinite_bag test_multi.LiveTest.test_rainbow_armor test_multi.LiveTest.test_daily_exploration test_multi.LiveTest.test_shared_portal_blocks test_multi.LiveTest.test_portal_reentry test_multi.LiveTest.test_return_home_from_every_portal test_multi.LiveTest.test_portal_campaigns test_multi.LiveTest.test_delete_offline_only test_multi.LiveTest.test_http_fallback test_server.AccessTest
 step=4
-echo "[4/5] Mengaktifkan tombol Chat HP"
+echo "[4/5] Mengaktifkan tiga Rex di dunia normal"
 restore(){
  result=$?
  trap - ERR EXIT
@@ -93,7 +93,7 @@ dc exec -T game python -c 'import server; from websockets.sync.client import con
 trap - EXIT ERR
 echo 'INVENTARIS SIAP'
 if curl -fsS --max-time 8 --resolve minecraft14.cloud:443:127.0.0.1 https://minecraft14.cloud/ -o "$backup/https" && cmp -s "$backup/new/game.html" "$backup/https";then
- echo 'HTTPS OK - tombol Chat HP aktif'
+ echo 'HTTPS OK - tiga Rex di dunia normal aktif'
 else
  echo 'Halaman HTTPS belum terverifikasi. Kirim foto pesan ini jika login gagal.'
 fi
