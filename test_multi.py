@@ -261,15 +261,26 @@ class LiveTest(unittest.TestCase):
     def test_ocean_giants(self):
         self.team()
         mobs=self.w.mobs['explore']
-        self.assertEqual(len(mobs),19)
+        self.assertEqual(len(mobs),22)
         self.assertEqual([mobs[k][1:4] for k in (17,18)],[[21,-7.5,-17.5],[22,8.5,-17.5]])
         self.w.state['vs']={str(k):0 for k in range(17)}
         mobs.clear()
         self.w.wave('explore')
-        self.assertEqual(list(self.w.mobs["explore"]),[17,18])
+        self.assertEqual(list(self.w.mobs["explore"]),[17,18,19,20,21])
         self.act(self.a,'move',pos=self.a.pos,weapon=1)
         self.act(self.a,'hit',targets=[17])
         self.assertNotIn(17,World(self.w.path).mobs['explore'])
+
+    def test_normal_rex(self):
+        self.team()
+        ids={23,24,25}
+        for a,mobs in self.w.mobs.items():
+            found={m[1] for m in mobs.values()} & ids
+            self.assertEqual(found,ids if a=='explore' else set())
+        self.act(self.a,'move',pos=self.a.pos,weapon=1)
+        self.act(self.a,'hit',targets=[19])
+        self.assertEqual({m[1] for m in World(self.w.path).mobs['explore'].values()} & ids,{24,25})
+        self.assertNotIn(19,{m[0] for m in self.w.snapshot(self.b)['mobs']})
 
     def test_team_victory(self):
         self.team()
@@ -284,7 +295,7 @@ class LiveTest(unittest.TestCase):
             self.assertEqual(p.area,'explore')
             self.assertIn({'note':'Selamat! Anda sudah mengalahkan semua monster!'},p.events)
         restart=World(self.w.path)
-        self.assertFalse(restart.mobs['explore'])
+        self.assertEqual(set(restart.mobs['explore']),{19,20,21})
         self.assertFalse(restart.mobs['vs'])
 
     def test_delete_offline_only(self):
@@ -391,11 +402,11 @@ class LiveTest(unittest.TestCase):
         self.act(admin,'devour',id=a.id)
         self.assertEqual(a.hp,100)
         from multiplayer import FORM_IDS
-        self.assertEqual(len(FORM_IDS),99)
+        self.assertEqual(len(FORM_IDS),102)
         for form in sorted(FORM_IDS):
             self.act(admin,'morph',form=form)
             self.assertEqual(self.w.snapshot(a)['forms'],{admin.id:form})
-        self.act(admin,'morph',form=99)
+        self.act(admin,'morph',form=102)
         self.assertEqual(admin.form,max(FORM_IDS))
         self.act(b,'devour',id=a.id)
         for pos in ([0,9,2],[0,9,-7]):

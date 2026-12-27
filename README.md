@@ -18,6 +18,8 @@ Pulau utama memiliki 19 gerbang dunia dan satu gerbang Pelangi. Di Jelajah, gerb
 
 Stormlands berada sebelum Kosmik dan dijaga Naga Halilintar. Tundra berada setelah Dunia Alien dan dijaga Raja Aurora.
 
+Di dunia normal (Jelajah), buka Jurnal dengan J dan pilih **disorted rex** di barat, **mutant rex** di selatan atau **zombie rex** di timur titik awal. Ketiganya pasif dan bisa dikalahkan sekali per dunia. Progresnya terpisah dari Vs Monster dan portal.
+
 Di Jelajah, tekan J dan pilih Kraken atau Titan Karang untuk menghadap laut utara pulau utama. Keduanya juga menutup urutan Vs Monster. Tim yang sudah menuntaskan 17 lawan lama cukup menghadapi dua lawan baru.
 
 Setiap portal selain Portal Ajaib memiliki tiga gelombang lima monster dan satu boss dengan 600–900 HP. Serangan boss makin cepat ketika HP tersisa 300 atau kurang. Tekan J untuk mengarahkan kamera ke target. Teman bisa menyusul melalui menu Teman. Blok dan progres tiap dunia tersimpan terpisah di server. Setelah boss kalah, portal tetap tenang sampai ada pemain yang masuk dari area lain. Saat itu tiga gelombang dan boss dimulai lagi untuk semua pemain di portal tersebut. Bangunan dan progres pertarungan yang belum selesai tetap tersimpan. Aturan ini juga berlaku di Alam Prisma.
@@ -49,7 +51,7 @@ Masuk sebagai Admin, masuk ke dunia, lalu tekan **A** dan masukkan kode panel.
 
 - **Munculkan** membuat rumah, menara, jembatan, piramida, pohon, atau satu blok dari bahan yang dipilih. Cari area lapang di depan karakter. Bangunan terlihat oleh tim dan tersimpan di dunia itu.
 - **Batalkan terakhir** menghapus hasil terakhir pada sesi dan dunia yang sama selama bloknya belum diedit.
-- **Jadi monster** mengubah tampilan menjadi salah satu dari 99 wujud (19 monster pulau utama dan 80 monster serta bos dari 20 portal). Cari berdasarkan nama monster, nama portal atau kata “bos”. Tinggi visual monster 10 blok dan bos 14 blok, disesuaikan dari dekat agar tetap terlihat. Kamera, ukuran tabrakan dan jangkauan serangan tetap seperti pemain biasa. Pemain lain melihat wujud baru secara langsung. Tekan **T** untuk melihat wujud sendiri atau pilih **Jadi manusia** di panel untuk kembali.
+- **Jadi monster** mengubah tampilan menjadi salah satu dari 102 wujud (22 monster pulau utama dan 80 monster serta bos dari 20 portal). Cari berdasarkan nama monster, nama portal atau kata “bos”. Tinggi visual monster 10 blok dan bos 14 blok, disesuaikan dari dekat agar tetap terlihat. Kamera, ukuran tabrakan dan jangkauan serangan tetap seperti pemain biasa. Pemain lain melihat wujud baru secara langsung. Tekan **T** untuk melihat wujud sendiri atau pilih **Jadi manusia** di panel untuk kembali.
 - **Enter** atau **Teman** membuka chat dunia. Ketik pesan bebas hingga 160 karakter. Nama monster dan nama Admin muncul di chat. Pemain sekitar juga melihat cuplikan pesan di atas monster selama 5,5 detik. Tombol “Tolong aku” dan “Aku melihatmu” langsung mengirim pesan.
 - **Telan** atau **R** mengalahkan satu pemain yang dihadapi dalam jarak maksimal 4,5 m, meski memakai armor dan PvP biasa dimatikan. Hanya Admin dalam wujud monster yang bisa memakai kemampuan ini. Pemain dapat memilih **Main lagi** tanpa kehilangan akun atau inventaris.
 
